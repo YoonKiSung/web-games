@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""자동 플레이 테스트.
+
+    python3 tools/playtest.py              # 두 게임 기본 점검 + 스크린샷
+    python3 tools/playtest.py --js s.js    # 그림자 등불에서 추가 시나리오(JS) 실행
+
+- 페이지 오류가 하나라도 있으면 실패(종료 코드 1)
+- 그림자 등불: 핵심 지점 도달 가능성(관문·물·구덩이는 통과 가능으로 간주) 검사, 지역별 스크린샷
+- 스크린샷은 tools/out/ 에 저장(커밋하지 않음)
+- 시나리오 JS 안에서 쓸 수 있는 도우미: gp(x,y) 길찾아 이동, go(x,y) 직선 이동, fc(dx,dy) 바라보기,
+  __T.update(dt), __T.record(), __T.place(), __T.swing(), __T.setShield(bool), __T.spawn(type,x,y), __T.G(), __T.P()
+"""
+import argparse, os, shutil, subprocess, sys
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'tools', 'out')
+THREE_DIR = '/tmp/three-0.160.0'
+THREE_JS = os.path.join(THREE_DIR, 'node_modules/three/build/three.module.min.js')
+
+HELP = r'''
+window.go=(x,y,n=600)=>{const T=__T,P=T.P();for(let i=0;i<n;i++){const dx=x-P.x,dy=y-P.y,d=Math.hypot(dx,dy);if(d<.12)break;T.joy.x=dx/d;T.joy.y=dy/d;T.update(Math.min(.02,d/3.7))}T.joy.x=T.joy.y=0;for(let i=0;i<3;i++)T.update(.02);return[+P.x.toFixed(2),+P.y.toFixed(2)]};
+window.gp=(x,y)=>{const T=__T,P=T.P(),W=64,sx=Math.floor(P.x),sy=Math.floor(P.y),tx=Math.floor(x),ty=Math.floor(y),prev=new Int32Array(W*W).fill(-1),q=[sy*W+sx];prev[q[0]]=q[0];
+ for(let i=0;i<q.length;i++){const c=q[i],cx=c%W,cy=(c/W)|0;if(cx===tx&&cy===ty)break;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||prev[n]!==-1)continue;if(T.solid(nx,ny)&&!(nx===tx&&ny===ty))continue;prev[n]=c;q.push(n)}}
+ const g=ty*W+tx;if(prev[g]===-1)return'NOPATH';const path=[];let c=g;while(c!==prev[c]){path.push(c);c=prev[c]}path.reverse();for(const n of path.slice(0,-1))go(n%W+.5,((n/W)|0)+.5,200);return go(x,y)};
+window.fc=(x,y)=>{__T.P().face={x,y}};
+window.flood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THL'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
+ const chk=[[21,47],[16,44],[16,38],[30,46],[34,47],[51,47],[59,47],[55,44],[55,38],[40,33],[40,29],[52,18],[52,11],[33,15],[29,15],[10,13],[10,6],[10,3]];
+ return chk.filter(([x,y])=>!seen[y*W+x])};
+'''
+SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss')]
+
+
+def ensure_three():
+    if not os.path.exists(THREE_JS):
+        subprocess.run(['npm', 'i', '--silent', '--prefix', THREE_DIR, 'three@0.160.0'], check=True)
+    return open(THREE_JS).read()
+
+
+def browser(p):
+    args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    exe = shutil.which('google-chrome') or shutil.which('chromium')
+    return p.chromium.launch(executable_path=exe, args=args) if exe else p.chromium.launch(args=args)
+
+
+def open_page(b, three, game):
+    pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e.stack)[:400]))
+    pg.route('**/three.module.min.js', lambda r: r.fulfill(body=three, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
+    pg.route('**fonts.g**', lambda r: r.abort())
+    pg.goto('file://' + os.path.join(ROOT, game, 'index.html'))
+    pg.wait_for_timeout(3500)
+    return pg, errs
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--js', help='그림자 등불에서 실행할 추가 시나리오 JS 파일')
+    a = ap.parse_args()
+    os.makedirs(OUT, exist_ok=True)
+    three = ensure_three()
+    ok = True
+    with sync_playwright() as p:
+        b = browser(p)
+        # 오토 RPG
+        pg, errs = open_page(b, three, 'auto-rpg')
+        pg.evaluate('__step(3000)')
+        pg.screenshot(path=os.path.join(OUT, 'auto_rpg.png'))
+        print('[auto-rpg] 상태', pg.evaluate('(()=>{const G=__G();return{lv:G.lv,gold:Math.floor(G.gold),kills:G.kills,party:G.party.length}})()'), '오류', errs or '없음')
+        ok &= not errs
+        # 그림자 등불
+        pg, errs = open_page(b, three, 'shadow-lantern')
+        pg.evaluate('localStorage.clear()')
+        pg.reload(); pg.wait_for_timeout(3500)
+        pg.add_script_tag(content=HELP)
+        miss = pg.evaluate('flood()')
+        print('[shadow-lantern] 도달 불가 지점', miss or '없음')
+        ok &= not miss
+        if a.js:
+            res = pg.evaluate(open(a.js).read())
+            print('[scenario] 결과', res)
+        pg.evaluate('__T.G().lit=[true,true,true,false]')
+        for x, y, n in SHOTS:
+            pg.evaluate(f'(()=>{{const P=__T.P();P.x={x};P.y={y};P.inv=0;P.hp=P.maxHp;for(let i=0;i<40;i++)__T.update(.02)}})()')
+            pg.wait_for_timeout(1500)
+            pg.screenshot(path=os.path.join(OUT, f'shadow_{n}.png'))
+        print('[shadow-lantern] 오류', errs or '없음', '| 스크린샷:', OUT)
+        ok &= not errs
+        b.close()
+    print('결과:', '통과' if ok else '실패')
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == '__main__':
+    main()
