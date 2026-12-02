@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* VOICE: 조용하고 신비로운 탐험, 손에 든 등불 하나의 온기
    IDEA: 장난감 디오라마 — 네 개의 지역이 이어진 작은 섬 세트장
    PICTURE: three.js 오픈월드(숲·사막·설원·화산), 그림자 복제는 보랏빛 반투명
@@ -97,6 +99,12 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
 </div>
 
 <script type="module">
+
+/* 휴대폰 확대 방지: 두 손가락 확대, 두 번 탭 확대, iOS 제스처 */
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+{let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350&&!e.target.closest('button,input,label'))e.preventDefault();lastTap=n},{passive:false})}
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const $=id=>document.getElementById(id);
 let THREE;
 try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js')}

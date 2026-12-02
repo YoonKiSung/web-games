@@ -2,11 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>방랑자의 오토 RPG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* VOICE: 따뜻하고 장난스러운 픽셀 모험, 혼자서도 굴러가는 세계를 구경하는 즐거움
    IDEA: 휴대용 게임기 — 화면(월드)과 그 아래 파티 카드·모험 일지가 한 몸체
    PICTURE: 절차적으로 그린 오픈월드 + 던전, 직접 그린 캐릭터 스프라이트
@@ -93,6 +95,12 @@ dialog::backdrop{background:#000a}
 
 <script>
 {
+
+/* 휴대폰 확대 방지: 두 손가락 확대, 두 번 탭 확대, iOS 제스처 */
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+{let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<350&&!e.target.closest('button,input,label'))e.preventDefault();lastTap=n},{passive:false})}
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 // ---------- 기본 도구 ----------
 const TS=24;
 const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
