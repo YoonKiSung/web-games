@@ -39,7 +39,7 @@ def ensure_three():
 
 
 def browser(p):
-    args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+    args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required']
     exe = shutil.which('google-chrome') or shutil.which('chromium')
     return p.chromium.launch(executable_path=exe, args=args) if exe else p.chromium.launch(args=args)
 
