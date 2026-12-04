@@ -95,7 +95,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>그림자</b> · 바라보는 물건이나 쓰러진 몬스터의 잔영을 <b>기록</b>하면 언제든 그림자로 <b>꺼낼</b> 수 있어요. 동시에 3개까지, 빛 속에선 20초, 어둠 속에선 6초 유지돼요. 상자는 강·구덩이·용암에 떨어뜨리면 길이 돼요.</p>
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요.</p>
-      <div class="row"><button id="bHelpClose">닫기</button><button id="bReset">처음부터 다시</button></div>
+      <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
     </div></div>
     <div id="end" class="over"><div><h2>네 개의 등대에 빛이 돌아왔다</h2><p id="endTxt" style="color:var(--dim)"></p><button id="bAgain">처음부터 다시</button></div></div>
     <div id="load" class="over on">세계를 짓는 중…</div>
@@ -187,7 +187,7 @@ function init(fresh){
   const base=buildWorld(),map=base.map(r=>r.slice());
   G={base,map,enemies:[],allies:[],crates:[],wisps:[],hearts:[],proj:[],fx:[],lamps:[],dead:[],rec:save?.rec||[],sel:0,time:0,
      lit:save?.lit||[false,false,false,false],bossDead:save?.bossDead||[false,false,false,false],seen:save?.seen||{},visited:save?.visited||{},
-     plates:[],doors:[],locked:{},won:false,shake:0,filled:save?.filled||[],reg:-1};
+     plates:[],doors:[],locked:{},won:false,shake:0,stop:0,slow:0,filled:save?.filled||[],reg:-1};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x];
     if(c==='C'){G.crates.push({tx:x,ty:y,shadow:false});map[y][x]='.'}
     else if(c==='L')G.lamps.push({x:x+.5,y:y+.5});
@@ -311,16 +311,24 @@ function setSound(on){AU.on=on;try{localStorage.setItem(SNDKEY,on?'on':'off')}ca
 for(const ev of['pointerdown','keydown','touchend'])addEventListener(ev,audioStart,{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(!AU.ctx)return;if(document.hidden)AU.ctx.suspend().catch(()=>{});else if(AU.on)AU.ctx.resume().catch(()=>{})});
 
+// =================== 타격감 ===================
+// 히트스톱(G.stop 동안 세계가 멈춤), 슬로모션(G.slow 동안 느리게), 진동(지원 기기만, 끌 수 있음)
+const VIBKEY='shadowlantern_vib',canVib=typeof navigator!=='undefined'&&'vibrate'in navigator;let vibOn=true;
+try{vibOn=localStorage.getItem(VIBKEY)!=='off'}catch(e){}
+function vib(p){if(!canVib||!vibOn)return;try{navigator.vibrate(p)}catch(e){}}
+function impact(stop,o={}){G.stop=Math.max(G.stop||0,stop);if(o.slow)G.slow=Math.max(G.slow||0,o.slow);if(o.vib)vib(o.vib)}
+
 // =================== 행동 ===================
 const face4=()=>Math.abs(P.face.x)>Math.abs(P.face.y)?{x:Math.sign(P.face.x),y:0}:{x:0,y:Math.sign(P.face.y)||-1};
 function swing(){
   if(P.cd>0||G.won||P.block)return;P.cd=.35;P.swing=.2;sfx('swing');
   for(const e of[...G.enemies]){const vx=e.x-P.x,vy=e.y-P.y,d=len(vx,vy)||.01;
     if(d<e.r+.95&&((vx*P.face.x+vy*P.face.y)/d>.2||d<e.r+.45)){
-      if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,e.stun>0&&T[e.type].armored?2:1,vx/d,vy/d)}}
+      if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,e.stun>0&&T[e.type].armored?2:1,vx/d,vy/d,true)}}
 }
-function damage(e,n,nx,ny){
-  if(e.hp<=0)return;e.hp-=n;e.hit=.15;sfx(e.hp<=0?(e.boss?'bossdie':'kill'):'hit');fx(e.x,e.y,n,'#fff');const kb=e.boss?.8:4;e.kbx=nx*kb;e.kby=ny*kb;
+function damage(e,n,nx,ny,mine){
+  if(e.hp<=0)return;e.hp-=n;e.hit=.15;
+  if(mine)impact(e.hp<=0?(e.boss?.22:.09):(e.boss?.06:.045),e.hp<=0&&e.boss?{slow:.9,vib:[40,40,80]}:{vib:e.hp<=0?25:12});sfx(e.hp<=0?(e.boss?'bossdie':'kill'):'hit');fx(e.x,e.y,n,'#fff');const kb=e.boss?.8:4;e.kbx=nx*kb;e.kby=ny*kb;
   if(e.hp<=0){G.enemies=G.enemies.filter(o=>o!==e);burst(e.x,e.y,e.boss?'#c9a8ff':'#8f7cff',e.boss?40:14);
     if(e.boss){G.bossDead[e.reg]=true;toast(T[e.type].n+'을(를) 물리쳤다!');hint('lightme'+e.reg,'수호자가 쓰러졌어요. <b>등대</b>에 다가가 불을 붙이세요!');saveGame()}
     else{G.wisps.push({type:e.type,x:e.x,y:e.y,t:10});if(Math.random()<.35)G.hearts.push({x:e.x+.2,y:e.y,t:14});G.dead.push({type:e.type,x:e.hx,y:e.hy,t:60})}}
@@ -333,8 +341,8 @@ function hurt(t,n,src,opt={}){
     if(!opt.unblockable&&blocks(src)){const parry=P.blockT<.3;P.shieldFx=.25;G.shake=.1;
       if(src.kind==='e'){const vx=src.x-P.x,vy=src.y-P.y,d=len(vx,vy)||1;src.kbx=vx/d*(parry?6:3);src.kby=vy/d*(parry?6:3);
         if(parry||opt.charge){src.stun=src.boss?1.2:(src.type==='beetle'?2.6:1.8);src.charge=0;src.dash=0;fx(src.x,src.y,src.type==='beetle'?'뒤집혔다!':'패링!','#ffe27a',true)}}
-      fx(P.x,P.y,parry?'패링!':'막음!',parry?'#ffe27a':'#9fd0ff',parry);sfx(parry?'parry':'block');return parry?'parry':'block'}
-    P.hp-=n;P.inv=1.2;P.hit=.15;G.shake=.25;sfx(P.hp<=0?'die':'hurt');const vx=P.x-src.x,vy=P.y-src.y,d=len(vx,vy)||1;moveEnt(P,vx/d*.5,vy/d*.5);fx(P.x,P.y,'-'+n,'#ff5d6c');
+      fx(P.x,P.y,parry?'패링!':'막음!',parry?'#ffe27a':'#9fd0ff',parry);sfx(parry?'parry':'block');impact(parry?.08:.03,parry?{slow:.5,vib:[15,30,25]}:{vib:15});return parry?'parry':'block'}
+    P.hp-=n;P.inv=1.2;P.hit=.15;G.shake=.25;sfx(P.hp<=0?'die':'hurt');impact(.07,{vib:45});const vx=P.x-src.x,vy=P.y-src.y,d=len(vx,vy)||1;moveEnt(P,vx/d*.5,vy/d*.5);fx(P.x,P.y,'-'+n,'#ff5d6c');
     if(P.hp<=0)die();return'hit'}
   t.hp-=n;t.hit=.15;fx(t.x,t.y,n,'#c9bfff');if(t.hp<=0){G.allies=G.allies.filter(a=>a!==t);burst(t.x,t.y,'#8f7cff',10)}return'hit';
 }
@@ -358,7 +366,7 @@ function place(){
   const f=face4();
   if(type==='crate'){
     const tx=Math.floor(P.x+f.x*.9),ty=Math.floor(P.y+f.y*.9),c=tile(tx,ty);
-    if(c==='P'||c==='W'||c==='V'){G.map[ty][tx]='F';G.filled.push(ty*W+tx);sfx(c==='P'?'thud':c==='W'?'splash':'lava');G.fx.push({x:tx+.5,y:ty+.5,ring:.8,life:.5});fx(tx+.5,ty+.5,c==='P'?'쿵!':'풍덩!','#ffb84d');G.shake=.15;burst(tx+.5,ty+.5,c==='W'?'#9fd0ff':c==='V'?'#ff8a3a':'#c9a06a',10);drawMiniBase();saveGame();return}
+    if(c==='P'||c==='W'||c==='V'){G.map[ty][tx]='F';G.filled.push(ty*W+tx);sfx(c==='P'?'thud':c==='W'?'splash':'lava');vib(20);G.fx.push({x:tx+.5,y:ty+.5,ring:.8,life:.5});fx(tx+.5,ty+.5,c==='P'?'쿵!':'풍덩!','#ffb84d');G.shake=.15;burst(tx+.5,ty+.5,c==='W'?'#9fd0ff':c==='V'?'#ff8a3a':'#c9a06a',10);drawMiniBase();saveGame();return}
     const over=[P,...G.allies,...G.enemies].some(e=>Math.abs(e.x-tx-.5)<.5+e.r&&Math.abs(e.y-ty-.5)<.5+e.r);
     if(solid(tx,ty)||over){fx(P.x,P.y,'여기엔 놓을 수 없어요','#a8b0cc');sfx('deny');return}
     trimShadows();G.crates.push({tx,ty,shadow:true,life:1,born:G.time,spawn:0});
@@ -371,7 +379,7 @@ function place(){
 }
 function shoot(from,tx,ty,team,dmg,spd=5){const dx=tx-from.x,dy=ty-from.y,d=len(dx,dy)||1;G.proj.push({x:from.x+dx/d*.4,y:from.y+dy/d*.4,vx:dx/d*spd,vy:dy/d*spd,team,dmg,life:3})}
 function lightBeacon(r){
-  G.lit[r]=true;sfx('beacon');P.maxHp+=2;P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
+  G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp+=2;P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
   if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!`)}
   saveGame();drawMiniBase();
   if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
@@ -380,6 +388,8 @@ function lightBeacon(r){
 // =================== 갱신 ===================
 const keys={},joy={x:0,y:0};let shieldBtn=false;
 function update(dt){
+  if(G.stop>0){G.stop-=dt;G.shake=Math.max(0,G.shake-dt);return} // 히트스톱: 잠깐 멈춤
+  if(G.slow>0){G.slow-=dt;dt*=.35} // 슬로모션
   G.time+=dt;P.inv=Math.max(0,P.inv-dt);P.cd-=dt;P.swing=Math.max(0,P.swing-dt);P.hit=Math.max(0,P.hit-dt);P.shieldFx=Math.max(0,(P.shieldFx||0)-dt);
   const want=(keys.KeyI||keys.ShiftLeft||keys.ShiftRight||shieldBtn)&&!G.won;if(want&&!P.block)P.blockT=0;P.block=want;if(P.block)P.blockT+=dt;
   let mx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0)+joy.x,my=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0)+joy.y;
@@ -399,8 +409,8 @@ function update(dt){
   // 투사체
   for(const p of G.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(solidShot(Math.floor(p.x),Math.floor(p.y))){p.life=0;burst(p.x,p.y,'#ff9a3a',5);continue}
     if(p.team==='e'){for(const t of[P,...G.allies]){if(dist(p,t)<t.r+.22){const res=hurt(t,p.dmg,p);
-        if(res==='block'||res==='parry'){p.team='p';p.vx*=-1.35;p.vy*=-1.35;p.dmg=2;p.life=3;fx(P.x,P.y,'반사!','#ffe27a',true);sfx('reflect')}else p.life=0;break}}}
-    else for(const e of G.enemies)if(dist(p,e)<e.r+.22){damage(e,p.dmg,p.vx/len(p.vx,p.vy),p.vy/len(p.vx,p.vy));p.life=0;break}}
+        if(res==='block'||res==='parry'){p.team='p';p.refl=true;p.vx*=-1.35;p.vy*=-1.35;p.dmg=2;p.life=3;fx(P.x,P.y,'반사!','#ffe27a',true);sfx('reflect')}else p.life=0;break}}}
+    else for(const e of G.enemies)if(dist(p,e)<e.r+.22){damage(e,p.dmg,p.vx/len(p.vx,p.vy),p.vy/len(p.vx,p.vy),p.refl);p.life=0;break}}
   G.proj=G.proj.filter(p=>p.life>0);
   for(const c of[...G.crates])if(c.shadow){c.spawn=Math.min(1,(c.spawn||0)+dt*4);c.life-=dt*(isDark(c.tx+.5,c.ty+.5)?1/6:1/20);if(c.life<=0){G.crates=G.crates.filter(o=>o!==c);burst(c.tx+.5,c.ty+.5,'#8f7cff',8)}}
   for(const w of G.wisps)w.t-=dt;G.wisps=G.wisps.filter(w=>w.t>0);
@@ -632,7 +642,8 @@ const CS={player:1.35,slime:1.3,beetle:1.3,scorpion:1.3,wolf:1.35,spirit:1.25,be
 function sync(obj,type,shadow){let r=meshes.get(obj);if(!r){r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1;r.g.scale.setScalar(r.base);scene.add(r.g);meshes.set(obj,r);r.ry=0;
     if(obj.dir)r.ry=Math.atan2(obj.dir.x,obj.dir.y);if(obj.x!=null)r.g.position.set(obj.x,0,obj.y)}r.seen=frameId;return r}
 function setRot(r,dx,dy,dt){if(Math.abs(dx)+Math.abs(dy)<1e-4)return;const t=Math.atan2(dx,dy);let d=t-r.ry;d=Math.atan2(Math.sin(d),Math.cos(d));r.ry+=d*Math.min(1,dt*14);r.g.rotation.y=r.ry}
-function flash(r,on){for(const m of r.mats){if(!m.emissive)continue;m.emissive.set(on?'#ffffff':m.userData.e||'#000000');m.emissiveIntensity=on?.8:(m.userData.ei??1)}}
+// 피격 깜빡임: 처음엔 하얗게, 이어서 붉게 식으며 사라짐. 같은 상태면 다시 칠하지 않는다
+function flash(r,h){const k=h>.08?2:h>0?1:0;if(r.fk===k)return;r.fk=k;for(const m of r.mats){if(!m.emissive)continue;m.emissive.set(k===2?'#ffffff':k===1?'#ff4a4a':m.userData.e||'#000000');m.emissiveIntensity=k===2?.9:k===1?.55:(m.userData.ei??1)}}
 
 let cssW=0,cssH=0,dpr=1;
 function resize(){const r=cv.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(1.75,devicePixelRatio||1);if(!cssW||!cssH)return;renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=cssW*dpr|0;ov.height=cssH*dpr|0;camera.aspect=cssW/cssH;camera.updateProjectionMatrix()}
@@ -672,8 +683,8 @@ function render(dt){
     r.parts.lan.rotation.x=P.swing>0?-1.6*(P.swing/.2):w*.15;r.parts.body.rotation.y=P.swing>0?Math.sin(P.swing/.2*Math.PI)*.6:0;
     const sh=r.parts.shield,bl=P.block?1:0;sh.position.x+=((bl?0:-.2)-sh.position.x)*Math.min(1,dt*18);sh.position.z+=((bl?.3:.12)-sh.position.z)*Math.min(1,dt*18);sh.position.y+=((bl?.5:.42)-sh.position.y)*Math.min(1,dt*18);
     sh.scale.setScalar(1+(bl?.35:0)+(P.shieldFx>0?.25:0));
-    r.g.visible=!(P.inv>0&&Math.floor(t*14)%2);flash(r,P.hit>0)}
-  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?.15+Math.sin(t*3+e.hx)*.1:0,e.y);setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit>0);anim(r,e,t)}
+    r.g.visible=!(P.inv>0&&Math.floor(t*14)%2);flash(r,P.hit)}
+  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?.15+Math.sin(t*3+e.hx)*.1:0,e.y);setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}anim(r,e,t)}
   for(const a of G.allies){const r=sync(a,a.type,true);r.g.position.set(a.x,a.type==='spirit'?.15+Math.sin(t*3)*.1:0,a.y);setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t);
     r.smat.opacity=(.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn))}
   for(const c of G.crates){if(!near({x:c.tx,y:c.ty}))continue;const r=sync(c,'crate',c.shadow);r.g.position.set(c.tx+.5,0,c.ty+.5);
@@ -778,6 +789,9 @@ $('bHelp').onclick=()=>$('helpPanel').classList.add('on');$('bHelpClose').onclic
 let resetArm=false;$('bReset').onclick=()=>{if(!resetArm){resetArm=true;$('bReset').textContent='정말 지울까요? 한 번 더';setTimeout(()=>{resetArm=false;$('bReset').textContent='처음부터 다시'},3000);return}resetArm=false;$('bReset').textContent='처음부터 다시';restart()};
 $('bAgain').onclick=restart;
 $('bSnd').onclick=()=>setSound(!AU.on);setSound(AU.on);
+const vibLabel=()=>{$('bVib').textContent=vibOn?'진동 켜짐':'진동 꺼짐';$('bVib').setAttribute('aria-pressed',String(vibOn))};
+if(canVib){$('bVib').hidden=false;vibLabel()}
+$('bVib').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem(VIBKEY,vibOn?'on':'off')}catch(e){}vibLabel();vib(30)};
 
 init(false);resize();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
 let last=performance.now(),uiT=0;
