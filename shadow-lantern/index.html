@@ -36,7 +36,17 @@ h1{font:400 21px/1.05 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:
 #stage{position:relative;flex:1 1 auto;min-height:300px;background:#05060c;border:3px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{pointer-events:none}
-#mini{position:absolute;right:8px;top:8px;width:min(26vw,120px);aspect-ratio:1;border:2px solid #0009;border-radius:8px;image-rendering:pixelated;background:#000}
+#mini{position:absolute;right:8px;top:8px;width:min(26vw,120px);aspect-ratio:1;border:2px solid #0009;border-radius:8px;image-rendering:pixelated;background:#000;cursor:pointer}
+#miniTag{position:absolute;right:12px;top:calc(min(26vw,120px) - 10px);font:400 11px/1 Jua,sans-serif;color:#fff;background:#05060cc0;border-radius:6px;padding:3px 5px;pointer-events:none}
+#mapPanel .mapBox{width:min(100%,440px);display:flex;flex-direction:column;gap:8px;background:var(--body);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:100%;overflow:auto}
+#mapPanel h2{font-size:22px;margin:0}
+#bigMap{width:min(100%,52vh);aspect-ratio:1;align-self:center;border-radius:10px;border:2px solid var(--line);image-rendering:pixelated;touch-action:none;cursor:crosshair;background:#000}
+#mapNote{margin:0;font-size:13px;color:var(--dim)}
+#tpList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#tpList button{padding:0 8px;font-size:14px}
+#tpList button.go{background:#ffb84d30;border-color:var(--amber);color:#fff}
+#tpList button:disabled{opacity:.4;cursor:default}
+#mapPanel .row{display:flex;gap:6px}#mapPanel .row button{flex:1 1 auto}
 #hint{position:absolute;left:8px;top:8px;width:calc(100% - min(26vw,120px) - 26px);max-width:480px;background:#05060cd8;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;transition:opacity .4s;pointer-events:none}
 #hint:empty{display:none}
 #boss{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(70%,360px);display:none;text-align:center;font:400 15px Jua,sans-serif;color:#e6dcff;text-shadow:0 1px 0 #000;pointer-events:none}
@@ -78,7 +88,8 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
   <div id="stage">
     <canvas id="cv"></canvas>
     <canvas id="ov"></canvas>
-    <canvas id="mini" width="64" height="64"></canvas>
+    <canvas id="mini" width="64" height="64" role="button" aria-label="큰 지도 열기"></canvas>
+    <span id="miniTag">지도</span>
     <button id="bSnd" aria-label="소리 끄기">🔊</button>
     <div id="hint"></div>
     <div id="boss"><span id="bossName"></span><i><b id="bossHp"></b></i></div>
@@ -91,11 +102,18 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <button class="act p" id="bPut">꺼내기</button>
     </div>
     <div id="helpPanel" class="over"><div class="help">
-      <p><b>조작</b> · 이동 <kbd>WASD</kbd>/<kbd>방향키</kbd> · 휘두르기 <kbd>J</kbd>/<kbd>Space</kbd> · 방패(누르고 있기) <kbd>I</kbd>/<kbd>Shift</kbd> · 기록 <kbd>K</kbd> · 꺼내기 <kbd>L</kbd> · 그림자 고르기 <kbd>Q</kbd> 또는 <kbd>1</kbd>~<kbd>6</kbd> · 소리 켜기/끄기 <kbd>M</kbd> 또는 지도 아래 🔊 버튼. 휴대폰은 화면의 조이스틱과 버튼을 쓰세요.</p>
+      <p><b>조작</b> · 이동 <kbd>WASD</kbd>/<kbd>방향키</kbd> · 휘두르기 <kbd>J</kbd>/<kbd>Space</kbd> · 방패(누르고 있기) <kbd>I</kbd>/<kbd>Shift</kbd> · 기록 <kbd>K</kbd> · 꺼내기 <kbd>L</kbd> · 그림자 고르기 <kbd>Q</kbd> 또는 <kbd>1</kbd>~<kbd>6</kbd> · 소리 켜기/끄기 <kbd>M</kbd> 또는 지도 아래 🔊 버튼 · 큰 지도 <kbd>N</kbd> 또는 미니맵 누르기. 휴대폰은 화면의 조이스틱과 버튼을 쓰세요.</p>
       <p><b>그림자</b> · 바라보는 물건이나 쓰러진 몬스터의 잔영을 <b>기록</b>하면 언제든 그림자로 <b>꺼낼</b> 수 있어요. 동시에 3개까지, 빛 속에선 20초, 어둠 속에선 6초 유지돼요. 상자는 강·구덩이·용암에 떨어뜨리면 길이 돼요.</p>
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
-      <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요.</p>
+      <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
+    </div></div>
+    <div id="mapPanel" class="over"><div class="mapBox">
+      <h2>세계 지도</h2>
+      <canvas id="bigMap" width="384" height="384" aria-label="세계 지도. 누르면 표시를 꽂아요"></canvas>
+      <p id="mapNote">지도를 누르면 <b style="color:#c9bcff">표시</b>를 꽂아요(미니맵에도 보여요). 다시 누르면 뽑혀요. 불 밝힌 등대로는 바로 이동할 수 있어요.</p>
+      <div id="tpList"></div>
+      <div class="row"><button id="bPinClear">표시 지우기</button><button id="bMapClose">닫기</button></div>
     </div></div>
     <div id="end" class="over"><div><h2>네 개의 등대에 빛이 돌아왔다</h2><p id="endTxt" style="color:var(--dim)"></p><button id="bAgain">처음부터 다시</button></div></div>
     <div id="load" class="over on">세계를 짓는 중…</div>
@@ -187,7 +205,7 @@ function init(fresh){
   const base=buildWorld(),map=base.map(r=>r.slice());
   G={base,map,enemies:[],allies:[],crates:[],wisps:[],hearts:[],proj:[],fx:[],lamps:[],dead:[],rec:save?.rec||[],sel:0,time:0,
      lit:save?.lit||[false,false,false,false],bossDead:save?.bossDead||[false,false,false,false],seen:save?.seen||{},visited:save?.visited||{},
-     plates:[],doors:[],locked:{},won:false,shake:0,stop:0,slow:0,filled:save?.filled||[],reg:-1};
+     plates:[],doors:[],locked:{},won:false,shake:0,stop:0,slow:0,filled:save?.filled||[],reg:-1,pin:save?.pin||null,mapOpen:false};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x];
     if(c==='C'){G.crates.push({tx:x,ty:y,shadow:false});map[y][x]='.'}
     else if(c==='L')G.lamps.push({x:x+.5,y:y+.5});
@@ -206,7 +224,7 @@ function init(fresh){
   lastUI='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
-function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp})}
+function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin})}
 
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.map[y][x];
 const crateAt=(x,y)=>G.crates.find(c=>c.tx===x&&c.ty===y);
@@ -275,6 +293,8 @@ const SFX={
   heart:t=>{tone(988,t,.1,{vol:.16});tone(1319,t+.08,.25,{vol:.16})},
   region:t=>{tone(392,t,1.1,{type:'triangle',vol:.1,a:.08,echo:true});tone(587,t+.25,1.3,{type:'triangle',vol:.1,a:.08,echo:true})},
   tele:t=>tone(220,t,.35,{type:'triangle',to:440,vol:.12}),
+  warp:t=>{hiss(t,.6,{f:400,to:4000,q:2,vol:.18});[784,988,1319,1568].forEach((f,i)=>tone(f,t+.25+i*.05,.6,{type:'triangle',vol:.09,echo:true}))},
+  pin:t=>{tone(660,t,.08,{vol:.12});tone(990,t+.05,.15,{vol:.1})},
   roar:t=>{tone(110,t,.6,{type:'sawtooth',to:65,vol:.08});hiss(t,.5,{ft:'lowpass',f:500,vol:.2})},
   slam:t=>{tone(80,t,.5,{type:'triangle',to:35,vol:.55});hiss(t,.4,{ft:'lowpass',f:600,vol:.45})},
   fire:t=>tone(520,t,.14,{type:'triangle',to:240,vol:.07}),
@@ -380,7 +400,7 @@ function place(){
 function shoot(from,tx,ty,team,dmg,spd=5){const dx=tx-from.x,dy=ty-from.y,d=len(dx,dy)||1;G.proj.push({x:from.x+dx/d*.4,y:from.y+dy/d*.4,vx:dx/d*spd,vy:dy/d*spd,team,dmg,life:3})}
 function lightBeacon(r){
   G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp+=2;P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
-  if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!`)}
+  if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!<br><b>미니맵을 누르면</b> 큰 지도가 열리고, 불 밝힌 등대로 순간이동할 수 있어요.`)}
   saveGame();drawMiniBase();
   if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
 }
@@ -746,7 +766,46 @@ function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);
   for(const g of GATES){const open=G.lit[g.req];mctx.fillStyle=open?'#3dff8a':'#ff4d5e';for(const[x,y]of g.tiles)mctx.fillRect(x,y,1,1)}
   BEACON.forEach((b,i)=>{mctx.fillStyle=G.lit[i]?'#ffd27a':G.bossDead[i]?'#fff':'#888';mctx.fillRect(b.x-1,b.y-1,3,3)});
   for(const e of G.enemies)if(e.boss){mctx.fillStyle='#ff3b4e';mctx.fillRect(Math.floor(e.x)-1,Math.floor(e.y)-1,2,2)}
+  if(G.pin){mctx.fillStyle='#c9bcff';mctx.fillRect(G.pin.x-1,G.pin.y,3,1);mctx.fillRect(G.pin.x,G.pin.y-1,1,3)}
   mctx.fillStyle=Math.floor(G.time*4)%2?'#ffffff':'#ffb84d';mctx.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3)}
+
+// =================== 큰 지도 · 등대 순간이동 · 표시 꽂기 ===================
+// 큰 지도가 열려 있는 동안 세계는 멈춘다(frame에서 update를 건너뜀).
+const big=$('bigMap'),bctx=big.getContext('2d'),BS=big.width/W,mini64=document.createElement('canvas');mini64.width=W;mini64.height=H;
+const REGC=[[16,48],[48,48],[48,16],[16,16]]; // 지역 중심(지도 위 이름 위치)
+function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(miniBase,0,0);
+  const c=bctx;c.imageSmoothingEnabled=false;c.clearRect(0,0,big.width,big.height);c.drawImage(mini64,0,0,big.width,big.height);
+  // 아직 가 보지 않은 지역은 안개
+  REGC.forEach(([cx,cy],r)=>{if(G.visited[r])return;c.fillStyle='#05060cd0';c.fillRect((cx-16)*BS,(cy-16)*BS,32*BS,32*BS)});
+  for(const g of GATES){c.fillStyle=G.lit[g.req]?'#3dff8a':'#ff4d5e';for(const[x,y]of g.tiles)c.fillRect(x*BS,y*BS,BS,BS)}
+  c.textAlign='center';c.textBaseline='middle';
+  REGC.forEach(([cx,cy],r)=>{c.font='400 20px Jua,sans-serif';c.lineWidth=4;c.strokeStyle='#05060c';const n=G.visited[r]?REG[r].n:'???';
+    c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS)});
+  for(const e of G.enemies)if(e.boss&&G.visited[e.reg]){c.fillStyle='#ff3b4e';c.beginPath();c.arc(e.x*BS,e.y*BS,7,0,7);c.fill()}
+  BEACON.forEach((b,i)=>{const x=(b.x+.5)*BS,y=(b.y+.5)*BS,lit=G.lit[i];
+    if(lit){const gr=c.createRadialGradient(x,y,2,x,y,26);gr.addColorStop(0,'#ffd27acc');gr.addColorStop(1,'#ffd27a00');c.fillStyle=gr;c.beginPath();c.arc(x,y,26,0,7);c.fill()}
+    c.fillStyle=lit?'#ffb84d':G.bossDead[i]?'#ffffff':'#6a7090';c.strokeStyle='#05060c';c.lineWidth=3;c.beginPath();c.arc(x,y,11,0,7);c.fill();c.stroke();
+    c.fillStyle='#05060c';c.font='400 14px Jua,sans-serif';c.fillText(String(i+1),x,y+1)});
+  if(G.pin){const x=(G.pin.x+.5)*BS,y=(G.pin.y+.5)*BS;c.fillStyle='#c9bcff';c.strokeStyle='#05060c';c.lineWidth=3;
+    c.beginPath();c.moveTo(x,y);c.lineTo(x-8,y-14);c.arc(x,y-17,8,Math.PI*.83,Math.PI*.17);c.closePath();c.stroke();c.fill();c.fillStyle='#8f7cff';c.beginPath();c.arc(x,y-17,3.5,0,7);c.fill()}
+  const px=P.x*BS,py=P.y*BS;c.fillStyle='#ffffff';c.beginPath();c.arc(px,py,8,0,7);c.fill();c.fillStyle='#ffb84d';c.beginPath();c.arc(px,py,5.5,0,7);c.fill()}
+function tpButtons(){$('tpList').innerHTML=BEACON.map((b,i)=>{const lit=G.lit[i],here=lit&&Math.hypot(P.x-b.x-.5,P.y-b.y-1.6)<3;
+    return`<button data-i="${i}" class="${lit&&!here?'go':''}" ${lit&&!here?'':'disabled'}>${i+1}. ${G.visited[i]?REG[i].n.split(' ')[1]:'???'} ${lit?(here?'· 여기':'등대로 이동'):'· 꺼짐'}</button>`}).join('');
+  $('bPinClear').disabled=!G.pin}
+function openMap(){if(G.won)return;G.mapOpen=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;shieldBtn=false;K.style.transform='';
+  drawBig();tpButtons();$('mapPanel').classList.add('on');sfx('tick');hint('bigmap','큰 지도에서 <b>불 밝힌 등대</b>를 고르면 그곳으로 바로 이동해요. 지도를 누르면 가고 싶은 곳에 <b>표시</b>를 꽂을 수 있어요.')}
+function closeMap(){G.mapOpen=false;$('mapPanel').classList.remove('on')}
+function warp(i){if(!G.lit[i])return false;const b=BEACON[i];
+  for(const a of G.allies)burst(a.x,a.y,'#8f7cff',8);G.allies=[]; // 따라오던 그림자는 흩어진다(상자 그림자는 제자리에)
+  G.proj=[];P.x=b.x+.5;P.y=b.y+1.6;P.vx=P.vy=0;P.inv=1;P.cp={x:P.x,y:P.y};unstick(P);
+  closeMap();camT.set(P.x,0,P.y-.6);sfx('warp');vib(40);G.shake=.15;burst(P.x,P.y,'#ffd27a',24);toast(REG[i].n+' 등대');saveGame();return true}
+function setPin(x,y){x=Math.max(1,Math.min(W-2,x|0));y=Math.max(1,Math.min(H-2,y|0));
+  if(G.pin&&Math.hypot(G.pin.x-x,G.pin.y-y)<2.5)G.pin=null;else G.pin={x,y};sfx('pin');saveGame();drawBig();tpButtons()}
+mini.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openMap()});
+big.addEventListener('pointerdown',e=>{e.preventDefault();const r=big.getBoundingClientRect();setPin((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+$('tpList').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&!b.disabled)warp(+b.dataset.i)});
+$('bMapClose').onclick=closeMap;$('bPinClear').onclick=()=>{G.pin=null;saveGame();drawBig();tpButtons()};
+
 
 // =================== UI ===================
 function icon(c,type,s){const u=s/24,R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*u,y*u,w*u,h*u)},Cc=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x*u,y*u,r*u,0,7);c.fill()},EL=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x*u,y*u,rx*u,ry*u,0,0,7);c.fill()};
@@ -770,7 +829,8 @@ function ui(){
 $('slotList').addEventListener('click',e=>{const b=e.target.closest('.slot[data-i]');if(b){G.sel=+b.dataset.i;sfx('tick');ui()}});
 const cycle=()=>{if(G.rec.length){G.sel=(G.sel+1)%G.rec.length;sfx('tick');ui()}};
 addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
-  if(e.repeat)return;if(e.code==='KeyJ'||e.code==='Space')swing();if(e.code==='KeyK')record();if(e.code==='KeyL'||e.code==='KeyE')place();if(e.code==='KeyQ'||e.code==='Tab')cycle();
+  if(e.repeat)return;if(e.code==='KeyN'){G.mapOpen?closeMap():openMap();return}if(G.mapOpen){if(e.code==='Escape')closeMap();return}
+  if(e.code==='KeyJ'||e.code==='Space')swing();if(e.code==='KeyK')record();if(e.code==='KeyL'||e.code==='KeyE')place();if(e.code==='KeyQ'||e.code==='Tab')cycle();
   if(e.code==='KeyM')setSound(!AU.on);
   const n=+e.key;if(n>=1&&n<=6&&G.rec[n-1]){G.sel=n-1;ui()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -784,7 +844,7 @@ J.addEventListener('pointerdown',e=>{jid=e.pointerId;J.setPointerCapture(jid);jm
 J.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
 function jmove(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;K.style.transform=`translate(${x*35}px,${y*35}px)`}
-function restart(){for(const[,r]of meshes)scene.remove(r.g);meshes.clear();store.del();init(true);camT.set(P.x,0,P.y-.6);$('helpPanel').classList.remove('on')}
+function restart(){closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();store.del();init(true);camT.set(P.x,0,P.y-.6);$('helpPanel').classList.remove('on')}
 $('bHelp').onclick=()=>$('helpPanel').classList.add('on');$('bHelpClose').onclick=()=>$('helpPanel').classList.remove('on');
 let resetArm=false;$('bReset').onclick=()=>{if(!resetArm){resetArm=true;$('bReset').textContent='정말 지울까요? 한 번 더';setTimeout(()=>{resetArm=false;$('bReset').textContent='처음부터 다시'},3000);return}resetArm=false;$('bReset').textContent='처음부터 다시';restart()};
 $('bAgain').onclick=restart;
@@ -795,10 +855,10 @@ $('bVib').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem(VIBKEY,vibOn?'on':'
 
 init(false);resize();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
 let last=performance.now(),uiT=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.mapOpen)update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__T={G:()=>G,P:()=>P,keys,update,record,place,swing,joy,regAt,solid,spawn:spawnEnemy,setShield:v=>shieldBtn=v,
-  sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound};
+  sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound,openMap,closeMap,warp,setPin};
 </script>
 </body>
 </html>
