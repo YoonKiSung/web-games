@@ -19,23 +19,31 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden}
 #app{max-width:980px;margin:0 auto;padding:8px max(2vw,8px);display:flex;flex-direction:column;gap:8px;height:100vh;height:100dvh}
-header{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--body);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
-h1{font:400 21px/1.05 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:1 1 auto}
-#hearts{font-size:18px;letter-spacing:1px;color:var(--heart);white-space:nowrap}
-#beacons{font-size:13px;color:var(--dim);white-space:nowrap}#beacons b{color:var(--amber)}
-#bHelp{min-height:36px;padding:0 12px;font-size:14px}
-#bSnd{position:absolute;right:8px;top:calc(min(26vw,120px) + 16px);width:44px;height:44px;min-height:0;padding:0;font-size:19px;line-height:1;border-radius:50%;background:#05060cb0;border:1px solid #ffffff30}
+header{flex:none;display:flex;flex-direction:column;gap:5px;background:linear-gradient(180deg,#1a2138,var(--body));border:1px solid var(--line);border-radius:14px;padding:6px 10px 7px;box-shadow:0 2px 10px #0006}
+#top{display:flex;align-items:center;gap:10px;min-height:28px}
+h1{font:400 20px/1 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:1 1 auto;white-space:nowrap;text-shadow:0 0 12px #ffb84d40}
+#hearts{color:var(--heart);white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;line-height:1;text-shadow:0 1px 0 #0008}
+#hearts span{font-size:17px;letter-spacing:1px}
+#hearts.two span{font-size:13px;letter-spacing:0;line-height:1.05}
+#hearts i{font-style:normal;color:#ff5d6c55}
+#beacons{font-size:13px;color:var(--dim);white-space:nowrap;padding:3px 8px;border-radius:999px;background:#ffb84d14;border:1px solid #ffb84d40}#beacons b{color:var(--amber)}
+.round{position:absolute;right:8px;width:44px;height:44px;min-height:0;padding:0;line-height:1;border-radius:50%;background:#05060cb0;border:1px solid #ffffff30;z-index:2}
+#bSnd{top:calc(min(26vw,120px) + 16px);font-size:19px}
+#bHelp{top:calc(min(26vw,120px) + 68px);font:400 22px/1 Jua,sans-serif;color:var(--amber)}
 #bSnd[aria-pressed="true"]{opacity:.6}
-#slots{display:flex;gap:6px;flex:1 1 100%;align-items:center}
+#slots{display:flex;gap:6px;align-items:center}
 #slotList{display:flex;gap:5px}
+#slotTip{font-size:13px;color:var(--dim);line-height:1.25}
+#count{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;line-height:1;color:var(--dim);margin-left:auto;white-space:nowrap}
+#count i{display:flex;gap:4px}#count i b{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--shade)}#count i b.on{background:var(--shade);box-shadow:0 0 6px var(--shade)}
 .slot{width:44px;height:44px;min-height:0;padding:0;border-radius:10px;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer}
 .slot canvas{width:36px;height:36px}
 .slot.sel{border-color:var(--shade);box-shadow:0 0 0 2px #8f7cff55}
 .slot.empty{opacity:.35;cursor:default}
-#count{font-size:13px;color:var(--dim);margin-left:auto;white-space:nowrap}
 #stage{position:relative;flex:1 1 auto;min-height:300px;background:#05060c;border:3px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #cv,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 46%,#05060c00 58%,#05060c66 100%)}
 #mini{position:absolute;right:8px;top:8px;width:min(26vw,120px);aspect-ratio:1;border:2px solid #0009;border-radius:8px;image-rendering:pixelated;background:#000;cursor:pointer}
 #miniTag{position:absolute;right:12px;top:calc(min(26vw,120px) - 10px);font:400 11px/1 Jua,sans-serif;color:#fff;background:#05060cc0;border-radius:6px;padding:3px 5px;pointer-events:none}
 #mapPanel .mapBox{width:min(100%,440px);display:flex;flex-direction:column;gap:8px;background:var(--body);border:1px solid var(--line);border-radius:14px;padding:12px;max-height:100%;overflow:auto}
@@ -47,7 +55,7 @@ h1{font:400 21px/1.05 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:
 #tpList button.go{background:#ffb84d30;border-color:var(--amber);color:#fff}
 #tpList button:disabled{opacity:.4;cursor:default}
 #mapPanel .row{display:flex;gap:6px}#mapPanel .row button{flex:1 1 auto}
-#hint{position:absolute;left:8px;top:8px;width:calc(100% - min(26vw,120px) - 26px);max-width:480px;background:#05060cd8;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;transition:opacity .4s;pointer-events:none}
+#hint{position:absolute;left:8px;top:8px;width:calc(100% - min(26vw,120px) - 26px);max-width:480px;background:#05060cd8;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:7px 10px 7px 11px;font-size:14px;line-height:1.45;box-shadow:0 4px 14px #0007;transition:opacity .4s;pointer-events:none}
 #hint:empty{display:none}
 #boss{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(70%,360px);display:none;text-align:center;font:400 15px Jua,sans-serif;color:#e6dcff;text-shadow:0 1px 0 #000;pointer-events:none}
 #boss.on{display:block}#boss i{display:block;height:8px;border-radius:4px;background:#000a;overflow:hidden;margin-top:2px}#boss i b{display:block;height:100%;background:var(--heart);width:100%}
@@ -79,18 +87,17 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
 <body>
 <div id="app">
   <header>
-    <h1>그림자 등불</h1>
-    <span id="hearts"></span>
-    <span id="beacons">등대 <b>0</b>/4</span>
-    <button id="bHelp">조작법</button>
-    <div id="slots"><span id="slotList"></span><span id="count"></span></div>
+    <div id="top"><h1>그림자 등불</h1><span id="hearts"></span><span id="beacons">등대 <b>0</b>/4</span></div>
+    <div id="slots"><span id="slotList"></span><span id="slotTip"></span><span id="count"></span></div>
   </header>
   <div id="stage">
     <canvas id="cv"></canvas>
     <canvas id="ov"></canvas>
+    <div id="vig"></div>
     <canvas id="mini" width="64" height="64" role="button" aria-label="큰 지도 열기"></canvas>
     <span id="miniTag">지도</span>
-    <button id="bSnd" aria-label="소리 끄기">🔊</button>
+    <button id="bHelp" class="round" aria-label="조작법">?</button>
+    <button id="bSnd" class="round" aria-label="소리 끄기">🔊</button>
     <div id="hint"></div>
     <div id="boss"><span id="bossName"></span><i><b id="bossHp"></b></i></div>
     <div id="toast"></div>
@@ -136,10 +143,10 @@ catch(e){$('load').textContent='3D 엔진을 불러오지 못했어요. 새로�
 // =================== 세계 ===================
 const W=64,H=64,MAXSH=3,SAVEKEY='shadowlantern_v2';
 const REG=[
-  {n:'속삭이는 숲',hint:'숲의 등대를 밝혀야 다음 지역으로 갈 수 있어요. 앞의 <b>상자를 기록</b>하고, 강가에서 <b>꺼내기</b>로 상자를 떨어뜨려 건너 보세요.',entry:{x:8.5,y:58.5},bg:'#1b2a21',sun:2.4,sunC:'#fff1d6',hemi:.9,sky:'#d6e6ff'},
-  {n:'타오르는 사막',hint:'모래 구덩이는 상자로 메워요. 오아시스 사원의 문은 <b>발판 두 개</b>를 동시에 눌러야 열려요.',entry:{x:34.5,y:47},bg:'#3a2c1c',sun:2.9,sunC:'#ffe2b0',hemi:.9,sky:'#ffe8c8'},
-  {n:'고요한 설원',hint:'얼음 위에선 미끄러져요! 등대는 얼어붙은 호수 한가운데 섬에 있어요.',entry:{x:40.5,y:29.5},bg:'#2a3442',sun:2.2,sunC:'#e6f0ff',hemi:1.05,sky:'#e8f2ff'},
-  {n:'잿빛 화산',hint:'불씨 정령의 불덩이는 <b>방패로 되받아칠</b> 수 있어요. 어두운 동굴에선 그림자가 금방 사라져요.',entry:{x:29.5,y:15.5},bg:'#1f1210',sun:1.5,sunC:'#ffa070',hemi:.65,sky:'#ffb090'}];
+  {n:'속삭이는 숲',hint:'숲의 등대를 밝혀야 다음 지역으로 갈 수 있어요. 앞의 <b>상자를 기록</b>하고, 강가에서 <b>꺼내기</b>로 상자를 떨어뜨려 건너 보세요.',entry:{x:8.5,y:58.5},bg:'#1b2a21',sun:2.4,sunC:'#fff1d6',hemi:.9,sky:'#d6e6ff',gnd:'#3a3a22',exp:1.05},
+  {n:'타오르는 사막',hint:'모래 구덩이는 상자로 메워요. 오아시스 사원의 문은 <b>발판 두 개</b>를 동시에 눌러야 열려요.',entry:{x:34.5,y:47},bg:'#3a2c1c',sun:2.6,sunC:'#ffe2b0',hemi:.85,sky:'#ffe8c8',gnd:'#5a3a22',exp:1},
+  {n:'고요한 설원',hint:'얼음 위에선 미끄러져요! 등대는 얼어붙은 호수 한가운데 섬에 있어요.',entry:{x:40.5,y:29.5},bg:'#263247',sun:1.75,sunC:'#e2ecff',hemi:.8,sky:'#c8dcff',gnd:'#34405e',exp:.92},
+  {n:'잿빛 화산',hint:'불씨 정령의 불덩이는 <b>방패로 되받아칠</b> 수 있어요. 어두운 동굴에선 그림자가 금방 사라져요.',entry:{x:29.5,y:15.5},bg:'#1f1210',sun:1.5,sunC:'#ffa070',hemi:.65,sky:'#ffb090',gnd:'#4a1a12',exp:1.1}];
 const regAt=(x,y)=>x<32?(y>=32?0:3):(y>=32?1:2);
 const isBorder=(x,y)=>x<=0||y<=0||x>=W-1||y>=H-1||x===31||x===32||y===31||y===32;
 function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -242,7 +249,7 @@ function init(fresh){
       if(!'.id'.includes(map[y][x])||NOSPAWN.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d))continue;
       spawnEnemy(type,x+.5,y+.5);k++}}});
   BOSSES.forEach((b,r)=>{if(!G.bossDead[r])spawnEnemy(b,BOSSHOME[r].x,BOSSHOME[r].y)});
-  lastUI='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
+  lastUI='';lastHud='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
 function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold})}
@@ -622,29 +629,88 @@ function hash(x,y){let h=(x*374761393+y*668265263)|0;h=(h^(h>>>13))*1274126177|0
 function inst(geo,material,items,shadow=true){if(!items.length)return null;const im=new THREE.InstancedMesh(geo,material,items.length);
   items.forEach((it,i)=>{V.set(...it.p);S.set(...it.s);E.set(it.rx||0,it.ry||0,it.rz||0);Q.setFromEuler(E);M4.compose(V,Q,S);im.setMatrixAt(i,M4);im.setColorAt(i,C.set(it.c))});
   im.castShadow=shadow;im.receiveShadow=true;return im}
-const GROUND=[['#93a37c','#8c9c75'],['#e6cc8e','#dfc485'],['#eef3f8','#e4ebf2'],['#5a4a46','#524440']];
-const ROCK=[['#6d7a8c','#66738a'],['#c79a5a','#bb8f52'],['#a9c2d6','#9fb8cc'],['#2e2a2e','#38323a']];
+const GROUND=[['#93a37c','#8c9c75'],['#e6cc8e','#dfc485'],['#cfdae6','#c6d2df'],['#5a4a46','#524440']];
+const ROCK=[['#6d7a8c','#66738a'],['#c79a5a','#bb8f52'],['#8aa3bd','#7f98b3'],['#2e2a2e','#38323a']];
 const CAP=['#6a8a52','#d9b77a','#f4f8fc','#4a2a24'];
-// 열매 모델(기본 도형, 아트팀이 다듬을 자리). 재질은 한 번만 만들어 재사용
-const FRUIT_MAT=FRUIT_COL.map((c,i)=>mat(c,{r:.35,e:c,ei:i===3?.6:.25}));
-const GOLD_MAT=mat('#ffd27a',{r:.3,m:.2,e:'#ffb84d',ei:1.4}),SPROUT_MAT=mat('#5aa04a',{r:.8}),GOLD_HALO=new THREE.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
-const FRUIT_H=[1.05,.85,.95,.7]; // 지역 나무에서 열매가 달리는 높이
+// 열매 모델: 재질은 한 번만 만들어 재사용. 숲 이슬 사과 · 사막 선인장 꿀열매 · 설원 서리 딸기 · 화산 잿불 석류
+const FRUIT_MAT=['#e8304a','#ff6ab0','#3fb4ff','#ff7a1a'].map((c,i)=>mat(c,{r:.3,e:c,ei:[.4,.45,.7,1][i]}));
+const LEAF_MAT=mat('#4fae3e',{r:.7}),CROWN_MAT=mat('#7a1e12',{r:.6,e:'#ff5a1a',ei:.4});
+const GOLD_MAT=mat('#ffc23a',{r:.25,m:.3,e:'#ff9a1a',ei:1.1}),SPROUT_MAT=mat('#5aa04a',{r:.8});
+const GOLD_HALO=new THREE.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending});
+const GOLD_SPARK=new THREE.SpriteMaterial({map:glowTex,color:'#fff4c8',transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending});
+const beamTex=canvasTex((c,s)=>{const g=c.createLinearGradient(0,0,0,s);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.6,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,1)');c.fillStyle=g;c.fillRect(0,0,s,s)},32);beamTex.magFilter=THREE.LinearFilter;
+const BEAM_GEO=new THREE.CylinderGeometry(.14,.3,2.6,12,1,true);BEAM_GEO.translate(0,1.3,0);
+const DISK_GEO=new THREE.CircleGeometry(1,24);DISK_GEO.rotateX(-Math.PI/2);
+const GOLD_BEAM=new THREE.MeshBasicMaterial({map:beamTex,color:'#ffcf6a',transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const GOLD_DISK=new THREE.MeshBasicMaterial({map:glowTex,color:'#ffc04a',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending});
+const FRUIT_GLOW=FRUIT_COL.map(c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
+const BANK=['#3e3222','#9a7444','#4e5e78','#24140f'],FOAM_C=['#eaf6ff','#eaf6ff','#f2f8ff','#ffd27a'];
+const shade=(hex,k)=>'#'+C.set(hex).multiplyScalar(k).getHexString();
+// 원기둥 가지: 시작점 b에서 기울기 th(0=곧게 위), 방향 ph로 len만큼. 끝점을 돌려준다
+function limb(arr,b,len,rad,th,ph,c){const d=[Math.sin(th)*Math.cos(ph),Math.cos(th),-Math.sin(th)*Math.sin(ph)];
+  arr.push({p:[b[0]+d[0]*len/2,b[1]+d[1]*len/2,b[2]+d[2]*len/2],s:[rad,len,rad],rz:-th,ry:ph,c});return[b[0]+d[0]*len,b[1]+d[1]*len,b[2]+d[2]*len]}
+// 지역 나무 한 그루. fruit 배열을 주면 열매가 달릴 자리(칸 중심 기준)를 채운다
+function addTree(L,x,y,r,h,fruit){const s=.85+h*.35,cx=x+.5,cz=y+.5,h2=hash(x*3+17,y*5+3),a0=h2*6.283,rel=p=>[p[0]-cx,p[1],p[2]-cz];
+  if(r===0){const GR=['#3f8a3a','#4a9a42','#377d38','#56a54a','#2f7436'],g=i=>GR[(i+(h2*5|0))%5];
+    if(fruit||h<.62){ // 둥근 활엽수: 덩어리 4~5개를 크기·자리를 달리해 겹침
+      L.trunk.push({p:[cx,.42*s,cz],s:[.11*s,.84*s,.11*s],c:'#6b4a2b'});limb(L.trunk,[cx,.5*s,cz],.32*s,.04*s,.9,a0,'#6b4a2b');
+      L.canopy.push({p:[cx,1.12*s,cz],s:[.5*s,.44*s,.5*s],ry:a0,c:g(0)});
+      for(let k=0;k<3;k++){const a=a0+k*2.1+.4,rr=.27*s;L.canopy.push({p:[cx+Math.cos(a)*rr,(.98+k*.12)*s,cz+Math.sin(a)*rr],s:[(.33+.04*k)*s,(.29+.03*k)*s,(.33+.04*k)*s],c:g(k+1)})}
+      if(h2>.35)L.canopy.push({p:[cx+.04,1.48*s,cz-.05],s:[.28*s,.25*s,.28*s],c:g(4)});
+      if(fruit)for(let k=0;k<5;k++){const a=.3+k*.64,rr=(k%2?.36:.48)*s;fruit.push([Math.cos(a)*rr,(k%2?1.42:1.2)*s,Math.sin(a)*rr])}}
+    else{ // 키 큰 포플러형
+      L.trunk.push({p:[cx,.35*s,cz],s:[.09*s,.7*s,.09*s],c:'#5e4026'});
+      [[.4,.92],[.33,1.3],[.24,1.62],[.13,1.84]].forEach(([rr,yy],k)=>L.canopy.push({p:[cx+(k%2?.03:-.03),yy*s,cz],s:[rr*s,rr*.95*s,rr*s],c:k%2?'#2f6e3a':'#3a803e'}))}}
+  else if(r===1){const C1='#4f9a4a',C2='#5aa654';
+    if(fruit||h<.6){ // 기둥 선인장: ㄴ자로 위를 향한 팔
+      const Hh=1.05*s,R=.14*s;L.cactus.push({p:[cx,Hh/2,cz],s:[R,Hh,R],c:C1});L.canopy.push({p:[cx,Hh,cz],s:[R,R*.9,R],c:C1});
+      const arm=(ph,yb,up)=>{const e=limb(L.cactus,[cx,yb,cz],.27*s,.075*s,Math.PI/2,ph,C2);L.canopy.push({p:e,s:[.075*s,.075*s,.075*s],c:C2});const t=limb(L.cactus,e,up,.075*s,0,0,C2);L.canopy.push({p:t,s:[.075*s,.07*s,.075*s],c:C2});return t};
+      const t1=arm(a0,.42*s,.32*s),t2=fruit||h2>.25?arm(a0+Math.PI,.6*s,.26*s):null;
+      L.pebble.push({p:[cx,.02,cz],s:[.3*s,.06,.3*s],c:'#c9a46a'});
+      if(fruit){fruit.push([0,Hh+.1*s,0],rel(t1).map((v,i)=>i===1?v+.08:v));if(t2)fruit.push(rel(t2).map((v,i)=>i===1?v+.08:v));fruit.push([.06*s,.78*s,R+.03],[-.07*s,.55*s,R+.03])}}
+    else{ // 부채 선인장: 납작한 잎판 3장
+      const ry=(h2-.5)*.7; // 잎판 면이 카메라 쪽을 보게
+      L.canopy.push({p:[cx,.3*s,cz],s:[.27*s,.3*s,.08*s],ry,c:'#468f44'});
+      L.canopy.push({p:[cx+.2*s,.6*s,cz+.02],s:[.2*s,.22*s,.07*s],ry,rz:-.5,c:C2});
+      L.canopy.push({p:[cx-.18*s,.56*s,cz+.02],s:[.18*s,.2*s,.07*s],ry,rz:.55,c:C2});
+      L.pebble.push({p:[cx+.3*s,.78*s,cz+.04],s:[.05,.05,.05],c:'#ff8ac4'},{p:[cx,.6*s,cz+.06],s:[.045,.045,.045],c:'#ffd27a'},{p:[cx,.02,cz],s:[.3*s,.05,.25*s],c:'#c9a46a'})}}
+  else if(r===2){ // 침엽수 2~3단 + 단마다 눈 덮개
+    L.trunk.push({p:[cx,.18,cz],s:[.08,.36,.08],c:'#5a4030'});
+    const tiers=fruit||h<.6?[[.52,.82,.62],[.38,.66,1.05]]:[[.46,.7,.52],[.36,.6,.88],[.25,.5,1.2]];
+    tiers.forEach(([rr,hh,yy],k)=>{L.pine.push({p:[cx,yy*s,cz],s:[rr*s,hh*s,rr*s],ry:a0+k,c:k%2?'#2f5f4a':'#295443'});const ch=hh*.55;L.snowtop.push({p:[cx,(yy+hh/2-ch/2)*s+.01,cz],s:[rr*.6*s,ch*s,rr*.6*s],ry:a0+k,c:'#f4f8ff'})});
+    if(fruit)for(let k=0;k<5;k++){const a=.5+k*.53,lo=k%2===0,rr=(lo?.46:.36)*s;fruit.push([Math.cos(a)*rr,(lo?.32:.76)*s,Math.sin(a)*rr])}}
+  else{ // 재나무: 기울어진 검은 줄기, 끝이 불씨처럼 빛나는 가지
+    if(fruit||h<.55){const bark='#2a2026',top=limb(L.trunk,[cx,0,cz],1.0*s,.09*s,(h2-.5)*.25,a0,bark);
+      const tips=[top,limb(L.trunk,[cx+(top[0]-cx)*.55,.58*s,cz+(top[2]-cz)*.55],.42*s,.045*s,.85,a0+.6,bark),limb(L.trunk,[cx+(top[0]-cx)*.75,.78*s,cz+(top[2]-cz)*.75],.36*s,.04*s,.95,a0+2.7,bark),limb(L.trunk,[cx+(top[0]-cx)*.4,.42*s,cz+(top[2]-cz)*.4],.34*s,.04*s,1.05,a0+4.3,bark)];
+      for(const t of tips)L.ember.push({p:t,s:[.055,.055,.055],c:'#ff6a1a'});
+      L.pebble.push({p:[cx,.02,cz],s:[.28*s,.05,.28*s],c:'#2a2224'});
+      if(fruit){for(const t of tips)fruit.push(rel(t).map((v,i)=>i===1?v-.13:v));fruit.push([.12*s,.5*s,.12])}}
+    else{L.spike.push({p:[cx,.6*s,cz],s:[.3*s,1.3*s,.3*s],ry:a0,rz:(h-.5)*.3,c:'#2a1f2a'});L.spike.push({p:[cx+.22,.35*s,cz+.1],s:[.16*s,.7*s,.16*s],ry:a0,c:'#3a2a34'});L.ember.push({p:[cx,.25,cz],s:[.08,.08,.08],c:'#ff6a1a'});L.ember.push({p:[cx-.1,.12,cz+.18],s:[.05,.05,.05],c:'#ff6a1a'})}}
+}
+// 열매 한 알(지역 모양)
+function addFruit(g,r,p){const f=(geo,m,x,y,z,sx,sy,sz)=>{const o=mk(geo,m,p[0]+x,p[1]+y,p[2]+z,sx,sy,sz);o.castShadow=false;g.add(o);return o};
+  if(r===0){f(SPH,FRUIT_MAT[0],0,0,0,.13,.12,.13);f(SPH,LEAF_MAT,.05,.12,0,.07,.016,.035).rotation.z=.5}
+  else if(r===1){f(SPH,FRUIT_MAT[1],0,0,0,.095,.13,.095);f(CONE,LEAF_MAT,0,.14,0,.045,.05,.045)}
+  else if(r===2){f(SPH,FRUIT_MAT[2],-.06,0,0,.075);f(SPH,FRUIT_MAT[2],.06,0,.01,.075);f(SPH,FRUIT_MAT[2],0,.085,.03,.07)}
+  else{f(SPH,FRUIT_MAT[3],0,0,0,.13);f(CONE,CROWN_MAT,0,.13,0,.055,.07,.055)}}
 function buildLevel(){
   if(level){scene.remove(level);level.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
   level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];
-  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[]};
+  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[]};
+  const fruitAt=new Map(),liq=c=>c==='W'||c==='V'||c==='P',bt=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.base[y][x];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.base[y][x],h=hash(x,y),r=regAt(x,y),cx=x+.5,cz=y+.5;
     if(t==='#'){const bd=isBorder(x,y),ht=bd?1.9+h*.4:1.4+h*.3;L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:ROCK[r][h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:CAP[r]});continue}
+    if(liq(t)){ // 물가 둑·거품 / 구덩이 안쪽 벽
+      for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=bt(x+dx,y+dy);if(liq(nb)||(nb==='#'&&t!=='P'))continue;const ax=dx?.06:1,az=dy?.06:1,ex=cx+dx*.47,ez=cz+dy*.47;
+        if(t==='P'){L.bank.push({p:[ex,-.15,ez],s:[ax,.3,az],c:shade(GROUND[r][0],.78)});L.bank.push({p:[ex,-.63,ez],s:[ax,.66,az],c:shade(GROUND[r][0],.4)})}
+        else{L.bank.push({p:[ex,-.24,ez],s:[ax,.48,az],c:BANK[r]});L.foam.push({p:[cx+dx*.41,t==='V'?-.165:-.225,cz+dy*.41],s:[dx?.09:1,.02,dy?.09:1],c:FOAM_C[t==='V'?3:r]})}}}
     if(t==='W'){L.water.push({p:[cx,-.38,cz],s:[1,.3,1],c:r===2?'#3e6c9e':'#3b7fd6'});L.pit.push({p:[cx,-.7,cz],s:[1,.4,1],c:r===2?'#24384f':'#2a4a5a'});continue}
     if(t==='V'){L.lava.push({p:[cx,-.32,cz],s:[1,.3,1],c:h<.5?'#ff6a1a':'#ff7f2a'});L.pit.push({p:[cx,-.7,cz],s:[1,.4,1],c:'#3a1008'});continue}
-    if(t==='P'){L.pit.push({p:[cx,-.95,cz],s:[1,1.5,1],c:'#08070a'});continue}
-    if(t==='i')L.ice.push({p:[cx,-.1,cz],s:[.99,.2,.99],c:h<.5?'#cfe8fb':'#c4e0f5'});
-    else L.floor.push({p:[cx,-.1,cz],s:[.98,.2,.98],c:t==='d'?(h<.5?'#3a3040':'#352c3a'):GROUND[r][h<.5?0:1]});
-    if(t==='T'){const s=.85+h*.35,ry=h*6;
-      if(r===0){L.trunk.push({p:[cx,.45*s,cz],s:[.12*s,.9*s,.12*s],c:'#6b4a2b'});L.canopy.push({p:[cx,1.15*s,cz],s:[.55*s,.5*s,.55*s],c:h<.5?'#3f8a3a':'#4a9a42'});L.canopy.push({p:[cx+.12,1.5*s,cz-.05],s:[.36*s,.34*s,.36*s],c:'#5aac4c'})}
-      else if(r===1){L.cactus.push({p:[cx,.55*s,cz],s:[.14*s,1.1*s,.14*s],c:'#4f9a4a'});L.cactus.push({p:[cx+.2*s,.6*s,cz],s:[.08*s,.4*s,.08*s],c:'#5aa654'});L.cactus.push({p:[cx-.2*s,.75*s,cz],s:[.08*s,.35*s,.08*s],c:'#5aa654'})}
-      else if(r===2){L.trunk.push({p:[cx,.2,cz],s:[.08,.4,.08],c:'#5a4030'});L.pine.push({p:[cx,.85*s,cz],s:[.45*s,1.1*s,.45*s],ry,c:'#2f5f4a'});L.snowtop.push({p:[cx,1.35*s,cz],s:[.22*s,.4*s,.22*s],ry,c:'#ffffff'})}
-      else{L.spike.push({p:[cx,.6*s,cz],s:[.3*s,1.3*s,.3*s],ry,rz:(h-.5)*.3,c:'#2a1f2a'});L.spike.push({p:[cx+.22,.35*s,cz+.1],s:[.16*s,.7*s,.16*s],ry,c:'#3a2a34'});L.ember.push({p:[cx,.25,cz],s:[.08,.08,.08],c:'#ff6a1a'})}}
+    if(t==='P'){L.pit.push({p:[cx,-1.2,cz],s:[1,.5,1],c:shade(GROUND[r][0],.22)});continue}
+    const tv=.95+hash(x*13+7,y*7+11)*.1; // 칸마다 아주 조금 다른 밝기
+    if(t==='i')L.ice.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(h<.5?'#a9d3f2':'#9fcbed',tv)});
+    else L.floor.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(t==='d'?(h<.5?'#3a3040':'#352c3a'):GROUND[r][h<.5?0:1],tv)});
+    if(t==='T'){const ft=G.trees.find(q=>q.x===x&&q.y===y),fr=ft?[]:null;addTree(L,x,y,r,h,fr);if(ft)fruitAt.set(ft,fr)}
     else if(t==='.'&&h>.78){if(r===0)for(let k=0;k<4;k++){const a=hash(x*7+k,y*3),b=hash(x+k,y*11+k);L.grass.push({p:[x+.2+a*.6,.1,y+.2+b*.6],s:[.04,.22+a*.15,.04],ry:a*6,c:a<.5?'#5f9a45':'#76b052'})}
       else if(r===1)L.pebble.push({p:[x+.3+h*.4,.04,y+.5],s:[.12,.07,.1],c:'#b8945e'});
       else if(r===2)L.pebble.push({p:[x+.3+h*.4,.03,y+.5],s:[.2,.08,.18],c:'#ffffff'});
@@ -658,6 +724,8 @@ function buildLevel(){
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.08,metalness:.1,transparent:true,opacity:.85}),L.water,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#ff4a0a',emissiveIntensity:1.3,roughness:.6}),L.lava,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:1}),L.pit,false));
+  add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.95}),L.bank,false));
+  add(inst(BOX,new THREE.MeshBasicMaterial({transparent:true,opacity:.55,depthWrite:false}),L.foam,false));
   add(inst(CYL,new THREE.MeshStandardMaterial({roughness:.9}),L.trunk));
   add(inst(SPH,new THREE.MeshStandardMaterial({roughness:.85}),L.canopy));
   add(inst(CYL,new THREE.MeshStandardMaterial({roughness:.7}),L.cactus));
@@ -687,15 +755,19 @@ function buildLevel(){
     const glass=mat('#9aa0aa',{r:.2,m:.2});const lamp=mk(SPH,glass,0,2.85,0,.32);const roof=mk(CONE,rd,0,3.35,0,.42,.45,.42);g.add(lamp,roof);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,2.85,0);halo.scale.set(5,5,1);g.add(halo);
     level.add(g);dyn.beacons.push({glass,halo,i})});
-  // 열매나무: 기존 나무 장식 위에 열매 4알(열렸을 때만 보임)
-  for(const t of G.trees){const g=new THREE.Group();g.position.set(t.x+.5,0,t.y+.5);const h=FRUIT_H[t.r];
-    for(let k=0;k<4;k++){const a=k/4*6.283+hash(t.x,t.y)*6;const f=mk(SPH,FRUIT_MAT[t.r],Math.cos(a)*.36,h+(k%2)*.18,Math.sin(a)*.36,.09);f.castShadow=false;g.add(f)}
-    level.add(g);dyn.trees.push({t,g})}
-  // 금빛 열매: 작은 새싹 위 빛나는 구슬 + 헤일로
+  // 열매나무: 지역 나무 모양에 맞춘 자리에 열매 4~5알 + 은은한 빛무리(열렸을 때만 보임)
+  for(const t of G.trees){const g=new THREE.Group();g.position.set(t.x+.5,0,t.y+.5);const fr=fruitAt.get(t)||[];
+    for(const p of fr)addFruit(g,t.r,p);
+    const gy=fr.length?fr.reduce((a,p)=>a+p[1],0)/fr.length:1,glow=new THREE.Sprite(FRUIT_GLOW[t.r]);glow.position.set(0,gy,.15);glow.scale.set(1.7,1.7,1);g.add(glow);
+    level.add(g);dyn.trees.push({t,g,glow})}
+  // 금빛 열매: 새싹 위 빛나는 구슬 + 헤일로 + 바닥 빛 + 옅은 빛기둥(멀리서도 보이게, 점광원 없음)
   for(const gd of GOLD){const g=new THREE.Group();g.position.set(gd.x+.5,0,gd.y+.5);
-    g.add(mk(CYL,SPROUT_MAT,0,.2,0,.025,.4,.025),mk(SPH,SPROUT_MAT,-.07,.3,0,.07,.025,.04),mk(SPH,SPROUT_MAT,.07,.34,0,.07,.025,.04));
-    const orb=new THREE.Group();orb.position.y=.55;const o=mk(SPH,GOLD_MAT,0,0,0,.14);o.castShadow=false;const s=new THREE.Sprite(GOLD_HALO);s.scale.set(1.1,1.1,1);orb.add(o,s);g.add(orb);
-    level.add(g);dyn.gold.push({gd,g,orb})}
+    const disk=new THREE.Mesh(DISK_GEO,GOLD_DISK);disk.position.y=.03;disk.scale.setScalar(.75);const beam=new THREE.Mesh(BEAM_GEO,GOLD_BEAM);g.add(disk,beam);
+    g.add(mk(CYL,SPROUT_MAT,0,.22,0,.025,.44,.025),mk(SPH,SPROUT_MAT,-.09,.32,0,.09,.025,.045),mk(SPH,SPROUT_MAT,.09,.38,0,.09,.025,.045));
+    const orb=new THREE.Group();orb.position.y=.62;const o=mk(SPH,GOLD_MAT,0,0,0,.15);o.castShadow=false;const lf=mk(SPH,LEAF_MAT,.05,.15,0,.07,.018,.035);lf.rotation.z=.5;lf.castShadow=false;
+    const halo=new THREE.Sprite(GOLD_HALO);halo.scale.set(1.3,1.3,1);orb.add(o,lf,halo);
+    for(let k=0;k<3;k++){const sp=new THREE.Sprite(GOLD_SPARK);const a=k/3*6.283;sp.position.set(Math.cos(a)*.3,(k-1)*.1,Math.sin(a)*.3);sp.scale.set(.14,.14,1);orb.add(sp)}
+    g.add(orb);level.add(g);dyn.gold.push({gd,g,orb,halo,beam,disk})}
 }
 
 // 효과
@@ -737,7 +809,7 @@ function render(dt){
   // 지역 조명
   const dark=tile(Math.floor(P.x),Math.floor(P.y))==='d';lightLv+=((dark?.06:1)-lightLv)*Math.min(1,dt*2.5);
   const k=Math.min(1,dt*2);curBg.lerp(tmpC.set(dark?'#0c0a10':RG.bg),k);BG.copy(curBg);scene.fog.color.copy(curBg);
-  sun.intensity+=(RG.sun*lightLv-sun.intensity)*k;hemi.intensity+=((.1+RG.hemi*lightLv)-hemi.intensity)*k;sun.color.lerp(tmpC.set(RG.sunC),k);hemi.color.lerp(tmpC.set(RG.sky),k);
+  sun.intensity+=(RG.sun*lightLv-sun.intensity)*k;hemi.intensity+=((.1+RG.hemi*lightLv)-hemi.intensity)*k;sun.color.lerp(tmpC.set(RG.sunC),k);hemi.color.lerp(tmpC.set(RG.sky),k);hemi.groundColor.lerp(tmpC.set(RG.gnd),k);renderer.toneMappingExposure+=(RG.exp-renderer.toneMappingExposure)*k;
   sun.position.set(P.x-5,16,P.y+6);sun.target.position.set(P.x,0,P.y);
   lantern.position.set(P.x+P.face.x*.3,.75,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23));
   // 가까운 광원 6개에만 실제 조명 배정
@@ -755,8 +827,10 @@ function render(dt){
   // 캐릭터 (화면 근처만)
   const near=o=>Math.abs(o.x-P.x)<16&&Math.abs(o.y-P.y)<16;
   // 열매
-  for(const{t,g}of dyn.trees)g.visible=G.time>=t.ready&&near(t);
-  for(const{gd,g,orb}of dyn.gold){g.visible=!G.gold.includes(gd.id)&&near(gd);if(!g.visible)continue;orb.position.y=.55+Math.sin(t*2+gd.x)*.08;orb.rotation.y=t*1.5;orb.children[1].scale.setScalar(1+.15*Math.sin(t*4+gd.y))}
+  for(const{t:tr,g,glow}of dyn.trees){g.visible=G.time>=tr.ready&&near(tr);if(g.visible)glow.material.opacity=(dark||reg===3?.55:reg===0?.35:.25)+.08*Math.sin(t*2)}
+  const bright=!dark&&(reg===1||reg===2); // 밝은 바닥에선 가산 빛을 줄여 하얗게 뜨지 않게
+  for(const{gd,g,orb,halo,beam,disk}of dyn.gold){g.visible=!G.gold.includes(gd.id)&&near(gd);if(!g.visible)continue;const ph=t*2+gd.x;
+    orb.position.y=.62+Math.sin(ph)*.08;orb.rotation.y=t*1.5;halo.scale.setScalar(1.3*(1+.15*Math.sin(t*4+gd.y)));beam.material.opacity=(bright?.22:.32)+.1*Math.sin(t*1.6);halo.material.opacity=bright?.5:.75;disk.material.opacity=bright?.35:.6;disk.scale.setScalar(.75+.06*Math.sin(ph))}
   { const r=sync(P,'player');r.g.position.set(P.x,0,P.y);setRot(r,P.face.x,P.face.y,dt);
     const w=P.moving?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7;r.parts.body.position.y=P.moving?Math.abs(Math.sin(t*14))*.05:Math.sin(t*2)*.01;
     r.parts.lan.rotation.x=P.swing>0?-1.6*(P.swing/.2):w*.15;r.parts.body.rotation.y=P.swing>0?Math.sin(P.swing/.2*Math.PI)*.6:0;
@@ -879,15 +953,19 @@ function icon(c,type,s){const u=s/24,R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRec
   else if(type==='wolf'){EL(-2,-8,9,5,'#d8dde6');Cc(7,-12,5,'#d8dde6');c.fillStyle='#d8dde6';c.beginPath();c.moveTo(4*u,-15*u);c.lineTo(6*u,-21*u);c.lineTo(9*u,-15*u);c.fill();Cc(9,-12,1.2,'#5fd0ff');R(-8,-4,2,4,'#9aa4b4');R(3,-4,2,4,'#9aa4b4')}
   else if(type==='spirit'){Cc(0,-9,8,'#ffb347');c.fillStyle='#ffd27a';c.beginPath();c.moveTo(-5*u,-13*u);c.lineTo(0,-24*u);c.lineTo(5*u,-13*u);c.fill();Cc(-3,-9,1.4,'#3a1a0a');Cc(3,-9,1.4,'#3a1a0a')}
   else{R(-10,-20,20,20,'#6b4a2b');R(-8,-18,16,16,'#8a6238');c.strokeStyle='#6b4a2b';c.lineWidth=2*u;c.beginPath();c.moveTo(-8*u,-18*u);c.lineTo(8*u,-2*u);c.stroke()}}
-let lastUI='';
+let lastUI='',lastHud='';
 function ui(){
-  $('hearts').textContent='♥'.repeat(Math.max(0,P.hp))+'♡'.repeat(Math.max(0,P.maxHp-Math.max(0,P.hp)));
-  $('beacons').innerHTML=`등대 <b>${G.lit.filter(Boolean).length}</b>/4`;
-  $('count').textContent=`꺼낸 그림자 ${activeShadows().length}/${MAXSH}`;
+  // 하트: 10개까지 한 줄, 그 이상은 작은 두 줄(최대 18개에서도 390px 헤더에 들어감)
+  const hp=Math.max(0,Math.min(P.hp,P.maxHp)),mh=P.maxHp,nsh=activeShadows().length,lit=G.lit.filter(Boolean).length,hsig=hp+'/'+mh+'/'+nsh+'/'+lit;
+  if(hsig!==lastHud){lastHud=hsig;const hs=$('hearts'),two=mh>10,row=two?Math.ceil(mh/2):mh,line=(a,b)=>{let o='';for(let i=a;i<b;i++)o+=i<hp?'♥':'<i>♥</i>';return`<span>${o}</span>`};
+    hs.className=two?'two':'';hs.innerHTML=two?line(0,row)+line(row,mh):line(0,mh);hs.setAttribute('aria-label',`체력 ${hp}/${mh}`);
+    $('beacons').innerHTML=`등대 <b>${lit}</b>/4`;
+    $('count').innerHTML=`그림자<i>${[0,1,2].map(i=>`<b class="${i<nsh?'on':''}"></b>`).join('')}</i>`;$('count').setAttribute('aria-label',`꺼낸 그림자 ${nsh}/${MAXSH}`)}
   drawMini();
   const sig=G.rec.join()+G.sel;if(sig===lastUI)return;lastUI=sig;
-  const arr=[];for(let i=0;i<6;i++)arr.push(G.rec[i]?`<button class="slot${i===G.sel?' sel':''}" data-i="${i}" aria-label="${NAME[G.rec[i]]}"><canvas width="72" height="72"></canvas></button>`:`<span class="slot empty"></span>`);
-  $('slotList').innerHTML=arr.join('');
+  // 기록한 슬롯 + 빈 슬롯 1칸만(최대 6)
+  const arr=[];for(let i=0;i<Math.min(6,G.rec.length+1);i++)arr.push(G.rec[i]?`<button class="slot${i===G.sel?' sel':''}" data-i="${i}" aria-label="${NAME[G.rec[i]]}"><canvas width="72" height="72"></canvas></button>`:`<span class="slot empty"></span>`);
+  $('slotList').innerHTML=arr.join('');$('slotTip').textContent=G.rec.length?'':'기록한 그림자가 여기 모여요';
   document.querySelectorAll('.slot canvas').forEach((c,i)=>{const x=c.getContext('2d'),t=G.rec[i];x.save();x.translate(36,t==='crate'?60:56);icon(x,t,t==='crate'?46:52);x.restore();x.globalCompositeOperation='source-atop';x.fillStyle='rgba(120,100,255,.3)';x.fillRect(0,0,72,72)});
 }
 $('slotList').addEventListener('click',e=>{const b=e.target.closest('.slot[data-i]');if(b){G.sel=+b.dataset.i;sfx('tick');ui()}});
