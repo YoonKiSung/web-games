@@ -106,6 +106,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>그림자</b> · 바라보는 물건이나 쓰러진 몬스터의 잔영을 <b>기록</b>하면 언제든 그림자로 <b>꺼낼</b> 수 있어요. 동시에 3개까지, 빛 속에선 20초, 어둠 속에선 6초 유지돼요. 상자는 강·구덩이·용암에 떨어뜨리면 길이 돼요.</p>
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
+      <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
     </div></div>
     <div id="mapPanel" class="over"><div class="mapBox">
@@ -149,6 +150,24 @@ const BOSSHOME=[{x:16.5,y:38.5},{x:55.5,y:38.5},{x:52.5,y:10.5},{x:10.5,y:6.5}];
 const BEACON=[{x:16,y:35},{x:55,y:35},{x:52,y:6},{x:10,y:2}];
 const GATES=[{req:0,tiles:[[31,46],[32,46],[31,47],[32,47]]},{req:1,tiles:[[40,31],[41,31],[40,32],[41,32]]},{req:2,tiles:[[31,14],[32,14],[31,15],[32,15]]}];
 const PUZZLES=[{plates:[[21,47]],doors:[[16,43]],inside:[8,34,24,42]},{plates:[[51,47],[59,47]],doors:[[55,43]],inside:[50,34,60,42]}];
+// 열매: 일반 열매나무(휘두르기로 흔들면 체력 +2, 45초 뒤 다시 열림) · 금빛 열매(닿으면 먹음, 3개마다 최대 체력 +1)
+const FRUIT_TREES=[[14,57],[6,47],[22,44],[28,36],[33,48],[52,50],[56,53],[43,60],[44,28],[42,18],[49,22],[54,19],[7,15],[19,17],[27,6],[20,29]];
+const FRUIT_NAME=['이슬 사과','선인장 꿀열매','서리 딸기','잿불 석류'],FRUIT_COL=['#e8384a','#ff7ab8','#7fd4ff','#ff8a2a'];
+const FRUIT_HEAL=2,FRUIT_REGROW=45,FRUIT_REACH=.95,GOLD_R=.7,GOLD_PER_HEART=3,GOLD_HEAL=2,GOLD_SEE=6;
+const GOLD_WALK='반짝이는 <b>금빛 열매</b>예요! 닿기만 하면 먹어요. 3개를 먹을 때마다 <b>최대 체력</b>이 하트 하나 늘어나요.';
+const GOLD=[
+  {id:'g0a',x:4,y:61,tip:GOLD_WALK},
+  {id:'g0b',x:21,y:52,tip:'강 건너 둔치에 금빛 열매가 보여요. <b>상자 그림자</b>로 물을 메워 건너가 보세요.'},
+  {id:'g0c',x:24,y:42,tip:'문 안쪽 뜰에서 무언가 반짝여요. 발판에 <b>상자 그림자</b>를 올려 두면 문이 열려요.'},
+  {id:'g1a',x:52,y:57,tip:GOLD_WALK},
+  {id:'g1b',x:35,y:33,tip:'구덩이 너머 모래턱에 금빛 열매가! <b>상자 그림자</b>로 구덩이를 메워 보세요.'},
+  {id:'g1c',x:60,y:41,tip:'사원 안에서 금빛이 새어 나와요. 발판 두 개는 <b>상자 그림자</b>나 <b>몬스터 그림자</b>로도 누를 수 있어요.'},
+  {id:'g2a',x:36,y:28,tip:GOLD_WALK},
+  {id:'g2b',x:60,y:19,tip:'나무 울타리 너머 동쪽 숲에 빛이 보여요. 호숫가 물을 <b>상자 그림자</b>로 메워 돌아가 보세요.'},
+  {id:'g2c',x:57,y:1,tip:'등대 섬 북쪽 기슭에도 금빛 열매가 있어요. 섬에서 물을 메워 건너 보세요.'},
+  {id:'g3a',x:28,y:14,tip:GOLD_WALK},
+  {id:'g3b',x:30,y:24,tip:'용암 사이 바위턱에 금빛 열매가 있어요. 상자 그림자는 <b>용암도 메울</b> 수 있어요.'},
+  {id:'g3c',x:23,y:2,tip:'등대 동쪽 용암 너머, 재의 빈터에 금빛이 반짝여요.'}];
 const NOSPAWN=[[7,33,25,43],[49,33,61,43],[43,2,61,17],[3,1,17,12],[2,52,14,62]];
 function buildWorld(){
   const R=mulberry(20261202),m=[],n1=noise(W,H,5,R),n2=noise(W,H,2,R);
@@ -212,7 +231,9 @@ function init(fresh){
     else if(c==='p')G.plates.push({x,y});
     else if(c==='D')G.doors.push({x,y,pz:PUZZLES.findIndex(p=>p.doors.some(d=>d[0]===x&&d[1]===y))});}
   for(const i of G.filled)map[(i/W)|0][i%W]='F';
-  const cp=save?.cp||REG[0].entry,maxHp=6+2*G.lit.filter(Boolean).length;
+  G.gold=(Array.isArray(save?.gold)?save.gold:[]).filter((id,i,a)=>GOLD.some(g=>g.id===id)&&a.indexOf(id)===i); // 예전 저장(gold 없음)은 []
+  G.trees=FRUIT_TREES.map(([x,y])=>({x,y,r:regAt(x,y),ready:0}));
+  const cp=save?.cp||REG[0].entry,maxHp=calcMaxHp();
   P={kind:'p',x:cp.x,y:cp.y,r:.3,hp:maxHp,maxHp,face:{x:0,y:-1},dir:{x:0,y:-1},inv:0,cd:0,swing:0,moving:false,cp:{...cp},hit:0,vx:0,vy:0,block:false,blockT:0};
   // 적 배치 (항상 같은 세계)
   const R=mulberry(777);
@@ -224,7 +245,9 @@ function init(fresh){
   lastUI='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
-function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin})}
+function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold})}
+// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1
+function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)}
 
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.map[y][x];
 const crateAt=(x,y)=>G.crates.find(c=>c.tx===x&&c.ty===y);
@@ -345,6 +368,15 @@ function swing(){
   for(const e of[...G.enemies]){const vx=e.x-P.x,vy=e.y-P.y,d=len(vx,vy)||.01;
     if(d<e.r+.95&&((vx*P.face.x+vy*P.face.y)/d>.2||d<e.r+.45)){
       if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,e.stun>0&&T[e.type].armored?2:1,vx/d,vy/d,true)}}
+  shakeTree();
+}
+// 바라보는 지점 가까이 열매가 달린 나무가 있으면 흔들어 먹는다. 체력이 가득하면 열매는 남긴다.
+function shakeTree(){
+  const fp={x:P.x+P.face.x*.8,y:P.y+P.face.y*.8};
+  const tr=G.trees.find(t=>G.time>=t.ready&&Math.hypot(t.x+.5-fp.x,t.y+.5-fp.y)<FRUIT_REACH);if(!tr)return;
+  if(P.hp>=P.maxHp){fx(P.x,P.y,'체력이 가득해요','#a8b0cc');sfx('tick');return}
+  P.hp=Math.min(P.maxHp,P.hp+FRUIT_HEAL);tr.ready=G.time+FRUIT_REGROW;
+  burst(tr.x+.5,tr.y+.5,FRUIT_COL[tr.r],10);fx(P.x,P.y,'+'+FRUIT_HEAL,'#ff5d6c');fx(tr.x+.5,tr.y+.5,FRUIT_NAME[tr.r],'#ffb84d');sfx('heart');
 }
 function damage(e,n,nx,ny,mine){
   if(e.hp<=0)return;e.hp-=n;e.hit=.15;
@@ -399,10 +431,17 @@ function place(){
 }
 function shoot(from,tx,ty,team,dmg,spd=5){const dx=tx-from.x,dy=ty-from.y,d=len(dx,dy)||1;G.proj.push({x:from.x+dx/d*.4,y:from.y+dy/d*.4,vx:dx/d*spd,vy:dy/d*spd,team,dmg,life:3})}
 function lightBeacon(r){
-  G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp+=2;P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
+  G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp=calcMaxHp();P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
   if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!<br><b>미니맵을 누르면</b> 큰 지도가 열리고, 불 밝힌 등대로 순간이동할 수 있어요.`)}
   saveGame();drawMiniBase();
-  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
+  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
+}
+function eatGold(g){
+  if(G.won||G.gold.includes(g.id))return;G.gold.push(g.id);G.seen['g_'+g.id]=1;const n=G.gold.length;
+  burst(g.x+.5,g.y+.5,'#ffd27a',24);sfx(SFX.gold?'gold':'record');
+  if(n%GOLD_PER_HEART===0){P.maxHp=calcMaxHp();P.hp=P.maxHp;toast('생명이 한 뼘 자랐다! 최대 체력 +1');impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon')}
+  else{P.hp=Math.min(P.maxHp,P.hp+GOLD_HEAL);toast(`금빛 열매 ${n}/${GOLD.length} · 하트까지 ${GOLD_PER_HEART-n%GOLD_PER_HEART}개 더`)}
+  fx(P.x,P.y,'+'+GOLD_HEAL,'#ff5d6c');saveGame();
 }
 
 // =================== 갱신 ===================
@@ -435,6 +474,10 @@ function update(dt){
   for(const c of[...G.crates])if(c.shadow){c.spawn=Math.min(1,(c.spawn||0)+dt*4);c.life-=dt*(isDark(c.tx+.5,c.ty+.5)?1/6:1/20);if(c.life<=0){G.crates=G.crates.filter(o=>o!==c);burst(c.tx+.5,c.ty+.5,'#8f7cff',8)}}
   for(const w of G.wisps)w.t-=dt;G.wisps=G.wisps.filter(w=>w.t>0);
   for(const h of G.hearts){h.t-=dt;if(dist(h,P)<.6&&P.hp<P.maxHp){P.hp++;h.t=0;sfx('heart');fx(P.x,P.y,'+1','#ff5d6c')}}G.hearts=G.hearts.filter(h=>h.t>0);
+  // 금빛 열매: 가까이 가면 힌트(그때부터 지도에 표시), 닿으면 먹음
+  if(!G.won)for(const g of GOLD){if(G.gold.includes(g.id))continue;const d=Math.hypot(g.x+.5-P.x,g.y+.5-P.y);
+    if(d<GOLD_SEE)hint('g_'+g.id,g.tip);if(d<GOLD_R)eatGold(g)}
+  if(!G.seen.fruit&&G.trees.some(t=>Math.hypot(t.x+.5-P.x,t.y+.5-P.y)<2.2))hint('fruit','열매가 달린 나무예요. 나무를 바라보고 <b>휘두르기</b>로 흔들면 열매가 떨어져 체력이 2 차요. 열매는 잠시 뒤 다시 열려요.');
   for(const d of G.dead){d.t-=dt;if(d.t<=0&&Math.hypot(d.x-P.x,d.y-P.y)>14){spawnEnemy(d.type,d.x,d.y);d.t=-99}}G.dead=G.dead.filter(d=>d.t>-99);
   for(const f of G.fx){f.life-=dt;if(!f.ring)f.h+=dt*1.2}G.fx=G.fx.filter(f=>f.life>0);
   G.shake=Math.max(0,G.shake-dt);
@@ -582,9 +625,13 @@ function inst(geo,material,items,shadow=true){if(!items.length)return null;const
 const GROUND=[['#93a37c','#8c9c75'],['#e6cc8e','#dfc485'],['#eef3f8','#e4ebf2'],['#5a4a46','#524440']];
 const ROCK=[['#6d7a8c','#66738a'],['#c79a5a','#bb8f52'],['#a9c2d6','#9fb8cc'],['#2e2a2e','#38323a']];
 const CAP=['#6a8a52','#d9b77a','#f4f8fc','#4a2a24'];
+// 열매 모델(기본 도형, 아트팀이 다듬을 자리). 재질은 한 번만 만들어 재사용
+const FRUIT_MAT=FRUIT_COL.map((c,i)=>mat(c,{r:.35,e:c,ei:i===3?.6:.25}));
+const GOLD_MAT=mat('#ffd27a',{r:.3,m:.2,e:'#ffb84d',ei:1.4}),SPROUT_MAT=mat('#5aa04a',{r:.8}),GOLD_HALO=new THREE.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
+const FRUIT_H=[1.05,.85,.95,.7]; // 지역 나무에서 열매가 달리는 높이
 function buildLevel(){
   if(level){scene.remove(level);level.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
-  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];
+  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];
   const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[]};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.base[y][x],h=hash(x,y),r=regAt(x,y),cx=x+.5,cz=y+.5;
     if(t==='#'){const bd=isBorder(x,y),ht=bd?1.9+h*.4:1.4+h*.3;L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:ROCK[r][h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:CAP[r]});continue}
@@ -640,6 +687,15 @@ function buildLevel(){
     const glass=mat('#9aa0aa',{r:.2,m:.2});const lamp=mk(SPH,glass,0,2.85,0,.32);const roof=mk(CONE,rd,0,3.35,0,.42,.45,.42);g.add(lamp,roof);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffd27a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,2.85,0);halo.scale.set(5,5,1);g.add(halo);
     level.add(g);dyn.beacons.push({glass,halo,i})});
+  // 열매나무: 기존 나무 장식 위에 열매 4알(열렸을 때만 보임)
+  for(const t of G.trees){const g=new THREE.Group();g.position.set(t.x+.5,0,t.y+.5);const h=FRUIT_H[t.r];
+    for(let k=0;k<4;k++){const a=k/4*6.283+hash(t.x,t.y)*6;const f=mk(SPH,FRUIT_MAT[t.r],Math.cos(a)*.36,h+(k%2)*.18,Math.sin(a)*.36,.09);f.castShadow=false;g.add(f)}
+    level.add(g);dyn.trees.push({t,g})}
+  // 금빛 열매: 작은 새싹 위 빛나는 구슬 + 헤일로
+  for(const gd of GOLD){const g=new THREE.Group();g.position.set(gd.x+.5,0,gd.y+.5);
+    g.add(mk(CYL,SPROUT_MAT,0,.2,0,.025,.4,.025),mk(SPH,SPROUT_MAT,-.07,.3,0,.07,.025,.04),mk(SPH,SPROUT_MAT,.07,.34,0,.07,.025,.04));
+    const orb=new THREE.Group();orb.position.y=.55;const o=mk(SPH,GOLD_MAT,0,0,0,.14);o.castShadow=false;const s=new THREE.Sprite(GOLD_HALO);s.scale.set(1.1,1.1,1);orb.add(o,s);g.add(orb);
+    level.add(g);dyn.gold.push({gd,g,orb})}
 }
 
 // 효과
@@ -698,6 +754,9 @@ function render(dt){
   if(G.time<.2)for(const g of dyn.filled.values()){g.position.y=g.userData.to;g.userData.fall=false}
   // 캐릭터 (화면 근처만)
   const near=o=>Math.abs(o.x-P.x)<16&&Math.abs(o.y-P.y)<16;
+  // 열매
+  for(const{t,g}of dyn.trees)g.visible=G.time>=t.ready&&near(t);
+  for(const{gd,g,orb}of dyn.gold){g.visible=!G.gold.includes(gd.id)&&near(gd);if(!g.visible)continue;orb.position.y=.55+Math.sin(t*2+gd.x)*.08;orb.rotation.y=t*1.5;orb.children[1].scale.setScalar(1+.15*Math.sin(t*4+gd.y))}
   { const r=sync(P,'player');r.g.position.set(P.x,0,P.y);setRot(r,P.face.x,P.face.y,dt);
     const w=P.moving?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7;r.parts.body.position.y=P.moving?Math.abs(Math.sin(t*14))*.05:Math.sin(t*2)*.01;
     r.parts.lan.rotation.x=P.swing>0?-1.6*(P.swing/.2):w*.15;r.parts.body.rotation.y=P.swing>0?Math.sin(P.swing/.2*Math.PI)*.6:0;
@@ -762,11 +821,13 @@ const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[200
 const MGR=[[147,163,124],[230,204,142],[238,243,248],[90,74,70]],MTR=[[63,138,58],[79,154,74],[47,95,74],[42,31,42]];
 function drawMiniBase(){miniBase=mctx.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.map[y][x],r=regAt(x,y);let c=t==='T'?MTR[r]:MC[t]||MGR[r];
   if(t==='#'&&!isBorder(x,y))c=[110,100,90];miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}}
+const goldShown=g=>G.seen['g_'+g.id]&&!G.gold.includes(g.id); // 본 적 있고 아직 먹지 않은 금빛 열매만 지도에
 function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);
   for(const g of GATES){const open=G.lit[g.req];mctx.fillStyle=open?'#3dff8a':'#ff4d5e';for(const[x,y]of g.tiles)mctx.fillRect(x,y,1,1)}
   BEACON.forEach((b,i)=>{mctx.fillStyle=G.lit[i]?'#ffd27a':G.bossDead[i]?'#fff':'#888';mctx.fillRect(b.x-1,b.y-1,3,3)});
   for(const e of G.enemies)if(e.boss){mctx.fillStyle='#ff3b4e';mctx.fillRect(Math.floor(e.x)-1,Math.floor(e.y)-1,2,2)}
   if(G.pin){mctx.fillStyle='#c9bcff';mctx.fillRect(G.pin.x-1,G.pin.y,3,1);mctx.fillRect(G.pin.x,G.pin.y-1,1,3)}
+  if(Math.floor(G.time*4)%2){mctx.fillStyle='#ffe27a';for(const g of GOLD)if(goldShown(g))mctx.fillRect(g.x,g.y,1,1)}
   mctx.fillStyle=Math.floor(G.time*4)%2?'#ffffff':'#ffb84d';mctx.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3)}
 
 // =================== 큰 지도 · 등대 순간이동 · 표시 꽂기 ===================
@@ -780,7 +841,10 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
   for(const g of GATES){c.fillStyle=G.lit[g.req]?'#3dff8a':'#ff4d5e';for(const[x,y]of g.tiles)c.fillRect(x*BS,y*BS,BS,BS)}
   c.textAlign='center';c.textBaseline='middle';
   REGC.forEach(([cx,cy],r)=>{c.font='400 20px Jua,sans-serif';c.lineWidth=4;c.strokeStyle='#05060c';const n=G.visited[r]?REG[r].n:'???';
-    c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS)});
+    c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS);
+    if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+19;
+      c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeText(s,cx*BS,y);c.fillStyle='#ffe27a';c.fillText(s,cx*BS,y)}});
+  for(const g of GOLD)if(goldShown(g)){c.fillStyle='#ffd27a';c.strokeStyle='#05060c';c.lineWidth=2;c.beginPath();c.arc((g.x+.5)*BS,(g.y+.5)*BS,5,0,7);c.fill();c.stroke()}
   for(const e of G.enemies)if(e.boss&&G.visited[e.reg]){c.fillStyle='#ff3b4e';c.beginPath();c.arc(e.x*BS,e.y*BS,7,0,7);c.fill()}
   BEACON.forEach((b,i)=>{const x=(b.x+.5)*BS,y=(b.y+.5)*BS,lit=G.lit[i];
     if(lit){const gr=c.createRadialGradient(x,y,2,x,y,26);gr.addColorStop(0,'#ffd27acc');gr.addColorStop(1,'#ffd27a00');c.fillStyle=gr;c.beginPath();c.arc(x,y,26,0,7);c.fill()}
@@ -858,7 +922,10 @@ let last=performance.now(),uiT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.mapOpen)update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__T={G:()=>G,P:()=>P,keys,update,record,place,swing,joy,regAt,solid,spawn:spawnEnemy,setShield:v=>shieldBtn=v,
-  sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound,openMap,closeMap,warp,setPin};
+  sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound,openMap,closeMap,warp,setPin,
+  fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
+    trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
+  calcMaxHp};
 </script>
 </body>
 </html>
