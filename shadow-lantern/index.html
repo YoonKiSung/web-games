@@ -483,7 +483,7 @@ function update(dt){
   for(const h of G.hearts){h.t-=dt;if(dist(h,P)<.6&&P.hp<P.maxHp){P.hp++;h.t=0;sfx('heart');fx(P.x,P.y,'+1','#ff5d6c')}}G.hearts=G.hearts.filter(h=>h.t>0);
   // 금빛 열매: 가까이 가면 힌트(그때부터 지도에 표시), 닿으면 먹음
   if(!G.won)for(const g of GOLD){if(G.gold.includes(g.id))continue;const d=Math.hypot(g.x+.5-P.x,g.y+.5-P.y);
-    if(d<GOLD_SEE)hint('g_'+g.id,g.tip);if(d<GOLD_R)eatGold(g)}
+    if(d<GOLD_SEE&&hintT<=0)hint('g_'+g.id,g.tip);if(d<GOLD_R)eatGold(g)}
   if(!G.seen.fruit&&G.trees.some(t=>Math.hypot(t.x+.5-P.x,t.y+.5-P.y)<2.2))hint('fruit','열매가 달린 나무예요. 나무를 바라보고 <b>휘두르기</b>로 흔들면 열매가 떨어져 체력이 2 차요. 열매는 잠시 뒤 다시 열려요.');
   for(const d of G.dead){d.t-=dt;if(d.t<=0&&Math.hypot(d.x-P.x,d.y-P.y)>14){spawnEnemy(d.type,d.x,d.y);d.t=-99}}G.dead=G.dead.filter(d=>d.t>-99);
   for(const f of G.fx){f.life-=dt;if(!f.ring)f.h+=dt*1.2}G.fx=G.fx.filter(f=>f.life>0);
