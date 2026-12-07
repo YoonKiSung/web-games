@@ -36,3 +36,31 @@
 8. 판단이 갈리는 큰 변경(세계 구조 변경, 기존 저장 초기화, 조작 방식 변경)은 만들지 말고 PR 대신 이슈로 제안만 한다.
 
 커밋 메시지는 한국어로, 무엇이 바뀌었는지 첫 줄에 쓴다.
+
+## 개발부서 운영
+사용자(사장님)는 **개발부서 페이지**에서 지시를 내린다: https://claude.ai/artifact/XdSVBVwCJbowMCym81xwBB
+예약 작업의 메인 세션은 **게임 디렉터(노을)**이고, 실제 작업은 `.claude/agents/`의 팀원에게 Agent 도구로 맡긴다.
+
+| 팀 | 에이전트 | 맡는 일 |
+|---|---|---|
+| 기획팀(새벽) | `planner` | 기획서: 동작 명세, 좌표·수치, 문구, 완료 기준 |
+| 개발팀(바위) | `programmer` | 구현, 버그 수정 |
+| 아트·연출팀(물결) | `artist` | 모델·조명·이펙트·UI 다듬기 |
+| 사운드팀(메아리) | `sound` | Web Audio 효과음·배경음 |
+| QA팀(반딧불) | `qa` | 자동 플레이 검증, 버그 보고 |
+
+### 지시함 (아티팩트 데이터베이스)
+아티팩트 slug: `f808a449-cb42-42a9-bc54-a7ccb6d497de` — `db_query`/`db_list`/`db_write` 도구로 읽고 쓴다(쓰기마다 `ifVersion` 필요, 한 번에 하나씩).
+- `orders/{id}`: `text`, `target`(director·planner·programmer·artist·sound·qa), `priority`(보통·급함), `status`(접수·진행·보류·검토 대기·완료), `createdAt`, `updatedAt`, 디렉터가 쓰는 `assignees`(팀 키 배열)·`note`(사장님께 하는 말)·`plan`·`pr`(https URL)·`report`, 사장님이 쓰는 `feedback`·`feedbackAt`
+- `members/{팀 키}`(director 포함): `status`(대기·작업 중), `current`, `lastReport`, `updatedAt`
+- `log/{id}`: `at`(ms), `who`(팀 키), `text` — 200개가 넘으면 오래된 것부터 지운다
+- `meta/dept`: `nextRun`, `lastRun`(ms), `lastSummary`
+
+### 디렉터의 출근 순서
+1. **정리:** 열린 PR 상태를 확인해, 머지된 PR의 지시는 `완료`로 바꾸고 일지에 남긴다. 검토 대기 중인 지시에 `feedback`이 새로 달렸으면(`feedbackAt` > 마지막 갱신) 그 PR 수정이 이번 작업이다.
+2. **접수:** `status == 접수`인 지시를 `급함` 먼저, 오래된 순으로 고른다. 지시함이 비었으면 GitHub 이슈, 그다음 로드맵 순서. 지시가 애매하면 만들지 말고 `보류` + `note`에 질문을 적는다.
+3. **배정:** 지시를 `진행`으로 바꾸고 `assignees`·`plan`을 적는다. 맡은 팀원 `members`를 `작업 중`·`current`로 갱신.
+4. **위임:** 보통 순서는 planner → programmer → (필요하면 artist, sound) → qa. QA가 실패하면 programmer에게 고치게 하고 최대 2번 반복. 같은 파일을 동시에 고치지 않도록 한 번에 한 팀씩.
+5. **보고:** 브랜치·PR을 만들고(main 직접 푸시 금지) 지시를 `검토 대기` + `pr`·`report`로 갱신, 팀원은 `대기`·`lastReport`, 일지에 팀별 한 줄씩, `meta/dept`의 `lastRun`·`lastSummary` 갱신.
+6. 한 번 출근에 지시 1건(작으면 2건)까지. 남은 지시는 다음 출근에 처리한다.
+7. 아티팩트 도구를 쓸 수 없는 환경이면 GitHub 이슈와 로드맵만으로 진행하고, 최종 보고에 "지시함을 읽지 못함"이라고 밝힌다.
