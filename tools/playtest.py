@@ -3,6 +3,10 @@
 
     python3 tools/playtest.py              # 두 게임 기본 점검 + 스크린샷
     python3 tools/playtest.py --js s.js    # 그림자 등불에서 추가 시나리오(JS) 실행
+    python3 tools/playtest.py --file       # http 대신 file://로 열기(그림 캐릭터가 3D로 대체되는지 확인용)
+
+- 기본은 저장소 루트를 로컬 HTTP 서버(127.0.0.1, 빈 포트)로 띄워 연다. file://에서는 크롬이 그림 파일을
+  캔버스·WebGL에서 못 쓰게 막아 그림 캐릭터를 시험할 수 없기 때문
 
 - 페이지 오류가 하나라도 있으면 실패(종료 코드 1)
 - 그림자 등불: 핵심 지점 도달 가능성(관문·물·구덩이는 통과 가능으로 간주) 검사, 지역별 스크린샷
@@ -10,7 +14,7 @@
 - 시나리오 JS 안에서 쓸 수 있는 도우미: gp(x,y) 길찾아 이동, go(x,y) 직선 이동, fc(dx,dy) 바라보기,
   __T.update(dt), __T.record(), __T.place(), __T.swing(), __T.setShield(bool), __T.spawn(type,x,y), __T.G(), __T.P()
 """
-import argparse, os, shutil, subprocess, sys
+import argparse, functools, http.server, os, shutil, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,13 +52,32 @@ def browser(p):
     return p.chromium.launch(executable_path=exe, args=args) if exe else p.chromium.launch(args=args)
 
 
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def serve():
+    """저장소 루트를 127.0.0.1의 빈 포트로 서비스(스레드). 기본 URL을 돌려준다."""
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=ROOT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
+
+
+BASE = None  # None이면 file://
+
+
+def page_url(game):
+    return (BASE + game + '/index.html') if BASE else 'file://' + os.path.join(ROOT, game, 'index.html')
+
+
 def open_page(b, three, game):
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e.stack)[:400]))
     pg.route('**/three.module.min.js', lambda r: r.fulfill(body=three, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     pg.route('**fonts.g**', lambda r: r.abort())
-    pg.goto('file://' + os.path.join(ROOT, game, 'index.html'))
+    pg.goto(page_url(game))
     pg.wait_for_timeout(3500)
     return pg, errs
 
@@ -62,7 +85,13 @@ def open_page(b, three, game):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--js', help='그림자 등불에서 실행할 추가 시나리오 JS 파일')
+    ap.add_argument('--file', action='store_true', help='HTTP 서버 대신 file://로 열기')
     a = ap.parse_args()
+    global BASE
+    srv = None
+    if not a.file:
+        srv, BASE = serve()
+    print('[열기]', BASE or 'file://')
     os.makedirs(OUT, exist_ok=True)
     three = ensure_three()
     ok = True
@@ -93,6 +122,8 @@ def main():
         print('[shadow-lantern] 오류', errs or '없음', '| 스크린샷:', OUT)
         ok &= not errs
         b.close()
+    if srv:
+        srv.shutdown()
     print('결과:', '통과' if ok else '실패')
     sys.exit(0 if ok else 1)
 

@@ -79,6 +79,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .help{max-width:460px;text-align:left;background:var(--body);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--dim);max-height:100%;overflow:auto}
 .help p{margin:0 0 10px}.help b{color:var(--ink)}
 .help .row{display:flex;gap:8px;flex-wrap:wrap}.help .row button{flex:1 1 auto}
+#bLookArt[aria-pressed="true"],#bLook3d[aria-pressed="true"]{border-color:var(--amber);background:#ffb84d30;color:#fff}
 kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:13px system-ui;color:var(--ink)}
 @media(hover:hover) and (pointer:fine){#joy{display:none}#boss{bottom:24px}}
 @media(prefers-reduced-motion:reduce){#toast,#hint{transition:none}}
@@ -114,6 +115,8 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
+      <p><b>캐릭터 모습</b> · 직접 그린 그림 캐릭터와 3D 캐릭터 중 골라요. 그림이 아직 없는 몬스터는 3D로 보여요.</p>
+      <div class="row" role="group" aria-label="캐릭터 모습" style="margin-bottom:10px"><button id="bLookArt" aria-pressed="true">그림 캐릭터</button><button id="bLook3d" aria-pressed="false">3D 캐릭터</button></div>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
     </div></div>
     <div id="mapPanel" class="over"><div class="mapBox">
@@ -579,8 +582,7 @@ function buildChar(type){
     const lan=new THREE.Group();lan.position.set(.27,.42,.12);
     lan.add(mk(CYL,M('#3a3a44',{m:.6,r:.4}),0,.12,0,.012,.14,.012),mk(CYL,M('#c08a2c',{m:.7,r:.3}),0,-.02,0,.07,.03,.07),mk(SPH,M('#fff3c4',{e:'#ffb84d',ei:3}),0,-.09,0,.06),mk(CYL,M('#c08a2c',{m:.7,r:.3}),0,-.16,0,.07,.03,.07));
     body.add(lan);parts.lan=lan;
-    const sh=new THREE.Group();sh.position.set(-.2,.45,.12);const disc=mk(CYL,M('#4a6fa8',{m:.5,r:.35}),0,0,0,.2,.04,.2);disc.rotation.x=Math.PI/2;const rim=mk(CYL,M('#c8a24a',{m:.8,r:.3}),0,0,-.005,.21,.03,.21);rim.rotation.x=Math.PI/2;
-    const boss_=mk(SPH,M('#e8d08a',{m:.8,r:.3}),0,0,.03,.05,.05,.03);sh.add(rim,disc,boss_);body.add(sh);parts.shield=sh;
+    const sh=buildShieldProp(M);sh.position.set(-.2,.45,.12);body.add(sh);parts.shield=sh;
   }else if(type==='slime'){
     body.add(mk(SPH,M('#5fd068',{r:.2}),0,.27,0,.33,.27,.33),mk(SPH,M('#ffffff'),-.12,.35,.24,.07),mk(SPH,M('#ffffff'),.12,.35,.24,.07),mk(SPH,M('#141824'),-.12,.35,.3,.035),mk(SPH,M('#141824'),.12,.35,.3,.035),mk(SPH,M('#d9ffdc',{e:'#ffffff',ei:.3}),-.14,.46,.06,.06,.035,.06));
   }else if(type==='beetle'){
@@ -622,6 +624,9 @@ function buildChar(type){
     body.add(mk(geo,M('#ff5d6c',{e:'#ff2040',ei:.6,r:.3}),0,.45,0,.4))}
   return{g,parts,mats};
 }
+// 주인공 방패(원판·테두리·장식). 3D 주인공과 종이 인형의 방패 소품이 함께 쓴다. M=재질 만들기(만든 재질을 모아 둠)
+function buildShieldProp(M){const sh=new THREE.Group();const disc=mk(CYL,M('#4a6fa8',{m:.5,r:.35}),0,0,0,.2,.04,.2);disc.rotation.x=Math.PI/2;const rim=mk(CYL,M('#c8a24a',{m:.8,r:.3}),0,0,-.005,.21,.03,.21);rim.rotation.x=Math.PI/2;
+  const boss_=mk(SPH,M('#e8d08a',{m:.8,r:.3}),0,0,.03,.05,.05,.03);sh.add(rim,disc,boss_);return sh}
 function makeShadow(r){const m=shadowMat();r.g.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false}});r.smat=m;r.mats=[]}
 
 // 정적 세계
@@ -791,11 +796,92 @@ function burst(x,y,col,n){const m=new THREE.MeshBasicMaterial({color:col,transpa
 
 const meshes=new Map();let frameId=0;
 const CS=Object.fromEntries(Object.entries({player:1.35,slime:1.3,beetle:1.3,scorpion:1.3,wolf:1.35,spirit:1.25,bear:1.1,scorpKing:1,giant:1.15,ashKing:1.1,heart:1}).map(([k,v])=>[k,v*SZ]));CS.crate=SZB;
-function sync(obj,type,shadow){let r=meshes.get(obj);if(!r){r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1;r.g.scale.setScalar(r.base);scene.add(r.g);meshes.set(obj,r);r.ry=0;
+function sync(obj,type,shadow){let r=meshes.get(obj);if(!r){const paper=look==='art'&&!!ART[type];
+    if(paper){r=buildPaper(type,!!shadow);r.base=1}else{r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1}
+    r.type=type;r.g.scale.setScalar(r.base);scene.add(r.g);meshes.set(obj,r);r.ry=0;
     if(obj.dir)r.ry=Math.atan2(obj.dir.x,obj.dir.y);if(obj.x!=null)r.g.position.set(obj.x,0,obj.y)}r.seen=frameId;return r}
 function setRot(r,dx,dy,dt){if(Math.abs(dx)+Math.abs(dy)<1e-4)return;const t=Math.atan2(dx,dy);let d=t-r.ry;d=Math.atan2(Math.sin(d),Math.cos(d));r.ry+=d*Math.min(1,dt*14);r.g.rotation.y=r.ry}
 // 피격 깜빡임: 처음엔 하얗게, 이어서 붉게 식으며 사라짐. 같은 상태면 다시 칠하지 않는다
 function flash(r,h){const k=h>.08?2:h>0?1:0;if(r.fk===k)return;r.fk=k;for(const m of r.mats){if(!m.emissive)continue;m.emissive.set(k===2?'#ffffff':k===1?'#ff4a4a':m.userData.e||'#000000');m.emissiveIntensity=k===2?.9:k===1?.55:(m.userData.ei??1)}}
+
+// =================== 그림 캐릭터(종이 인형) ===================
+// art/<타입>.png 이 있으면 3D 모델 대신 그 그림을 세계 안의 종이 인형으로 세운다. 없으면 3D 그대로.
+// 렌더링 전용: 좌표·충돌·update는 건드리지 않는다. 상자·하트는 항상 3D.
+const ART_TYPES=['player','slime','beetle','scorpion','wolf','spirit','bear','scorpKing','giant','ashKing'];
+const ARTFACE={beetle:-1}; // 그림이 보는 방향(기본 +1=오른쪽). 왼쪽을 보는 그림만 -1로 적는다
+// 타입별 그림 높이(SZ 적용 전). 3D 키 × 정면 보정 1.1 — 아트팀이 이 값만 조정
+const PAPER_H={player:1.5,slime:.78,beetle:.85,scorpion:1,wolf:1,spirit:1.25,bear:2.25,scorpKing:2.15,giant:2.85,ashKing:2.8};
+// 카메라 쪽으로 눕히는 각(약 35°). CAMDIR(0,.84,.55)이 바뀌면 다시 정한다
+const TILT=.6;
+const LOOKKEY='shadowlantern_look';let look='art';
+try{look=localStorage.getItem(LOOKKEY)==='3d'?'3d':'art'}catch(e){}
+const ART={}; // undefined=불러오는 중, null=없음/실패, {tex,sil,geo,w,h}=사용 가능
+const BLOB_MAT=new THREE.MeshBasicMaterial({map:glowTex,color:'#000000',transparent:true,opacity:.38,depthWrite:false});
+const BLOB_SH=new THREE.MeshBasicMaterial({map:glowTex,color:'#5a46d8',transparent:true,opacity:.3,depthWrite:false});
+function artFrom(type,img){
+  try{
+    const w0=img.naturalWidth,h0=img.naturalHeight;if(!w0||!h0)return null;
+    const c=document.createElement('canvas');c.width=w0;c.height=h0;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+    const d=x.getImageData(0,0,w0,h0).data; // file://에서는 여기서 SecurityError → 3D 유지
+    let x0=w0,y0=h0,x1=-1,y1=-1;
+    for(let y=0;y<h0;y++){const o=y*w0*4;for(let i=0;i<w0;i++)if(d[o+i*4+3]>=24){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;y1=y}}
+    if(x1<0)return null;
+    x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w0-1,x1+2);y1=Math.min(h0-1,y1+2);
+    const cw=x1-x0+1,ch=y1-y0+1,k=Math.min(1,512/ch),tw=Math.max(1,Math.round(cw*k)),th=Math.max(1,Math.round(ch*k));
+    const cc=document.createElement('canvas');cc.width=tw;cc.height=th;cc.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,tw,th);
+    const sc=document.createElement('canvas');sc.width=tw;sc.height=th;const sx=sc.getContext('2d');sx.drawImage(cc,0,0);
+    const id=sx.getImageData(0,0,tw,th),p=id.data;
+    for(let i=0;i<p.length;i+=4){const v=255*(.6+.4*(.3*p[i]+.59*p[i+1]+.11*p[i+2])/255);p[i]=p[i+1]=p[i+2]=v}
+    sx.putImageData(id,0,0);
+    const tex=t=>{t.colorSpace=THREE.SRGBColorSpace;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;return t};
+    const h=PAPER_H[type]*SZ,w=Math.min(h*1.6,h*cw/ch),geo=new THREE.PlaneGeometry(w,h);geo.translate(0,h/2,0);
+    return{tex:tex(new THREE.CanvasTexture(cc)),sil:tex(new THREE.CanvasTexture(sc)),geo,w,h};
+  }catch(e){return null}}
+function loadArt(){for(const type of ART_TYPES){const img=new Image();
+  img.onload=()=>{ART[type]=artFrom(type,img);if(ART[type]&&look==='art')dropMeshes(type)}; // 다음 프레임 sync가 종이 인형으로 다시 만든다
+  img.onerror=()=>{ART[type]=null};img.src='art/'+type+'.png'}}
+// 그림 대상 타입의 메시를 지운다(type 지정 시 그 타입만). 공유 텍스처·지오메트리는 지우지 않는다
+function dropMeshes(type){for(const[o,r]of meshes)if(type?r.type===type:ART_TYPES.includes(r.type)){scene.remove(r.g);r.smat?.dispose();r.mats.forEach(m=>m.dispose());meshes.delete(o)}}
+function buildPaper(type,shadow){
+  const A=ART[type],g=new THREE.Group(),tilt=new THREE.Group();tilt.rotation.x=-TILT;const mats=[];let m,smat=null;
+  if(shadow){m=new THREE.MeshBasicMaterial({map:A.sil,color:'#8f7cff',transparent:true,opacity:.72,alphaTest:.3,depthWrite:false,side:THREE.DoubleSide});smat=m}
+  else{m=new THREE.MeshStandardMaterial({map:A.tex,emissiveMap:A.tex,emissive:'#ffffff',emissiveIntensity:.22,roughness:1,metalness:0,alphaTest:.5,transparent:false,side:THREE.DoubleSide});m.userData={e:'#ffffff',ei:.22};mats.push(m)}
+  const card=new THREE.Mesh(A.geo,m);card.castShadow=false;card.receiveShadow=false;tilt.add(card);
+  const br=(T[type]?.r??.3)*1.5,blob=new THREE.Mesh(DISK_GEO,shadow?BLOB_SH:BLOB_MAT);blob.scale.setScalar(br);blob.position.y=.02;
+  g.add(blob,tilt);
+  const r={g,parts:{},mats,smat,paper:true,card,tilt,blob,br,h:A.h,fs:1,side:0,flip:1};
+  if(type==='player'&&!shadow){const M=(c,o)=>{const mm=mat(c,o);mats.push(mm);return mm};const sh=buildShieldProp(M);
+    sh.traverse(o=>{if(o.isMesh)o.castShadow=false});const prop=new THREE.Group();prop.add(sh);prop.visible=false;g.add(prop);r.prop=prop;r.ps=0}
+  return r}
+// 좌우 뒤집기: 문턱값 ±.15 사이(위·아래로만 갈 때)는 직전 방향 유지. 0을 지나며 종이가 휙 도는 느낌
+function paperFace(r,dx,dt){const first=!r.side;
+  if(dx>.15)r.side=1;else if(dx<-.15)r.side=-1;else if(first)r.side=1;
+  r.want=r.side*(ARTFACE[r.type]||1);r.fs=first?r.want:r.fs+(r.want-r.fs)*Math.min(1,dt*18)}
+// 발밑 그림자: 뛰어오른 만큼 작아지고, 떠 있는 몸(불씨 정령)도 바닥에 붙인다
+function paperBlob(r,jump){const k=Math.max(.6,1-jump*1.5);r.blob.scale.setScalar(r.br*k);r.blob.position.y=(.02-r.g.position.y)/(r.g.scale.y||1)}
+function paperPlayer(r,t,dt){
+  const c=r.card,side=r.side;let y=0,sx=1,sy=1,rz;
+  if(P.moving){const b=Math.abs(Math.sin(t*14));y=b*.07;rz=Math.sin(t*7)*.06;if(b<.15){sy=.95;sx=1.03}}
+  else{sy=1+.02*Math.sin(t*2.2);rz=c.rotation.z*(1-Math.min(1,dt*10))}
+  if(P.swing>0){const s=Math.sin((1-P.swing/.2)*Math.PI);rz=-side*.35*s;y+=.04*s}
+  if(P.block){sy=.92;rz=side*.1}
+  c.position.y=y;c.scale.set(r.fs*sx,sy,1);c.rotation.z=rz;
+  // 방패 소품: 막는 방향(위·아래 포함)을 보여 준다
+  const show=P.block||P.shieldFx>0;r.ps=show?Math.min(1,r.ps+dt/.08):0;r.prop.visible=r.ps>0;
+  if(r.prop.visible){r.prop.position.set(P.face.x*.32,.42,P.face.y*.32+.04);r.prop.rotation.y=Math.atan2(P.face.x,P.face.y);r.prop.scale.setScalar(1.35*SZ*1.35*r.ps)}
+  paperBlob(r,y)}
+function paperAnim(r,e,t,dt){
+  const c=r.card,side=r.side,ph=e.hx||e.born||0;let y=0,sx=1,sy=1,rz=0;
+  if(e.moved)y=Math.abs(Math.sin(t*12+ph))*.04;else sy=1+.02*Math.sin(t*2+ph);
+  const ty=e.type;
+  if(ty==='slime'){const hop=e.hop??1,h=hop<.45?Math.sin(hop/.45*Math.PI):0,sq=hop<.45?1+h*.15:1-.15*Math.max(0,1-(hop-.45)*6);y=h*.3;sy=sq;sx=1/Math.sqrt(sq)}
+  else if(ty==='beetle'){r.flip+=((e.stun>0?-1:1)-r.flip)*Math.min(1,dt*12);if(e.stun>0||r.flip<.99){sy=r.flip;y=r.h*(1-r.flip)/2}}
+  else if(ty==='scorpion'||ty==='scorpKing'){if(e.stun>0)rz=Math.sin(t*20)*.15;else if(e.tele>0||e.charge>0||e.dash>0)rz=-side*.2}
+  else if(ty==='wolf'){y=e.moved?Math.abs(Math.sin(t*16+ph))*.05:0}
+  else if(ty==='spirit'){const s=1+.04*Math.sin(t*9);sx*=s;sy*=s}
+  else if(ty==='bear'||ty==='giant'||ty==='ashKing'){const up=e.tele>0&&e.pend==='slam'?1-e.tele:0;if(up>0){sy=1+.12*up;rz=side*.12*up}if(e.stun>0)rz=Math.sin(t*14)*.08}
+  c.position.y=y;c.scale.set(r.fs*sx,sy,1);c.rotation.z=rz;
+  paperBlob(r,ty==='beetle'?0:y)}
 
 let cssW=0,cssH=0,dpr=1;
 function resize(){const r=cv.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(1.75,devicePixelRatio||1);if(!cssW||!cssH)return;renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=cssW*dpr|0;ov.height=cssH*dpr|0;camera.aspect=cssW/cssH;camera.updateProjectionMatrix()}
@@ -835,18 +921,22 @@ function render(dt){
   const bright=!dark&&(reg===1||reg===2); // 밝은 바닥에선 가산 빛을 줄여 하얗게 뜨지 않게
   for(const{gd,g,orb,halo,beam,disk}of dyn.gold){g.visible=!G.gold.includes(gd.id)&&near(gd);if(!g.visible)continue;const ph=t*2+gd.x;
     orb.position.y=.62+Math.sin(ph)*.08;orb.rotation.y=t*1.5;halo.scale.setScalar(1.3*(1+.15*Math.sin(t*4+gd.y)));beam.material.opacity=(bright?.22:.32)+.1*Math.sin(t*1.6);halo.material.opacity=bright?.5:.75;disk.material.opacity=bright?.35:.6;disk.scale.setScalar(.75+.06*Math.sin(ph))}
-  { const r=sync(P,'player');r.g.position.set(P.x,0,P.y);setRot(r,P.face.x,P.face.y,dt);
+  { const r=sync(P,'player');r.g.position.set(P.x,0,P.y);
+    if(r.paper){paperFace(r,P.face.x,dt);paperPlayer(r,t,dt)}else{setRot(r,P.face.x,P.face.y,dt);
     const w=P.moving?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7;r.parts.body.position.y=P.moving?Math.abs(Math.sin(t*14))*.05:Math.sin(t*2)*.01;
     r.parts.lan.rotation.x=P.swing>0?-1.6*(P.swing/.2):w*.15;r.parts.body.rotation.y=P.swing>0?Math.sin(P.swing/.2*Math.PI)*.6:0;
     const sh=r.parts.shield,bl=P.block?1:0;sh.position.x+=((bl?0:-.2)-sh.position.x)*Math.min(1,dt*18);sh.position.z+=((bl?.3:.12)-sh.position.z)*Math.min(1,dt*18);sh.position.y+=((bl?.5:.42)-sh.position.y)*Math.min(1,dt*18);
-    sh.scale.setScalar(1+(bl?.35:0)+(P.shieldFx>0?.25:0));
+    sh.scale.setScalar(1+(bl?.35:0)+(P.shieldFx>0?.25:0))}
     r.g.visible=!(P.inv>0&&Math.floor(t*14)%2);flash(r,P.hit)}
-  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?(.15+Math.sin(t*3+e.hx)*.1)*SZ:0,e.y);setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}anim(r,e,t)}
-  for(const a of G.allies){const r=sync(a,a.type,true);r.g.position.set(a.x,a.type==='spirit'?(.15+Math.sin(t*3)*.1)*SZ:0,a.y);setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t);
-    r.smat.opacity=(.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn))}
+  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?(.15+Math.sin(t*3+e.hx)*.1)*SZ:0,e.y);if(!r.paper)setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}
+    if(r.paper){paperFace(r,e.dir.x,dt);paperAnim(r,e,t,dt)}else anim(r,e,t)}
+  for(const a of G.allies){const r=sync(a,a.type,true);r.g.position.set(a.x,a.type==='spirit'?(.15+Math.sin(t*3)*.1)*SZ:0,a.y);
+    r.smat.opacity=(.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn));
+    if(r.paper){paperFace(r,a.dir.x,dt);paperAnim(r,a,t,dt)}else{setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t)}}
   for(const c of G.crates){if(!near({x:c.tx,y:c.ty}))continue;const r=sync(c,'crate',c.shadow);r.g.position.set(c.tx+.5,0,c.ty+.5);
     if(c.shadow){r.smat.opacity=(.35+.45*Math.min(1,c.life*4))*(c.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*c.spawn))}}
-  for(const w of G.wisps){const r=sync(w,w.type,true);r.g.position.set(w.x,(.15+Math.sin(t*3)*.08)*SZ,w.y);r.g.rotation.y=t;r.smat.opacity=.25+.2*Math.sin(t*6)}
+  for(const w of G.wisps){const r=sync(w,w.type,true);r.g.position.set(w.x,(.15+Math.sin(t*3)*.08)*SZ,w.y);r.smat.opacity=.25+.2*Math.sin(t*6);
+    if(r.paper){paperFace(r,0,dt);r.card.scale.set(r.fs,1,1);r.card.rotation.z=Math.sin(t*2)*.08;paperBlob(r,0)}else r.g.rotation.y=t}
   for(const h of G.hearts){const r=sync(h,'heart');r.g.position.set(h.x,Math.sin(t*4)*.08*SZ,h.y);r.g.rotation.y=t*2.5}
   for(const p of G.proj){let r=meshes.get(p);if(!r){const g=new THREE.Group();g.add(new THREE.Mesh(SPH,fireMat));g.children[0].scale.setScalar(.12);const s=new THREE.Sprite(fireGlow);s.scale.set(.8,.8,1);g.add(s);scene.add(g);r={g,mats:[],base:1};meshes.set(p,r)}
     r.seen=frameId;r.g.position.set(p.x,.5*SZ,p.y);r.g.children[0].material=p.team==='p'?(fireMat.userData.p||=new THREE.MeshBasicMaterial({color:'#c9bfff'})):fireMat}
@@ -998,8 +1088,12 @@ $('bSnd').onclick=()=>setSound(!AU.on);setSound(AU.on);
 const vibLabel=()=>{$('bVib').textContent=vibOn?'진동 켜짐':'진동 꺼짐';$('bVib').setAttribute('aria-pressed',String(vibOn))};
 if(canVib){$('bVib').hidden=false;vibLabel()}
 $('bVib').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem(VIBKEY,vibOn?'on':'off')}catch(e){}vibLabel();vib(30)};
+// 캐릭터 모습(그림/3D): 취향이라 SAVEKEY와 따로 저장하고 "처음부터 다시"에도 지우지 않는다
+const lookBtns=()=>{$('bLookArt').setAttribute('aria-pressed',String(look==='art'));$('bLook3d').setAttribute('aria-pressed',String(look==='3d'))};
+function setLook(m){look=m==='3d'?'3d':'art';try{localStorage.setItem(LOOKKEY,look)}catch(e){}dropMeshes();lookBtns();sfx('tick');toast(look==='art'?'그림 캐릭터로 바꿨어요':'3D 캐릭터로 바꿨어요')}
+$('bLookArt').onclick=()=>setLook('art');$('bLook3d').onclick=()=>setLook('3d');lookBtns();
 
-init(false);resize();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
+loadArt();init(false);resize();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
 let last=performance.now(),uiT=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.mapOpen)update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
@@ -1007,7 +1101,9 @@ window.__T={G:()=>G,P:()=>P,keys,update,record,place,swing,joy,regAt,solid,spawn
   sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound,openMap,closeMap,warp,setPin,
   fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
     trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
-  calcMaxHp};
+  calcMaxHp,
+  look:()=>({mode:look,art:Object.fromEntries(ART_TYPES.map(k=>[k,ART[k]?'art':ART[k]===null?'none':'loading']))}),setLook,
+  paperOf:o=>{const r=meshes.get(o);return r?.paper?{paper:true,fs:r.fs}:{paper:false}}};
 </script>
 </body>
 </html>
