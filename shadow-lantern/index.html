@@ -115,6 +115,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
+      <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요.</p>
       <p><b>캐릭터 모습</b> · 직접 그린 그림 캐릭터와 3D 캐릭터 중 골라요. 그림이 아직 없는 몬스터는 3D로 보여요.</p>
       <div class="row" role="group" aria-label="캐릭터 모습" style="margin-bottom:10px"><button id="bLookArt" aria-pressed="true">그림 캐릭터</button><button id="bLook3d" aria-pressed="false">3D 캐릭터</button></div>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
@@ -210,6 +211,45 @@ function buildWorld(){
   for(const[x,y]of[[30,46],[30,47],[33,46],[33,47],[40,30],[41,30],[40,33],[41,33],[30,14],[30,15],[33,14],[33,15]])if(m[y][x]!=='G')m[y][x]='.';
   return m;
 }
+// 지하 던전: 지상 입구(gate) 칸에 들어서면 내려가고, 지하 출구(exit) 칸에 들어서면 back으로 올라온다.
+// map은 던전 자기 좌표. 쓸 수 있는 칸: # 벽 · d 어두운 바닥 · W 물 · P 구덩이 · L 등잔 · C 나무 상자 · p 발판 · D 문
+// 던전 좌표(0~15)는 지상 좌표와 겹치므로 지상 고정 목록(BEACON·FRUIT_TREES·GOLD·GATES·PUZZLES)은 G.under<0일 때만 쓴다.
+const DUNGEONS=[{
+  id:'forest',reg:0,n:'이끼 뿌리 굴',
+  gate:{x:29,y:39},back:{x:29.5,y:40.6},   // 지상 좌표
+  start:{x:7.5,y:13.4},exit:{x:7,y:14},prize:{x:7,y:2},   // 던전 좌표
+  puzzles:[{plates:[[2,6],[13,6]],doors:[[7,4]],inside:[4,1,11,3]}],
+  foes:[['slime',10.5,12.5],['slime',12.5,13.5],['slime',4.5,7.5],['beetle',9.5,6.5]],
+  tipFar:'동쪽 바위 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속으로 내려가는 입구예요.',
+  tipNear:'바위 틈에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요. 안은 어두우니 등불을 믿으세요!',
+  tipIn:'땅속은 깜깜해요. 어둠 속 그림자는 <b>6초</b>면 사라지지만 <b>등잔 곁</b>에선 오래 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
+  tips:[{y:12.2,key:'dgwater',html:'물길이 길을 막았어요. <b>나무 상자를 기록</b>하고, 물을 바라보고 <b>꺼내기</b>로 메워요. 두 줄이니 두 번!'},
+        {y:8.8,key:'dgplate',html:'문은 <b>발판 두 개</b>를 함께 눌러야 열려요. 상자 그림자 두 개를 올려 보세요. 어둠 속 그림자는 금방 사라지니 <b>등잔 곁 발판부터</b>!'}],
+  tipPrize:'굴 깊은 곳에 <b>뿌리 열매</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
+  map:[
+    '################',  // 0
+    '####LddddddL####',  // 1  ③ 보물 방 (x4~11, y1~3), 뿌리 열매 (7,2)
+    '####dddddddd####',  // 2
+    '####dddddddd####',  // 3
+    '#######D########',  // 4  문 (7,4)
+    '#dddddddddddddd#',  // 5  ② 발판 방 (x1~14, y5~8)
+    '#dpddddddddddpd#',  // 6  발판 (2,6)=등잔 곁 · (13,6)=어둠
+    '#dddddddddddddd#',  // 7
+    '#dLdddddddddddd#',  // 8  등잔 (2,8)
+    '#WWWWWWWWWWWWWW#',  // 9  땅속 물길 두 줄
+    '#WWWWWWWWWWWWWW#',  // 10
+    '#Lddddddddddddd#',  // 11 ① 입구 방 (x1~14, y11~14)
+    '#ddCddddddddddL#',  // 12 나무 상자 (3,12)
+    '#dddddddddddddd#',  // 13 내려온 자리 (7.5,13.4)
+    '#dddddddddddddd#',  // 14 출구 계단 (7,14)
+    '################']}];// 15
+// 던전 지도를 '#'로 채운 64×64 배열의 왼쪽 위에 찍는다(tile·solid·색인 y*W+x를 그대로 쓰려고)
+function dungeonGrid(d){const m=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++)row.push(d.map[y]?.[x]||'#');m.push(row)}return m}
+const dgEmpty=()=>({fill:[],door:false,prize:false});
+// 저장된 던전 진행 불러오기: 없거나 깨졌으면 기본값. fill은 원본 칸이 W/P/V인 정수만, 모르는 던전 id는 버린다
+function loadDg(s){const o={};for(const d of DUNGEONS){const v=s&&typeof s==='object'?s[d.id]:null,g=dungeonGrid(d);
+  const fill=Array.isArray(v?.fill)?v.fill.filter((i,k,a)=>Number.isInteger(i)&&i>=0&&i<W*H&&'WPV'.includes(g[(i/W)|0][i%W])&&a.indexOf(i)===k):[];
+  o[d.id]={fill,door:!!v?.door,prize:!!v?.prize}}return o}
 
 // =================== 상태 ===================
 const T={
@@ -234,17 +274,15 @@ function init(fresh){
   const base=buildWorld(),map=base.map(r=>r.slice());
   G={base,map,enemies:[],allies:[],crates:[],wisps:[],hearts:[],proj:[],fx:[],lamps:[],dead:[],rec:save?.rec||[],sel:0,time:0,
      lit:save?.lit||[false,false,false,false],bossDead:save?.bossDead||[false,false,false,false],seen:save?.seen||{},visited:save?.visited||{},
-     plates:[],doors:[],locked:{},won:false,shake:0,stop:0,slow:0,filled:save?.filled||[],reg:-1,pin:save?.pin||null,mapOpen:false};
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x];
-    if(c==='C'){G.crates.push({tx:x,ty:y,shadow:false});map[y][x]='.'}
-    else if(c==='L')G.lamps.push({x:x+.5,y:y+.5});
-    else if(c==='p')G.plates.push({x,y});
-    else if(c==='D')G.doors.push({x,y,pz:PUZZLES.findIndex(p=>p.doors.some(d=>d[0]===x&&d[1]===y))});}
+     plates:[],doors:[],locked:{},won:false,shake:0,stop:0,slow:0,filled:save?.filled||[],reg:-1,pin:save?.pin||null,mapOpen:false,
+     under:-1,over:null,dg:loadDg(save?.dg)}; // under: -1 지상, 0 이상 = 들어가 있는 DUNGEONS 번호(저장 안 함)
+  scanTiles(PUZZLES,'.');
   for(const i of G.filled)map[(i/W)|0][i%W]='F';
   G.gold=(Array.isArray(save?.gold)?save.gold:[]).filter((id,i,a)=>GOLD.some(g=>g.id===id)&&a.indexOf(id)===i); // 예전 저장(gold 없음)은 []
   G.trees=FRUIT_TREES.map(([x,y])=>({x,y,r:regAt(x,y),ready:0}));
   const cp=save?.cp||REG[0].entry,maxHp=calcMaxHp();
-  P={kind:'p',x:cp.x,y:cp.y,r:.3,hp:maxHp,maxHp,face:{x:0,y:-1},dir:{x:0,y:-1},inv:0,cd:0,swing:0,moving:false,cp:{...cp},hit:0,vx:0,vy:0,block:false,blockT:0};
+  P={kind:'p',x:cp.x,y:cp.y,r:.3,hp:maxHp,maxHp,face:{x:0,y:-1},dir:{x:0,y:-1},inv:0,cd:0,swing:0,moving:false,cp:{...cp},hit:0,vx:0,vy:0,block:false,blockT:0,stairLock:false};
+  $('miniTag').textContent='지도';
   // 적 배치 (항상 같은 세계)
   const R=mulberry(777);
   SPAWNS.forEach((list,r)=>{const x0=r===0||r===3?1:33,y0=r===0||r===1?33:1;
@@ -255,13 +293,26 @@ function init(fresh){
   lastUI='';lastHud='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
-function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold})}
-// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1
-function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)}
+// G.map을 훑어 상자·등잔·발판·문 목록을 새로 만든다(지상 init과 던전 들어가기가 같이 씀). 상자 칸은 floor로 바꾼다
+function scanTiles(puzzles,floor){G.crates=[];G.lamps=[];G.plates=[];G.doors=[];const map=G.map;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x];
+    if(c==='C'){G.crates.push({tx:x,ty:y,shadow:false});map[y][x]=floor}
+    else if(c==='L')G.lamps.push({x:x+.5,y:y+.5});
+    else if(c==='p')G.plates.push({x,y});
+    else if(c==='D')G.doors.push({x,y,pz:puzzles.findIndex(p=>p.doors.some(d=>d[0]===x&&d[1]===y))});}}
+// P.cp는 언제나 지상 좌표. under·over는 저장하지 않는다(지하에서 다시 열면 지상 입구 옆에서 시작)
+function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold,dg:G.dg})}
+// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1 + 먹은 뿌리 열매 수
+function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)+DUNGEONS.filter(d=>G.dg?.[d.id]?.prize).length}
+// 지금 층: 지하면 그 던전, 지상이면 null
+const curD=()=>G.under>=0?DUNGEONS[G.under]:null;
+const curPuzzles=()=>G.under>=0?DUNGEONS[G.under].puzzles:PUZZLES;
+const curFill=()=>G.under>=0?G.dg[DUNGEONS[G.under].id].fill:G.filled;
+const regNow=(x,y)=>G.under>=0?DUNGEONS[G.under].reg:regAt(x,y);
 
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.map[y][x];
 const crateAt=(x,y)=>G.crates.find(c=>c.tx===x&&c.ty===y);
-function platesOf(pz){return PUZZLES[pz].plates.every(([x,y])=>crateAt(x,y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===x&&Math.floor(e.y)===y))}
+function platesOf(pz){return curPuzzles()[pz].plates.every(([x,y])=>crateAt(x,y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===x&&Math.floor(e.y)===y))}
 function doorOpen(d){return G.locked[d.pz]||platesOf(d.pz)}
 const gateOf=(x,y)=>GATES.find(g=>g.tiles.some(t=>t[0]===x&&t[1]===y));
 function solid(x,y){const c=tile(x,y);if('#TWVPHL'.includes(c))return true;
@@ -271,7 +322,8 @@ function blocked(x,y,r){for(const[cx,cy]of[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+
 function moveEnt(e,dx,dy){const ox=e.x,oy=e.y;if(!blocked(e.x+dx,e.y,e.r))e.x+=dx;else if(e===P)P.vx=0;if(!blocked(e.x,e.y+dy,e.r))e.y+=dy;else if(e===P)P.vy=0;
   const l=len(dx,dy);if(l>1e-4&&isFinite(l))e.dir={x:dx/l,y:dy/l};e.moved=len(e.x-ox,e.y-oy)>1e-4}
 function unstick(e){if(!blocked(e.x,e.y,e.r))return;for(let r=.4;r<=3.2;r+=.4)for(let a=0;a<16;a++){const x=e.x+Math.cos(a/16*6.283)*r,y=e.y+Math.sin(a/16*6.283)*r;if(!blocked(x,y,e.r)){e.x=x;e.y=y;return}}}
-function isDark(x,y){if(tile(Math.floor(x),Math.floor(y))!=='d')return false;return!G.lamps.some(l=>Math.hypot(l.x-x,l.y-y)<3.2)}
+// 어둠: 지상은 'd' 바닥만, 지하는 바닥 종류와 상관없이(발판·메운 칸 포함) 등잔 3.2칸 밖이면 어둠
+function isDark(x,y){if(G.under<0&&tile(Math.floor(x),Math.floor(y))!=='d')return false;return!G.lamps.some(l=>Math.hypot(l.x-x,l.y-y)<3.2)}
 
 function fx(x,y,text,col,big){G.fx.push({x,y,text,col,life:1,big,h:1.3})}
 let toastT=0;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');toastT=2}
@@ -378,7 +430,7 @@ function swing(){
   for(const e of[...G.enemies]){const vx=e.x-P.x,vy=e.y-P.y,d=len(vx,vy)||.01;
     if(d<e.r+.95&&((vx*P.face.x+vy*P.face.y)/d>.2||d<e.r+.45)){
       if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,e.stun>0&&T[e.type].armored?2:1,vx/d,vy/d,true)}}
-  shakeTree();
+  if(G.under<0)shakeTree(); // 열매나무는 지상 좌표(지하 좌표와 겹침)
 }
 // 바라보는 지점 가까이 열매가 달린 나무가 있으면 흔들어 먹는다. 체력이 가득하면 열매는 남긴다.
 function shakeTree(){
@@ -409,7 +461,8 @@ function hurt(t,n,src,opt={}){
   t.hp-=n;t.hit=.15;fx(t.x,t.y,n,'#c9bfff');if(t.hp<=0){G.allies=G.allies.filter(a=>a!==t);burst(t.x,t.y,'#8f7cff',10)}return'hit';
 }
 function die(){
-  toast('쓰러졌다… 다시 일어선다');P.hp=P.maxHp;P.x=P.cp.x;P.y=P.cp.y;P.vx=P.vy=0;P.inv=2;G.allies=[];G.proj=[];G.crates=G.crates.filter(c=>!c.shadow);unstick(P);
+  const d=curD(),at=d?d.start:P.cp; // 지하에서 쓰러지면 그 던전의 내려온 계단 앞에서
+  toast('쓰러졌다… 다시 일어선다');P.hp=P.maxHp;P.x=at.x;P.y=at.y;P.vx=P.vy=0;P.inv=2;G.allies=[];G.proj=[];G.crates=G.crates.filter(c=>!c.shadow);unstick(P);
   for(const e of G.enemies)if(e.boss){e.hp=e.maxHp;e.called=false;e.x=e.hx;e.y=e.hy;e.tele=0;e.dash=0}
 }
 function record(){
@@ -428,7 +481,7 @@ function place(){
   const f=face4();
   if(type==='crate'){
     const tx=Math.floor(P.x+f.x*.9),ty=Math.floor(P.y+f.y*.9),c=tile(tx,ty);
-    if(c==='P'||c==='W'||c==='V'){G.map[ty][tx]='F';G.filled.push(ty*W+tx);sfx(c==='P'?'thud':c==='W'?'splash':'lava');vib(20);G.fx.push({x:tx+.5,y:ty+.5,ring:.8,life:.5});fx(tx+.5,ty+.5,c==='P'?'쿵!':'풍덩!','#ffb84d');G.shake=.15;burst(tx+.5,ty+.5,c==='W'?'#9fd0ff':c==='V'?'#ff8a3a':'#c9a06a',10);drawMiniBase();saveGame();return}
+    if(c==='P'||c==='W'||c==='V'){G.map[ty][tx]='F';curFill().push(ty*W+tx);sfx(c==='P'?'thud':c==='W'?'splash':'lava');vib(20);G.fx.push({x:tx+.5,y:ty+.5,ring:.8,life:.5});fx(tx+.5,ty+.5,c==='P'?'쿵!':'풍덩!','#ffb84d');G.shake=.15;burst(tx+.5,ty+.5,c==='W'?'#9fd0ff':c==='V'?'#ff8a3a':'#c9a06a',10);drawMiniBase();saveGame();return}
     const over=[P,...G.allies,...G.enemies].some(e=>Math.abs(e.x-tx-.5)<.5+e.r&&Math.abs(e.y-ty-.5)<.5+e.r);
     if(solid(tx,ty)||over){fx(P.x,P.y,'여기엔 놓을 수 없어요','#a8b0cc');sfx('deny');return}
     trimShadows();G.crates.push({tx,ty,shadow:true,life:1,born:G.time,spawn:0});
@@ -444,7 +497,7 @@ function lightBeacon(r){
   G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp=calcMaxHp();P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
   if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!<br><b>미니맵을 누르면</b> 큰 지도가 열리고, 불 밝힌 등대로 순간이동할 수 있어요.`)}
   saveGame();drawMiniBase();
-  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
+  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 땅속 보물 ${DUNGEONS.filter(d=>G.dg[d.id].prize).length}/${DUNGEONS.length} · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
 }
 function eatGold(g){
   if(G.won||G.gold.includes(g.id))return;G.gold.push(g.id);G.seen['g_'+g.id]=1;const n=G.gold.length;
@@ -453,6 +506,27 @@ function eatGold(g){
   else{P.hp=Math.min(P.maxHp,P.hp+GOLD_HEAL);toast(`금빛 열매 ${n}/${GOLD.length} · 하트까지 ${GOLD_PER_HEART-n%GOLD_PER_HEART}개 더`)}
   fx(P.x,P.y,'+'+GOLD_HEAL,'#ff5d6c');saveGame();
 }
+// =================== 땅속(층 바꾸기) ===================
+// 층을 바꿀 때 그림자는 모두 흩어진다(기록 목록은 그대로)
+function clearShadows(){for(const a of G.allies)burst(a.x,a.y,'#8f7cff',6);G.allies=[];G.crates=G.crates.filter(c=>!c.shadow);G.proj=[];G.wisps=[];G.hearts=[]}
+function enterDungeon(i){const d=DUNGEONS[i];if(!d||G.under>=0||G.won)return false;
+  clearShadows();
+  G.over={base:G.base,map:G.map,enemies:G.enemies,crates:G.crates,lamps:G.lamps,plates:G.plates,doors:G.doors,dead:G.dead,locked:G.locked};
+  const s=G.dg[d.id];G.under=i;G.base=dungeonGrid(d);G.map=G.base.map(r=>r.slice());
+  for(const k of s.fill)G.map[(k/W)|0][k%W]='F';
+  scanTiles(d.puzzles,'d');G.locked={0:s.door};G.enemies=[];G.dead=[];
+  for(const[t,x,y]of d.foes)spawnEnemy(t,x,y);
+  P.cp={...d.back};P.x=d.start.x;P.y=d.start.y;P.face={x:0,y:-1};P.vx=P.vy=0;P.inv=1;P.stairLock=true;
+  buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='땅속';toast(d.n);sfx('warp');saveGame();
+  hint('dgin_'+d.id,d.tipIn);return true}
+function exitDungeon(){const d=curD();if(!d)return false;
+  clearShadows();
+  Object.assign(G,G.over);G.over=null;G.under=-1;
+  P.x=d.back.x;P.y=d.back.y;P.face={x:0,y:1};P.vx=P.vy=0;P.stairLock=true;P.cp={...d.back};
+  buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='지도';toast(REG[d.reg].n);sfx('warp');saveGame();return true}
+function eatPrize(i){const d=DUNGEONS[i],s=G.dg[d.id];if(s.prize)return;s.prize=true;
+  P.maxHp=calcMaxHp();P.hp=P.maxHp;toast('뿌리 열매! 최대 체력 +1');impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
+  burst(d.prize.x+.5,d.prize.y+.5,'#ffd27a',30);saveGame()}
 
 // =================== 갱신 ===================
 const keys={},joy={x:0,y:0};let shieldBtn=false;
@@ -467,11 +541,22 @@ function update(dt){
   const spd=3.6*(P.block?.45:1),onIce=tile(Math.floor(P.x),Math.floor(P.y))==='i';
   if(onIce){P.vx+=mx*7*dt;P.vy+=my*7*dt;const v=len(P.vx,P.vy);if(v>4.5){P.vx*=4.5/v;P.vy*=4.5/v}P.vx*=1-.55*dt;P.vy*=1-.55*dt}else{P.vx=mx*spd;P.vy=my*spd}
   P.moving=len(P.vx,P.vy)>.2;if(len(P.vx,P.vy)>.01)moveEnt(P,P.vx*dt,P.vy*dt);
-  // 지역
-  const r=regAt(P.x,P.y);if(r!==G.reg){G.reg=r;if(!G.visited[r]){G.visited[r]=1;if(r>0)P.cp={...REG[r].entry};toast(REG[r].n);if(r>0)sfx('region');saveGame()}hint('reg'+r,REG[r].hint)}
-  if(r===0&&P.y<49.5)hint('shield','<b>방패</b>(I/Shift, 휴대폰은 방패 버튼)를 누르고 있으면 앞쪽 공격을 막아요. 맞기 직전에 들면 <b>패링</b>! 딱정벌레가 뒤집혀요.');
-  for(let i=0;i<PUZZLES.length;i++){const[a,b,c,d]=PUZZLES[i].inside;if(P.x>=a&&P.x<=c+1&&P.y>=b&&P.y<=d+1)G.locked[i]=true}
-  BEACON.forEach((b,i)=>{if(!G.lit[i]&&G.bossDead[i]&&Math.hypot(P.x-b.x-.5,P.y-b.y-.5)<1.9)lightBeacon(i)});
+  // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다
+  {const fx_=Math.floor(P.x),fy_=Math.floor(P.y),dg=curD();
+    if(dg){if(fx_===dg.exit.x&&fy_===dg.exit.y){if(!P.stairLock){exitDungeon();return}}else P.stairLock=false}
+    else{const i=DUNGEONS.findIndex(q=>q.gate.x===fx_&&q.gate.y===fy_);if(i>=0){if(!P.stairLock){enterDungeon(i);return}}else P.stairLock=false}}
+  const dg=curD();
+  if(!dg){ // 지역·방패 힌트·등대·입구 힌트는 지상에서만(던전 좌표가 지상 좌표와 겹침)
+    const r=regAt(P.x,P.y);if(r!==G.reg){G.reg=r;if(!G.visited[r]){G.visited[r]=1;if(r>0)P.cp={...REG[r].entry};toast(REG[r].n);if(r>0)sfx('region');saveGame()}hint('reg'+r,REG[r].hint)}
+    if(r===0&&P.y<49.5)hint('shield','<b>방패</b>(I/Shift, 휴대폰은 방패 버튼)를 누르고 있으면 앞쪽 공격을 막아요. 맞기 직전에 들면 <b>패링</b>! 딱정벌레가 뒤집혀요.');
+    BEACON.forEach((b,i)=>{if(!G.lit[i]&&G.bossDead[i]&&Math.hypot(P.x-b.x-.5,P.y-b.y-.5)<1.9)lightBeacon(i)});
+    for(const d of DUNGEONS)if(G.visited[d.reg]){const g=Math.hypot(d.gate.x+.5-P.x,d.gate.y+.5-P.y);
+      if(g<4){G.seen['dgfar_'+d.id]=1;hint('dgnear_'+d.id,d.tipNear)}else if(g<11&&hintT<=0)hint('dgfar_'+d.id,d.tipFar)}
+  }else{ // 지하: 방 힌트(앞 힌트를 4초 이상 보여 준 뒤), 뿌리 열매
+    for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6)hint(tp.key+'_'+dg.id,tp.html);
+    if(!G.dg[dg.id].prize){const pd=Math.hypot(dg.prize.x+.5-P.x,dg.prize.y+.5-P.y);if(pd<5&&hintT<=6)hint('dgprize_'+dg.id,dg.tipPrize);if(pd<.8)eatPrize(G.under)}
+  }
+  {const pzs=curPuzzles();for(let i=0;i<pzs.length;i++){const[a,b,c,d]=pzs[i].inside;if(P.x>=a&&P.x<=c+1&&P.y>=b&&P.y<=d+1&&!G.locked[i]){G.locked[i]=true;if(dg&&i===0){G.dg[dg.id].door=true;saveGame()}}}}
   for(const e of[...G.enemies])enemyAI(e,dt);
   for(const a of[...G.allies])allyAI(a,dt);
   for(const e of[P,...G.allies,...G.enemies])unstick(e);
@@ -485,9 +570,9 @@ function update(dt){
   for(const w of G.wisps)w.t-=dt;G.wisps=G.wisps.filter(w=>w.t>0);
   for(const h of G.hearts){h.t-=dt;if(dist(h,P)<.6&&P.hp<P.maxHp){P.hp++;h.t=0;sfx('heart');fx(P.x,P.y,'+1','#ff5d6c')}}G.hearts=G.hearts.filter(h=>h.t>0);
   // 금빛 열매: 가까이 가면 힌트(그때부터 지도에 표시), 닿으면 먹음
-  if(!G.won)for(const g of GOLD){if(G.gold.includes(g.id))continue;const d=Math.hypot(g.x+.5-P.x,g.y+.5-P.y);
+  if(!G.won&&!dg)for(const g of GOLD){if(G.gold.includes(g.id))continue;const d=Math.hypot(g.x+.5-P.x,g.y+.5-P.y);
     if(d<GOLD_SEE&&hintT<=0)hint('g_'+g.id,g.tip);if(d<GOLD_R)eatGold(g)}
-  if(!G.seen.fruit&&G.trees.some(t=>Math.hypot(t.x+.5-P.x,t.y+.5-P.y)<2.2))hint('fruit','열매가 달린 나무예요. 나무를 바라보고 <b>휘두르기</b>로 흔들면 열매가 떨어져 체력이 2 차요. 열매는 잠시 뒤 다시 열려요.');
+  if(!dg&&!G.seen.fruit&&G.trees.some(t=>Math.hypot(t.x+.5-P.x,t.y+.5-P.y)<2.2))hint('fruit','열매가 달린 나무예요. 나무를 바라보고 <b>휘두르기</b>로 흔들면 열매가 떨어져 체력이 2 차요. 열매는 잠시 뒤 다시 열려요.');
   for(const d of G.dead){d.t-=dt;if(d.t<=0&&Math.hypot(d.x-P.x,d.y-P.y)>14){spawnEnemy(d.type,d.x,d.y);d.t=-99}}G.dead=G.dead.filter(d=>d.t>-99);
   for(const f of G.fx){f.life-=dt;if(!f.ring)f.h+=dt*1.2}G.fx=G.fx.filter(f=>f.life>0);
   G.shake=Math.max(0,G.shake-dt);
@@ -650,6 +735,16 @@ const BEAM_GEO=new THREE.CylinderGeometry(.14,.3,2.6,12,1,true);BEAM_GEO.transla
 const DISK_GEO=new THREE.CircleGeometry(1,24);DISK_GEO.rotateX(-Math.PI/2);
 const GOLD_BEAM=new THREE.MeshBasicMaterial({map:beamTex,color:'#ffcf6a',transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
 const GOLD_DISK=new THREE.MeshBasicMaterial({map:glowTex,color:'#ffc04a',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending});
+const EXIT_BEAM=new THREE.MeshBasicMaterial({map:beamTex,color:'#b3a6ff',transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});
+const HOLE_MAT=new THREE.MeshBasicMaterial({color:'#07060c'});
+const GATE_GLOW=new THREE.SpriteMaterial({map:glowTex,color:'#8f7cff',transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending});
+const GATE_DISK=new THREE.MeshBasicMaterial({map:glowTex,color:'#8f7cff',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
+const RUNE_MAT=mat('#c9bfff',{e:'#8f7cff',ei:2.2,r:.4});
+// 땅속 등잔 빛 웅덩이: 등잔 3.2칸(isDark 반경)을 바닥에 옅게 보여 줌. 안쪽은 고르게, 가장자리에 옅은 테
+const poolTex=canvasTex((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.7,'rgba(255,255,255,.32)');g.addColorStop(.9,'rgba(255,255,255,.22)');g.addColorStop(.95,'rgba(255,255,255,.6)');g.addColorStop(.985,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)},128);poolTex.magFilter=THREE.LinearFilter;
+const LAMP_POOL=new THREE.MeshBasicMaterial({map:poolTex,color:'#ffb84d',transparent:true,opacity:.34,depthWrite:false,blending:THREE.AdditiveBlending});
+// 땅속 벽: 어두운 흙·뿌리 색, 윗면은 흙 위주에 이끼 군데군데
+const UROCK=['#5b4636','#4e3c2f'],UCAP=['#4b3b2e','#43352a'],UMOSS='#557543',UROOT=['#6b4a32','#7a5a3c'];
 const FRUIT_GLOW=FRUIT_COL.map(c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
 const BANK=['#3e3222','#9a7444','#4e5e78','#24140f'],FOAM_C=['#eaf6ff','#eaf6ff','#f2f8ff','#ffd27a'];
 const shade=(hex,k)=>'#'+C.set(hex).multiplyScalar(k).getHexString();
@@ -704,11 +799,21 @@ function addFruit(g,r,p){const f=(geo,m,x,y,z,sx,sy,sz)=>{const o=mk(geo,m,p[0]+
   else{f(SPH,FRUIT_MAT[3],0,0,0,.13);f(CONE,CROWN_MAT,0,.13,0,.055,.07,.055)}}
 function buildLevel(){
   if(level){scene.remove(level);level.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
-  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];
+  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];dyn.prize=[];dyn.snap=true;
   const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[]};
   const fruitAt=new Map(),liq=c=>c==='W'||c==='V'||c==='P',bt=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.base[y][x];
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.base[y][x],h=hash(x,y),r=regAt(x,y),cx=x+.5,cz=y+.5;
-    if(t==='#'){const bd=isBorder(x,y),ht=bd?1.9+h*.4:1.4+h*.3;L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:ROCK[r][h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:CAP[r]});continue}
+  // 지하는 던전 지도 크기 안의 칸만 짓는다(바깥 '#'은 짓지 않음)
+  const ud=curD(),LW=ud?ud.map[0].length:W,LH=ud?ud.map.length:H,isGate=(x,y)=>!ud&&DUNGEONS.some(q=>q.gate.x===x&&q.gate.y===y);
+  for(let y=0;y<LH;y++)for(let x=0;x<LW;x++){const t=G.base[y][x],h=hash(x,y),r=regNow(x,y),cx=x+.5,cz=y+.5;
+    if(t==='#'){const bd=ud?x===0||y===0||x===LW-1||y===LH-1:isBorder(x,y);let ht=bd?1.9+h*.4:1.4+h*.3;
+      if(ud){const h2=hash(x*5+3,y*9+1),open=bt(x,y+1)!=='#'; // 땅속: 흙벽 + 이끼 조금 + 방 쪽(카메라 쪽) 벽면에 늘어진 뿌리
+        if(y===LH-1)ht=.55+h*.15; // 맨 아래(카메라 쪽) 벽은 낮게 그려 출구 계단을 가리지 않게(보이기만, 충돌은 그대로)
+        L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:UROCK[h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:h2>.8?UMOSS:UCAP[h2<.4?0:1]});
+        if(h2>.8)L.grass.push({p:[cx+(h-.5)*.5,ht-.08,cz+.38],s:[.18,.06,.1],ry:h*6,c:'#5f7f45'});
+        if(open&&h2<.55){const n=1+(h2<.25),c=UROOT[h<.5?0:1];for(let k=0;k<n;k++){const a=hash(x+k*7,y*3+k),len=.35+a*.55;L.trunk.push({p:[cx-.3+k*.5+a*.15,ht-.12-len/2,cz+.52],s:[.035,len,.035],rz:(a-.5)*.5,c})}}
+        if(h2>.6&&h2<.8)L.trunk.push({p:[cx,ht-.08,cz],s:[.045,.9,.045],rz:1.571,ry:h*3,c:UROOT[1]});
+        continue}
+      L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:ROCK[r][h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:CAP[r]});continue}
     if(liq(t)){ // 물가 둑·거품 / 구덩이 안쪽 벽
       for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=bt(x+dx,y+dy);if(liq(nb)||(nb==='#'&&t!=='P'))continue;const ax=dx?.06:1,az=dy?.06:1,ex=cx+dx*.47,ez=cz+dy*.47;
         if(t==='P'){L.bank.push({p:[ex,-.15,ez],s:[ax,.3,az],c:shade(GROUND[r][0],.78)});L.bank.push({p:[ex,-.63,ez],s:[ax,.66,az],c:shade(GROUND[r][0],.4)})}
@@ -718,9 +823,9 @@ function buildLevel(){
     if(t==='P'){L.pit.push({p:[cx,-1.2,cz],s:[1,.5,1],c:shade(GROUND[r][0],.22)});continue}
     const tv=.95+hash(x*13+7,y*7+11)*.1; // 칸마다 아주 조금 다른 밝기
     if(t==='i')L.ice.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(h<.5?'#a9d3f2':'#9fcbed',tv)});
-    else L.floor.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(t==='d'?(h<.5?'#3a3040':'#352c3a'):GROUND[r][h<.5?0:1],tv)});
+    else L.floor.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(t==='d'||ud?(h<.5?'#3a3040':'#352c3a'):GROUND[r][h<.5?0:1],tv)});
     if(t==='T'){const ft=G.trees.find(q=>q.x===x&&q.y===y),fr=ft?[]:null,n0={};for(const k in L)n0[k]=L[k].length;addTree(L,x,y,r,h,fr);shrinkNew(L,n0,cx,cz);if(ft)fruitAt.set(ft,fr)}
-    else if(t==='.'&&h>.78){if(r===0)for(let k=0;k<4;k++){const a=hash(x*7+k,y*3),b=hash(x+k,y*11+k);L.grass.push({p:[x+.2+a*.6,.1,y+.2+b*.6],s:[.04,.22+a*.15,.04],ry:a*6,c:a<.5?'#5f9a45':'#76b052'})}
+    else if(t==='.'&&h>.78&&!isGate(x,y)){if(r===0)for(let k=0;k<4;k++){const a=hash(x*7+k,y*3),b=hash(x+k,y*11+k);L.grass.push({p:[x+.2+a*.6,.1,y+.2+b*.6],s:[.04,.22+a*.15,.04],ry:a*6,c:a<.5?'#5f9a45':'#76b052'})}
       else if(r===1)L.pebble.push({p:[x+.3+h*.4,.04,y+.5],s:[.12,.07,.1],c:'#b8945e'});
       else if(r===2)L.pebble.push({p:[x+.3+h*.4,.03,y+.5],s:[.2,.08,.18],c:'#ffffff'});
       else L.ember.push({p:[x+.3+h*.4,.04,y+.5],s:[.07,.05,.07],c:'#ff7a2a'})}
@@ -748,6 +853,31 @@ function buildLevel(){
   for(const d of G.doors){const g=new THREE.Group();g.position.set(d.x+.5,0,d.y+.5);
     const wood=mat('#6b4a2b',{r:.85}),iron=mat('#8f949e',{m:.7,r:.35});g.add(mk(BOX,wood,0,.65,0,.96,1.3,.3));for(let k=-1;k<=1;k++)g.add(mk(BOX,iron,k*.3,.65,.17,.06,1.3,.05));
     g.add(mk(BOX,iron,0,.95,.17,.96,.07,.05),mk(SPH,mat('#ffb84d',{e:'#ff9a2a',ei:1.2}),0,.6,.2,.07));level.add(g);dyn.doors.set(d,g)}
+  for(const l of G.lamps){const g=new THREE.Group();g.position.set(l.x,0,l.y);g.scale.setScalar(SZ);const iron=mat('#2b2f3d',{m:.5,r:.5});
+    g.add(mk(CYL,iron,0,.1,0,.2,.2,.2),mk(CYL,iron,0,.9,0,.06,1.6,.06),mk(CYL,iron,0,1.72,0,.16,.05,.16),mk(SPH,mat('#fff1c4',{e:'#ffc070',ei:3}),0,1.62,0,.13),mk(CONE,iron,0,1.85,0,.2,.2,.2));
+    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffcf80',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,1.62,0);halo.scale.set(1.4,1.4,1);g.add(halo);level.add(g)}
+  for(const p of G.plates){const g=new THREE.Group();g.position.set(p.x+.5,0,p.y+.5);g.scale.setScalar(SZ);g.add(mk(BOX,mat('#4a3c22'),0,.02,0,.86,.04,.86));const top=mk(BOX,mat('#e0b04a',{m:.6,r:.35}),0,.08,0,.72,.1,.72);g.add(top);level.add(g);dyn.plates.push({p,top})}
+  if(ud){ // 지하: 출구 돌계단(남쪽 벽에 붙어 위로) + 위에서 내려오는 옅은 호박색 빛기둥, 뿌리 열매
+    const e=new THREE.Group();e.position.set(ud.exit.x+.5,0,ud.exit.y+.5);const st=mat('#8a8e9c',{r:.85}),st2=mat('#6a6e7c',{r:.85});
+    for(let k=0;k<3;k++)e.add(mk(BOX,st,0,.08+k*.08,.06+k*.16,.78,.16+k*.16,.16));
+    // 계단 양옆 돌기둥 + 보라 빛돌, 바닥 보라 빛무리(점광원 없음)
+    for(const sx of[-.47,.47]){e.add(mk(CYL,st2,sx,.3,.12,.09,.6,.09),mk(CYL,st,sx,.62,.12,.12,.05,.12));const o=mk(SPH,RUNE_MAT,sx,.72,.12,.08);o.castShadow=false;e.add(o)}
+    const ed=new THREE.Mesh(DISK_GEO,GATE_DISK);ed.position.set(0,.01,-.15);ed.scale.setScalar(.75);e.add(ed);
+    const eg=new THREE.Sprite(GATE_GLOW);eg.position.set(0,.45,.05);eg.scale.set(1.5,1.5,1);e.add(eg);
+    const beam=new THREE.Mesh(BEAM_GEO,EXIT_BEAM);beam.scale.set(1.8,1.3,1.8);e.add(beam);level.add(e);
+    for(const l of G.lamps){const pd=new THREE.Mesh(DISK_GEO,LAMP_POOL);pd.position.set(l.x,.006,l.y);pd.scale.setScalar(3.2);level.add(pd)}
+    const pm=goldModel(ud.prize.x,ud.prize.y,SZ*1.6);level.add(pm.g);dyn.prize.push({d:ud,...pm});
+    return}
+  // 지상: 땅속 입구(어두운 구멍 + 아래로 가는 돌계단 3단 + 테두리 돌 + 보라 빛무리, 점광원 없음)
+  for(const d of DUNGEONS){const g=new THREE.Group();g.position.set(d.gate.x+.5,0,d.gate.y+.5);
+    const hole=new THREE.Mesh(DISK_GEO,HOLE_MAT);hole.position.y=.012;hole.scale.setScalar(.44);g.add(hole);
+    ['#8a8e9c','#5e6272','#3a3c4c'].forEach((c,k)=>{const s=mk(BOX,mat(c,{r:.9}),0,.03-k*.008,.14-k*.15,.5-k*.06,.04,.13);s.castShadow=false;g.add(s)});
+    for(let k=0;k<7;k++){const a=k/7*6.283+.3;g.add(mk(SPH,mat(k%2?'#6d7a8c':'#7d8a9c',{r:.9}),Math.cos(a)*.46,.04,Math.sin(a)*.46,.09+hash(k,d.gate.x)*.05,.07,.09))}
+    // 구멍 북쪽 가장자리의 낮은 돌 아치 + 보라 빛돌(카메라 쪽을 향함): 멀리서도 '들어가는 곳'으로 보이게
+    const as=mat('#7d8a9c',{r:.9}),as2=mat('#6d7a8c',{r:.9});g.add(mk(BOX,as2,-.4,.32,-.42,.16,.64,.16),mk(BOX,as2,.4,.32,-.42,.16,.64,.16),mk(BOX,as,0,.7,-.42,1,.14,.2),mk(BOX,mat('#5f8a45',{r:.9}),-.15,.79,-.42,.5,.04,.22));
+    const ru=mk(SPH,RUNE_MAT,0,.7,-.31,.09,.09,.04);ru.castShadow=false;g.add(ru);
+    const gd=new THREE.Mesh(DISK_GEO,GATE_DISK);gd.position.y=.02;gd.scale.setScalar(.62);g.add(gd);
+    const glow=new THREE.Sprite(GATE_GLOW);glow.position.y=.35;glow.scale.set(1.7,1.7,1);g.add(glow);level.add(g)}
   // 관문
   GATES.forEach((gt,i)=>{const xs=gt.tiles.map(t=>t[0]),ys=gt.tiles.map(t=>t[1]),cx=(Math.min(...xs)+Math.max(...xs))/2+.5,cz=(Math.min(...ys)+Math.max(...ys))/2+.5,vert=xs[0]===31;
     const fr=new THREE.Group();fr.position.set(cx,0,cz);if(vert)fr.rotation.y=Math.PI/2;const st=mat('#8a8e9c',{r:.8}),st2=mat('#6a6e7c',{r:.8});
@@ -755,10 +885,6 @@ function buildLevel(){
     const rune=mk(SPH,mat('#ff5d6c',{e:'#ff3040',ei:2}),0,2.3,.31,.14,.14,.05);const rune2=rune.clone();rune2.position.z=-.31;fr.add(rune,rune2);
     const bars=new THREE.Group();const iron=mat('#5a5f6c',{m:.7,r:.4});for(let k=-3;k<=3;k++)bars.add(mk(BOX,iron,k*.28,1,0,.08,2,.08));for(const yy of[.5,1.4])bars.add(mk(BOX,iron,0,yy,0,2,.08,.08));
     fr.add(bars);level.add(fr);dyn.gates.push({i,bars,rune:[rune,rune2]})});
-  for(const p of G.plates){const g=new THREE.Group();g.position.set(p.x+.5,0,p.y+.5);g.scale.setScalar(SZ);g.add(mk(BOX,mat('#4a3c22'),0,.02,0,.86,.04,.86));const top=mk(BOX,mat('#e0b04a',{m:.6,r:.35}),0,.08,0,.72,.1,.72);g.add(top);level.add(g);dyn.plates.push({p,top})}
-  for(const l of G.lamps){const g=new THREE.Group();g.position.set(l.x,0,l.y);g.scale.setScalar(SZ);const iron=mat('#2b2f3d',{m:.5,r:.5});
-    g.add(mk(CYL,iron,0,.1,0,.2,.2,.2),mk(CYL,iron,0,.9,0,.06,1.6,.06),mk(CYL,iron,0,1.72,0,.16,.05,.16),mk(SPH,mat('#fff1c4',{e:'#ffc070',ei:3}),0,1.62,0,.13),mk(CONE,iron,0,1.85,0,.2,.2,.2));
-    const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffcf80',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,1.62,0);halo.scale.set(1.4,1.4,1);g.add(halo);level.add(g)}
   BEACON.forEach((b,i)=>{const g=new THREE.Group();g.position.set(b.x+.5,0,b.y+.5);g.scale.setScalar(SZ);const wh=mat('#e8e4da',{r:.6}),rd=mat(['#3f8a3a','#c9673a','#4a7ab8','#7a2a2a'][i],{r:.6}),dk=mat('#3a3a44',{m:.5});
     g.add(mk(CYL,dk,0,.2,0,.6,.4,.6),mk(CYL,wh,0,1.1,0,.42,1.4,.42),mk(CYL,rd,0,1.3,0,.43,.3,.43),mk(CYL,wh,0,2.1,0,.38,.6,.38),mk(CYL,rd,0,2.45,0,.48,.1,.48));
     const glass=mat('#9aa0aa',{r:.2,m:.2});const lamp=mk(SPH,glass,0,2.85,0,.32);const roof=mk(CONE,rd,0,3.35,0,.42,.45,.42);g.add(lamp,roof);
@@ -770,14 +896,16 @@ function buildLevel(){
     const gy=fr.length?fr.reduce((a,p)=>a+p[1],0)/fr.length:1,glow=new THREE.Sprite(FRUIT_GLOW[t.r]);glow.position.set(0,gy,.15);glow.scale.set(1.7,1.7,1);g.add(glow);
     level.add(g);dyn.trees.push({t,g,glow})}
   // 금빛 열매: 새싹 위 빛나는 구슬 + 헤일로 + 바닥 빛 + 옅은 빛기둥(멀리서도 보이게, 점광원 없음)
-  for(const gd of GOLD){const g=new THREE.Group();g.position.set(gd.x+.5,0,gd.y+.5);g.scale.setScalar(SZ);
-    const disk=new THREE.Mesh(DISK_GEO,GOLD_DISK);disk.position.y=.03;disk.scale.setScalar(.75);const beam=new THREE.Mesh(BEAM_GEO,GOLD_BEAM);g.add(disk,beam);
-    g.add(mk(CYL,SPROUT_MAT,0,.22,0,.025,.44,.025),mk(SPH,SPROUT_MAT,-.09,.32,0,.09,.025,.045),mk(SPH,SPROUT_MAT,.09,.38,0,.09,.025,.045));
-    const orb=new THREE.Group();orb.position.y=.62;const o=mk(SPH,GOLD_MAT,0,0,0,.15);o.castShadow=false;const lf=mk(SPH,LEAF_MAT,.05,.15,0,.07,.018,.035);lf.rotation.z=.5;lf.castShadow=false;
-    const halo=new THREE.Sprite(GOLD_HALO);halo.scale.set(1.3,1.3,1);orb.add(o,lf,halo);
-    for(let k=0;k<3;k++){const sp=new THREE.Sprite(GOLD_SPARK);const a=k/3*6.283;sp.position.set(Math.cos(a)*.3,(k-1)*.1,Math.sin(a)*.3);sp.scale.set(.14,.14,1);orb.add(sp)}
-    g.add(orb);level.add(g);dyn.gold.push({gd,g,orb,halo,beam,disk})}
+  for(const gd of GOLD){const m=goldModel(gd.x,gd.y,SZ);level.add(m.g);dyn.gold.push({gd,...m})}
 }
+// 금빛 열매 모형(금빛 열매·뿌리 열매가 같이 씀). 칸 (x,y), 배율 sc
+function goldModel(x,y,sc){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);g.scale.setScalar(sc);
+  const disk=new THREE.Mesh(DISK_GEO,GOLD_DISK);disk.position.y=.03;disk.scale.setScalar(.75);const beam=new THREE.Mesh(BEAM_GEO,GOLD_BEAM);g.add(disk,beam);
+  g.add(mk(CYL,SPROUT_MAT,0,.22,0,.025,.44,.025),mk(SPH,SPROUT_MAT,-.09,.32,0,.09,.025,.045),mk(SPH,SPROUT_MAT,.09,.38,0,.09,.025,.045));
+  const orb=new THREE.Group();orb.position.y=.62;const o=mk(SPH,GOLD_MAT,0,0,0,.15);o.castShadow=false;const lf=mk(SPH,LEAF_MAT,.05,.15,0,.07,.018,.035);lf.rotation.z=.5;lf.castShadow=false;
+  const halo=new THREE.Sprite(GOLD_HALO);halo.scale.set(1.3,1.3,1);orb.add(o,lf,halo);
+  for(let k=0;k<3;k++){const sp=new THREE.Sprite(GOLD_SPARK);const a=k/3*6.283;sp.position.set(Math.cos(a)*.3,(k-1)*.1,Math.sin(a)*.3);sp.scale.set(.14,.14,1);orb.add(sp)}
+  g.add(orb);return{g,orb,halo,beam,disk}}
 
 // 효과
 const telegraph=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:'#ff3b4e',transparent:true,opacity:.3,depthWrite:false}));telegraph.rotation.x=-Math.PI/2;telegraph.visible=false;scene.add(telegraph);
@@ -900,19 +1028,19 @@ let lightLv=1;const curBg=new THREE.Color('#1b2a21'),tmpC=new THREE.Color();
 const toScr=(x,h,y)=>{V.set(x,h,y).project(camera);return{x:(V.x+1)/2*cssW,y:(1-V.y)/2*cssH,ok:V.z<1&&V.x>-1.2&&V.x<1.2&&V.y>-1.2&&V.y<1.2}};
 
 function render(dt){
-  if(!cssW||!cssH)return;frameId++;const t=G.time,reg=regAt(P.x,P.y),RG=REG[reg];
+  if(!cssW||!cssH)return;frameId++;const t=G.time,reg=regNow(P.x,P.y),RG=REG[reg],ug=G.under>=0;
   const aspect=cssW/cssH,wantW=(aspect<.9?9.5:aspect<1.3?12:14)*.93,dist_=Math.max(9,Math.min(22,wantW/(2*Math.tan(camera.fov*Math.PI/360)*aspect)));
   camT.x+=(P.x-camT.x)*Math.min(1,dt*5);camT.z+=(P.y-.6-camT.z)*Math.min(1,dt*5);
   camera.position.copy(camT).addScaledVector(CAMDIR,dist_);if(G.shake>0){camera.position.x+=rnd(-.12,.12);camera.position.y+=rnd(-.12,.12)}camera.lookAt(camT);
   scene.fog.near=dist_*.9;scene.fog.far=dist_*2.1;
   // 지역 조명
-  const dark=tile(Math.floor(P.x),Math.floor(P.y))==='d';lightLv+=((dark?.06:1)-lightLv)*Math.min(1,dt*2.5);
+  const dark=ug||tile(Math.floor(P.x),Math.floor(P.y))==='d';lightLv+=((dark?.06:1)-lightLv)*Math.min(1,dt*2.5);
   const k=Math.min(1,dt*2);curBg.lerp(tmpC.set(dark?'#0c0a10':RG.bg),k);BG.copy(curBg);scene.fog.color.copy(curBg);
   sun.intensity+=(RG.sun*lightLv-sun.intensity)*k;hemi.intensity+=((.1+RG.hemi*lightLv)-hemi.intensity)*k;sun.color.lerp(tmpC.set(RG.sunC),k);hemi.color.lerp(tmpC.set(RG.sky),k);hemi.groundColor.lerp(tmpC.set(RG.gnd),k);renderer.toneMappingExposure+=(RG.exp-renderer.toneMappingExposure)*k;
   sun.position.set(P.x-5,16,P.y+6);sun.target.position.set(P.x,0,P.y);
-  lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23));
-  // 가까운 광원 6개에만 실제 조명 배정
-  const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:1.6*SZ,i:7,d:5.5,c:'#ffc070'})),...BEACON.map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
+  lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23));lantern.distance=ug?7.5:6.5;
+  // 가까운 광원 6개에만 실제 조명 배정(등대는 지상에서만)
+  const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:1.6*SZ,i:7,d:5.5,c:'#ffc070'})),...(ug?[]:BEACON).map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
     .map(s=>(s.dd=Math.hypot(s.x-P.x,s.y-P.y),s)).sort((a,b)=>a.dd-b.dd);
   pool.forEach((l,i)=>{const s=srcs[i];if(s&&s.dd<16){l.position.set(s.x,s.h,s.y);l.intensity=s.i*(1+.06*Math.sin(t*7+i));l.distance=s.d;l.color.set(s.c)}else l.intensity=0});
   // 동적 요소
@@ -920,9 +1048,9 @@ function render(dt){
   for(const gt of dyn.gates){const open=G.lit[GATES[gt.i].req];gt.bars.position.y+=((open?-2.1:0)-gt.bars.position.y)*Math.min(1,dt*3);gt.rune.forEach(r=>{r.material.color.set(open?'#5aff9a':'#ff5d6c');r.material.emissive.set(open?'#20ff70':'#ff3040')})}
   for(const{p,top}of dyn.plates){const on=!!crateAt(p.x,p.y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===p.x&&Math.floor(e.y)===p.y);top.position.y+=((on?.035:.08)-top.position.y)*Math.min(1,dt*12)}
   for(const b of dyn.beacons){const lit=G.lit[b.i],ready=!lit&&G.bossDead[b.i];b.glass.emissive.set(lit?'#ffc060':ready?'#ffd27a':'#000000');b.glass.emissiveIntensity=lit?3:ready?.8+.8*Math.sin(t*5):0;b.halo.material.opacity=lit?.75:ready?.25:0}
-  for(const i of G.filled)if(!dyn.filled.has(i)){const x=i%W,y=(i/W)|0,r=buildChar('crate');r.g.position.set(x+.5,1.5,y+.5);r.g.userData.fall=true;r.g.userData.to=G.base[y][x]==='P'?-.92:-.5;level.add(r.g);dyn.filled.set(i,r.g)}
+  for(const i of curFill())if(!dyn.filled.has(i)){const x=i%W,y=(i/W)|0,r=buildChar('crate');r.g.position.set(x+.5,1.5,y+.5);r.g.userData.fall=true;r.g.userData.to=G.base[y][x]==='P'?-.92:-.5;level.add(r.g);dyn.filled.set(i,r.g)}
   for(const g of dyn.filled.values())if(g.userData.fall){g.position.y=Math.max(g.userData.to,g.position.y-dt*9);if(g.position.y<=g.userData.to)g.userData.fall=false}
-  if(G.time<.2)for(const g of dyn.filled.values()){g.position.y=g.userData.to;g.userData.fall=false}
+  if(G.time<.2||dyn.snap){dyn.snap=false;for(const g of dyn.filled.values()){g.position.y=g.userData.to;g.userData.fall=false}} // 층을 새로 지으면 이미 메운 칸은 떨어지는 연출 없이
   // 캐릭터 (화면 근처만)
   const near=o=>Math.abs(o.x-P.x)<16&&Math.abs(o.y-P.y)<16;
   // 열매
@@ -930,6 +1058,8 @@ function render(dt){
   const bright=!dark&&(reg===1||reg===2); // 밝은 바닥에선 가산 빛을 줄여 하얗게 뜨지 않게
   for(const{gd,g,orb,halo,beam,disk}of dyn.gold){g.visible=!G.gold.includes(gd.id)&&near(gd);if(!g.visible)continue;const ph=t*2+gd.x;
     orb.position.y=.62+Math.sin(ph)*.08;orb.rotation.y=t*1.5;halo.scale.setScalar(1.3*(1+.15*Math.sin(t*4+gd.y)));beam.material.opacity=(bright?.22:.32)+.1*Math.sin(t*1.6);halo.material.opacity=bright?.5:.75;disk.material.opacity=bright?.35:.6;disk.scale.setScalar(.75+.06*Math.sin(ph))}
+  for(const{d,g,orb,halo,beam,disk}of dyn.prize){g.visible=!G.dg[d.id].prize;if(!g.visible)continue; // 뿌리 열매(먹으면 숨김)
+    orb.position.y=.62+Math.sin(t*2)*.08;orb.rotation.y=t*1.5;halo.scale.setScalar(1.3*(1+.15*Math.sin(t*4)));beam.material.opacity=.32+.1*Math.sin(t*1.6);disk.scale.setScalar(.75+.06*Math.sin(t*2))}
   { const r=sync(P,'player');r.g.position.set(P.x,0,P.y);
     if(r.paper){paperFace(r,P.face.x,dt);paperPlayer(r,t,dt)}else{setRot(r,P.face.x,P.face.y,dt);
     const w=P.moving?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7;r.parts.body.position.y=P.moving?Math.abs(Math.sin(t*14))*.05:Math.sin(t*2)*.01;
@@ -996,10 +1126,19 @@ function overlay(){
 const mini=$('mini'),mctx=mini.getContext('2d');let miniBase=null;
 const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[200,226,246],d:[58,48,64],F:[138,98,56],D:[107,74,43],G:[90,95,108],p:[224,176,74],H:[255,255,255],L:[255,210,122]};
 const MGR=[[147,163,124],[230,204,142],[238,243,248],[90,74,70]],MTR=[[63,138,58],[79,154,74],[47,95,74],[42,31,42]];
-function drawMiniBase(){miniBase=mctx.createImageData(W,H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.map[y][x],r=regAt(x,y);let c=t==='T'?MTR[r]:MC[t]||MGR[r];
+let MK=1; // 지하 미니맵 배율(던전 한 칸 = MK×MK 픽셀)
+function drawMiniBase(){miniBase=mctx.createImageData(W,H);const d=curD();
+  if(d){const n=Math.max(d.map.length,d.map[0].length);MK=Math.floor(W/n);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tile(Math.floor(x/MK),Math.floor(y/MK)),c=MC[t]||MC.d;miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}return}
+  MK=1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.map[y][x],r=regAt(x,y);let c=t==='T'?MTR[r]:MC[t]||MGR[r];
   if(t==='#'&&!isBorder(x,y))c=[110,100,90];miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}}
 const goldShown=g=>G.seen['g_'+g.id]&&!G.gold.includes(g.id); // 본 적 있고 아직 먹지 않은 금빛 열매만 지도에
-function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);
+function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);const blink=Math.floor(G.time*4)%2;
+  const d=curD();if(d){ // 지하: 출구 계단(보라), 보상(금색 깜빡임), 플레이어
+    mctx.fillStyle='#8f7cff';mctx.fillRect(d.exit.x*MK,d.exit.y*MK,MK,MK);
+    if(!G.dg[d.id].prize&&blink){mctx.fillStyle='#ffd27a';mctx.fillRect(d.prize.x*MK,d.prize.y*MK,MK,MK)}
+    mctx.fillStyle=blink?'#ffffff':'#ffb84d';mctx.fillRect(Math.floor(P.x*MK)-1,Math.floor(P.y*MK)-1,3,3);return}
+  for(const q of DUNGEONS)if(G.visited[q.reg]){mctx.fillStyle='#8f7cff';mctx.fillRect(q.gate.x,q.gate.y,2,2)}
   for(const g of GATES){const open=G.lit[g.req];mctx.fillStyle=open?'#3dff8a':'#ff4d5e';for(const[x,y]of g.tiles)mctx.fillRect(x,y,1,1)}
   BEACON.forEach((b,i)=>{mctx.fillStyle=G.lit[i]?'#ffd27a':G.bossDead[i]?'#fff':'#888';mctx.fillRect(b.x-1,b.y-1,3,3)});
   for(const e of G.enemies)if(e.boss){mctx.fillStyle='#ff3b4e';mctx.fillRect(Math.floor(e.x)-1,Math.floor(e.y)-1,2,2)}
@@ -1022,6 +1161,7 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
     if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+19;
       c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeText(s,cx*BS,y);c.fillStyle='#ffe27a';c.fillText(s,cx*BS,y)}});
   for(const g of GOLD)if(goldShown(g)){c.fillStyle='#ffd27a';c.strokeStyle='#05060c';c.lineWidth=2;c.beginPath();c.arc((g.x+.5)*BS,(g.y+.5)*BS,5,0,7);c.fill();c.stroke()}
+  for(const q of DUNGEONS)if(G.visited[q.reg]){c.fillStyle='#8f7cff';c.strokeStyle=G.dg[q.id].prize?'#ffd27a':'#05060c';c.lineWidth=2.5;c.beginPath();c.arc((q.gate.x+.5)*BS,(q.gate.y+.5)*BS,6,0,7);c.fill();c.stroke()}
   for(const e of G.enemies)if(e.boss&&G.visited[e.reg]){c.fillStyle='#ff3b4e';c.beginPath();c.arc(e.x*BS,e.y*BS,7,0,7);c.fill()}
   BEACON.forEach((b,i)=>{const x=(b.x+.5)*BS,y=(b.y+.5)*BS,lit=G.lit[i];
     if(lit){const gr=c.createRadialGradient(x,y,2,x,y,26);gr.addColorStop(0,'#ffd27acc');gr.addColorStop(1,'#ffd27a00');c.fillStyle=gr;c.beginPath();c.arc(x,y,26,0,7);c.fill()}
@@ -1033,10 +1173,13 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
 function tpButtons(){$('tpList').innerHTML=BEACON.map((b,i)=>{const lit=G.lit[i],here=lit&&Math.hypot(P.x-b.x-.5,P.y-b.y-1.6)<3;
     return`<button data-i="${i}" class="${lit&&!here?'go':''}" ${lit&&!here?'':'disabled'}>${i+1}. ${G.visited[i]?REG[i].n.split(' ')[1]:'???'} ${lit?(here?'· 여기':'등대로 이동'):'· 꺼짐'}</button>`}).join('');
   $('bPinClear').disabled=!G.pin}
-function openMap(){if(G.won)return;G.mapOpen=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;shieldBtn=false;K.style.transform='';
+function openMap(){if(G.won)return;
+  if(G.under>=0){toast('땅속에선 지도를 펼칠 수 없어요');sfx('deny');hint('dgmap','땅속에선 큰 지도와 등대 이동을 쓸 수 없어요. 내려온 <b>계단</b>으로 올라가면 다시 쓸 수 있어요.');return}
+  G.mapOpen=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;shieldBtn=false;K.style.transform='';
   drawBig();tpButtons();$('mapPanel').classList.add('on');sfx('tick');hint('bigmap','큰 지도에서 <b>불 밝힌 등대</b>를 고르면 그곳으로 바로 이동해요. 지도를 누르면 가고 싶은 곳에 <b>표시</b>를 꽂을 수 있어요.')}
 function closeMap(){G.mapOpen=false;$('mapPanel').classList.remove('on')}
-function warp(i){if(!G.lit[i])return false;const b=BEACON[i];
+function warp(i){if(G.under>=0||!G.lit[i])return false; // 땅속에선 순간이동 불가
+  const b=BEACON[i];
   for(const a of G.allies)burst(a.x,a.y,'#8f7cff',8);G.allies=[]; // 따라오던 그림자는 흩어진다(상자 그림자는 제자리에)
   G.proj=[];P.x=b.x+.5;P.y=b.y+1.6;P.vx=P.vy=0;P.inv=1;P.cp={x:P.x,y:P.y};unstick(P);
   closeMap();camT.set(P.x,0,P.y-.6);sfx('warp');vib(40);G.shake=.15;burst(P.x,P.y,'#ffd27a',24);toast(REG[i].n+' 등대');saveGame();return true}
@@ -1111,6 +1254,8 @@ window.__T={G:()=>G,P:()=>P,keys,update,record,place,swing,joy,regAt,solid,spawn
   fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
     trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
   calcMaxHp,
+  // 땅속 던전
+  enterDungeon,exitDungeon,DUNGEONS,isDark,dungeon:()=>({under:G.under,dg:JSON.parse(JSON.stringify(G.dg))}),
   look:()=>({mode:look,art:Object.fromEntries(ART_TYPES.map(k=>[k,ART[k]?'art':ART[k]===null?'none':'loading']))}),setLook,
   paperOf:o=>{const r=meshes.get(o);return r?.paper?{paper:true,fs:r.fs}:{paper:false}}};
 </script>
