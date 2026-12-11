@@ -3,6 +3,10 @@
 
     python3 tools/playtest.py              # 두 게임 기본 점검 + 스크린샷
     python3 tools/playtest.py --js s.js    # 그림자 등불에서 추가 시나리오(JS) 실행
+    python3 tools/playtest.py --file       # http 대신 file://로 열기(그림 캐릭터가 3D로 대체되는지 확인용)
+
+- 기본은 저장소 루트를 로컬 HTTP 서버(127.0.0.1, 빈 포트)로 띄워 연다. file://에서는 크롬이 그림 파일을
+  캔버스·WebGL에서 못 쓰게 막아 그림 캐릭터를 시험할 수 없기 때문
 
 - 페이지 오류가 하나라도 있으면 실패(종료 코드 1)
 - 그림자 등불: 핵심 지점 도달 가능성(관문·물·구덩이는 통과 가능으로 간주) 검사, 지역별 스크린샷
@@ -10,7 +14,7 @@
 - 시나리오 JS 안에서 쓸 수 있는 도우미: gp(x,y) 길찾아 이동, go(x,y) 직선 이동, fc(dx,dy) 바라보기,
   __T.update(dt), __T.record(), __T.place(), __T.swing(), __T.setShield(bool), __T.spawn(type,x,y), __T.G(), __T.P()
 """
-import argparse, os, shutil, subprocess, sys
+import argparse, functools, http.server, os, shutil, subprocess, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,10 +30,21 @@ window.gp=(x,y)=>{const T=__T,P=T.P(),W=64,sx=Math.floor(P.x),sy=Math.floor(P.y)
 window.fc=(x,y)=>{__T.P().face={x,y}};
 window.flood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
  for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THL'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
- const chk=[[21,47],[16,44],[16,38],[30,46],[34,47],[51,47],[59,47],[55,44],[55,38],[40,33],[40,29],[52,18],[52,11],[33,15],[29,15],[10,13],[10,6],[10,3]];
+ const chk=[[21,47],[16,44],[16,38],[30,46],[34,47],[51,47],[59,47],[55,44],[55,38],[40,33],[40,29],[52,18],[52,11],[33,15],[29,15],[10,13],[10,6],[10,3],
+  // 금빛 열매: 걸어서 닿는 4곳 + 그림자(물·용암·구덩이 메우기, 발판 문)로 닿는 8곳 — 이 검사는 물·용암·구덩이·문을 통과로 본다
+  [4,61],[52,57],[36,28],[28,14],[21,52],[24,42],[35,33],[60,41],[60,19],[57,1],[30,24],[23,2],
+  // 열매나무 16그루의 서는 칸
+  [13,57],[5,47],[21,44],[27,36],[34,48],[53,50],[55,53],[42,60],[43,28],[41,18],[48,22],[53,19],[8,15],[18,17],[26,6],[19,29],
+  // 땅속 입구
+  [29,39]];
  return chk.filter(([x,y])=>!seen[y*W+x])};
+// 지하 도달 검사: enterDungeon(0) 뒤에 부른다. 물·문은 통과로 보고 발판 2개·보상·출구 계단 도달 확인
+window.dflood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THL'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
+ return[[2,6],[13,6],[7,2],[7,14]].filter(([x,y])=>!seen[y*W+x])};
 '''
-SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss')]
+SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate')]
+DUNGEON_SHOTS = [(7.5, 12.5, 'dungeon_room1'), (7.5, 6.5, 'dungeon_room2')]
 
 
 def ensure_three():
@@ -44,13 +59,32 @@ def browser(p):
     return p.chromium.launch(executable_path=exe, args=args) if exe else p.chromium.launch(args=args)
 
 
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def serve():
+    """저장소 루트를 127.0.0.1의 빈 포트로 서비스(스레드). 기본 URL을 돌려준다."""
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=ROOT))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f'http://127.0.0.1:{srv.server_address[1]}/'
+
+
+BASE = None  # None이면 file://
+
+
+def page_url(game):
+    return (BASE + game + '/index.html') if BASE else 'file://' + os.path.join(ROOT, game, 'index.html')
+
+
 def open_page(b, three, game):
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e.stack)[:400]))
     pg.route('**/three.module.min.js', lambda r: r.fulfill(body=three, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     pg.route('**fonts.g**', lambda r: r.abort())
-    pg.goto('file://' + os.path.join(ROOT, game, 'index.html'))
+    pg.goto(page_url(game))
     pg.wait_for_timeout(3500)
     return pg, errs
 
@@ -58,7 +92,13 @@ def open_page(b, three, game):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--js', help='그림자 등불에서 실행할 추가 시나리오 JS 파일')
+    ap.add_argument('--file', action='store_true', help='HTTP 서버 대신 file://로 열기')
     a = ap.parse_args()
+    global BASE
+    srv = None
+    if not a.file:
+        srv, BASE = serve()
+    print('[열기]', BASE or 'file://')
     os.makedirs(OUT, exist_ok=True)
     three = ensure_three()
     ok = True
@@ -86,9 +126,28 @@ def main():
             pg.evaluate(f'(()=>{{const P=__T.P();P.x={x};P.y={y};P.inv=0;P.hp=P.maxHp;for(let i=0;i<40;i++)__T.update(.02)}})()')
             pg.wait_for_timeout(1500)
             pg.screenshot(path=os.path.join(OUT, f'shadow_{n}.png'))
+        # 땅속 던전: 들어가서 도달 검사 + 방 스크린샷, 나와서 지상 복귀 확인
+        pg.evaluate('__T.enterDungeon(0)')
+        dmiss = pg.evaluate('dflood()')
+        print('[shadow-lantern] 땅속 도달 불가 지점', dmiss or '없음')
+        ok &= not dmiss
+        for x, y, n in DUNGEON_SHOTS:
+            pg.evaluate(f'(()=>{{const P=__T.P();P.x={x};P.y={y};P.inv=0;P.hp=P.maxHp;for(let i=0;i<40;i++)__T.update(.02)}})()')
+            pg.wait_for_timeout(1500)
+            pg.screenshot(path=os.path.join(OUT, f'shadow_{n}.png'))
+        pg.evaluate('__T.exitDungeon()')
+        under = pg.evaluate('__T.dungeon().under')
+        print('[shadow-lantern] 땅속에서 나옴', under == -1)
+        ok &= under == -1
+        # 지상 등대 순간이동 회귀 검사(밝힌 숲 등대로 이동)
+        wp = pg.evaluate('(()=>{try{const r=__T.warp(0),P=__T.P();return {r,x:P.x,y:P.y}}catch(e){return {err:String(e)}}})()')
+        print('[shadow-lantern] 등대 순간이동', wp)
+        ok &= bool(wp.get('r')) and 'err' not in wp
         print('[shadow-lantern] 오류', errs or '없음', '| 스크린샷:', OUT)
         ok &= not errs
         b.close()
+    if srv:
+        srv.shutdown()
     print('결과:', '통과' if ok else '실패')
     sys.exit(0 if ok else 1)
 
