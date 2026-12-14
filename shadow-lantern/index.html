@@ -55,8 +55,15 @@ h1{font:400 20px/1 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:1 1
 #tpList button.go{background:#ffb84d30;border-color:var(--amber);color:#fff}
 #tpList button:disabled{opacity:.4;cursor:default}
 #mapPanel .row{display:flex;gap:6px}#mapPanel .row button{flex:1 1 auto}
-#hint{position:absolute;left:8px;top:8px;width:calc(100% - min(26vw,120px) - 26px);max-width:480px;background:#05060cd8;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:7px 10px 7px 11px;font-size:14px;line-height:1.45;box-shadow:0 4px 14px #0007;transition:opacity .4s;pointer-events:none}
+#hint{position:absolute;left:8px;top:38px;width:calc(100% - min(26vw,120px) - 26px);max-width:480px;background:#05060cd8;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:7px 10px 7px 11px;font-size:14px;line-height:1.45;box-shadow:0 4px 14px #0007;transition:opacity .4s;pointer-events:none}
 #hint:empty{display:none}
+#lv{position:absolute;left:8px;top:8px;height:24px;box-sizing:border-box;padding:0 8px;display:flex;align-items:center;gap:7px;border-radius:999px;background:#05060cc0;border:1px solid #ffb84d40;pointer-events:none;z-index:1}
+#lv b{font:400 14px/1 Jua,system-ui,sans-serif;color:var(--amber);white-space:nowrap}
+#lv i{display:block;width:56px;height:5px;border-radius:3px;background:#ffffff18;overflow:hidden}
+#lv s{display:block;height:100%;width:0;background:var(--amber);border-radius:3px;transition:width .3s}
+#lv.max s{box-shadow:0 0 6px #ffb84d}
+#lv.gl s{animation:lvgl .6s}@keyframes lvgl{0%{filter:brightness(1)}30%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+#hearts.num span{font:400 17px/1 Jua,system-ui,sans-serif}
 #boss{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));width:min(70%,360px);display:none;text-align:center;font:400 15px Jua,sans-serif;color:#e6dcff;text-shadow:0 1px 0 #000;pointer-events:none}
 #boss.on{display:block}#boss i{display:block;height:8px;border-radius:4px;background:#000a;overflow:hidden;margin-top:2px}#boss i b{display:block;height:100%;background:var(--heart);width:100%}
 #toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font:400 clamp(20px,5vw,32px)/1.15 Jua,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 16px var(--amber);opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;width:90%}
@@ -99,6 +106,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
     <span id="miniTag">지도</span>
     <button id="bHelp" class="round" aria-label="조작법">?</button>
     <button id="bSnd" class="round" aria-label="소리 끄기">🔊</button>
+    <div id="lv" aria-live="off" role="img"><b>Lv 1</b><i><s></s></i></div>
     <div id="hint"></div>
     <div id="boss"><span id="bossName"></span><i><b id="bossHp"></b></i></div>
     <div id="toast"></div>
@@ -114,6 +122,8 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>그림자</b> · 바라보는 물건이나 쓰러진 몬스터의 잔영을 <b>기록</b>하면 언제든 그림자로 <b>꺼낼</b> 수 있어요. 동시에 3개까지, 빛 속에선 20초, 어둠 속에선 6초 유지돼요. 상자는 강·구덩이·용암에 떨어뜨리면 길이 돼요.</p>
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
+      <p><b>레벨</b> · 몬스터를 물리치고(그림자 동료가 물리쳐도 돼요), 새 그림자를 처음 기록하고, 수호자를 쓰러뜨리면 경험치가 쌓여요. 레벨이 오를 때마다 공격력이 오르고, 5레벨마다 최대 체력이 하트 하나 늘어나요. 최고 20레벨.</p>
+      <p id="lvInfo" style="color:var(--amber)"></p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
       <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요.</p>
       <p><b>캐릭터 모습</b> · 직접 그린 그림 캐릭터와 3D 캐릭터 중 골라요. 그림이 아직 없는 몬스터는 3D로 보여요.</p>
@@ -291,10 +301,24 @@ const T={
   wolf:{n:'눈늑대',hp:3,r:.34,spd:3.0,dmg:1,aggro:6.5},
   spirit:{n:'불씨 정령',hp:3,r:.3,spd:1.6,dmg:1,aggro:7,ranged:true},
   bear:{n:'그늘 곰',hp:30,r:.85,spd:1.3,dmg:2,aggro:9,boss:true,ab:['slam'],sum:'slime',sr:2.4},
-  scorpKing:{n:'사막 집게왕',hp:36,r:.85,spd:1.5,dmg:2,aggro:9,boss:true,ab:['charge','charge','slam'],sum:'scorpion',sr:2.2},
-  giant:{n:'서리 거인',hp:42,r:.9,spd:1.0,dmg:2,aggro:9,boss:true,ab:['slam'],sum:'wolf',sr:3.1},
-  ashKing:{n:'재의 왕',hp:50,r:.9,spd:1.1,dmg:2,aggro:9,boss:true,ab:['volley','volley','slam'],sum:'spirit',sr:2.4}};
+  scorpKing:{n:'사막 집게왕',hp:40,r:.85,spd:1.5,dmg:2,aggro:9,boss:true,ab:['charge','charge','slam'],sum:'scorpion',sr:2.2},
+  giant:{n:'서리 거인',hp:50,r:.9,spd:1.0,dmg:2,aggro:9,boss:true,ab:['slam'],sum:'wolf',sr:3.1},
+  ashKing:{n:'재의 왕',hp:64,r:.9,spd:1.1,dmg:2,aggro:9,boss:true,ab:['volley','volley','slam'],sum:'spirit',sr:2.4}};
 const BOSSES=['bear','scorpKing','giant','ashKing'];
+// 레벨·경험치(최대 20). NEED[L]=L→L+1에 필요한 양. 일반 몬스터 경험치=기본값×지역 배율, 그 지역 상한 레벨 이상이면 1
+const LVMAX=20,NEED=[0];for(let L=1;L<LVMAX;L++)NEED[L]=10+6*(L-1);
+const XPBASE={slime:2,wolf:3,spirit:3,scorpion:3,beetle:4},XPREG=[1,1.5,2,2.5],XPCAP=[8,12,16,99];
+const XPBOSS={bear:30,scorpKing:45,giant:60,ashKing:80},XPPRIZE=20,xpRec=t=>t==='crate'?5:10;
+const atkOf=lv=>19+lv,multOf=lv=>(19+lv)/20,r2=x=>Math.round(x*100)/100;
+// 누적 경험치 → {lv,xp}
+function lvFromTotal(n){let lv=1;n=Math.max(0,Math.floor(n));while(lv<LVMAX&&n>=NEED[lv]){n-=NEED[lv];lv++}return{lv,xp:lv>=LVMAX?0:n}}
+// 옛 저장(lv 필드 없음)의 시작 경험치: 처치한 수호자 + 기록한 그림자 종류 + 먹은 땅속 보물 (일반 몬스터 처치분은 넣지 않음)
+function startXpOf(save){const b=Array.isArray(save?.bossDead)?save.bossDead:[],r=Array.isArray(save?.rec)?save.rec:[];
+  return BOSSES.reduce((a,k,i)=>a+(b[i]?XPBOSS[k]:0),0)+r.reduce((a,t)=>a+xpRec(t),0)+DUNGEONS.filter(d=>save?.dg?.[d.id]?.prize).length*XPPRIZE}
+// 저장된 lv·xp 검사(이상한 값은 1/0)
+function loadLv(save){if(save&&!('lv'in save))return lvFromTotal(startXpOf(save));
+  let lv=save?.lv,xp=save?.xp;if(!Number.isInteger(lv)||lv<1||lv>LVMAX)lv=1;if(!Number.isInteger(xp)||xp<0)xp=0;
+  if(lv>=LVMAX)xp=0;else if(xp>=NEED[lv])xp=NEED[lv]-1;return{lv,xp}}
 const NAME={crate:'나무 상자',slime:'슬라임',beetle:'가시딱정벌레',scorpion:'전갈',wolf:'눈늑대',spirit:'불씨 정령'};
 const SPAWNS=[[['slime',9],['beetle',2]],[['scorpion',8],['slime',2],['beetle',2]],[['wolf',8],['slime',2],['beetle',2]],[['spirit',7],['scorpion',3],['beetle',2]]];
 const len=(x,y)=>Math.hypot(x,y),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -312,6 +336,7 @@ function init(fresh){
   for(const i of G.filled)map[(i/W)|0][i%W]='F';
   G.gold=(Array.isArray(save?.gold)?save.gold:[]).filter((id,i,a)=>GOLD.some(g=>g.id===id)&&a.indexOf(id)===i); // 예전 저장(gold 없음)은 []
   G.trees=FRUIT_TREES.map(([x,y])=>({x,y,r:regAt(x,y),ready:0}));
+  const L=loadLv(save),migrated=!!save&&!('lv'in save);G.lv=L.lv;G.xp=L.xp;G.lvToast=null;G.lvFx=0; // calcMaxHp보다 먼저
   const cp=save?.cp||REG[0].entry,maxHp=calcMaxHp();
   P={kind:'p',x:cp.x,y:cp.y,r:.3,hp:maxHp,maxHp,face:{x:0,y:-1},dir:{x:0,y:-1},inv:0,cd:0,swing:0,moving:false,cp:{...cp},hit:0,vx:0,vy:0,block:false,blockT:0,stairLock:false};
   $('miniTag').textContent='지도';
@@ -322,6 +347,7 @@ function init(fresh){
       if(!'.id'.includes(map[y][x])||NOSPAWN.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d))continue;
       spawnEnemy(type,x+.5,y+.5);k++}}});
   BOSSES.forEach((b,r)=>{if(!G.bossDead[r])spawnEnemy(b,BOSSHOME[r].x,BOSSHOME[r].y)});
+  if(migrated)saveGame(); // 옛 저장은 시작 경험치를 한 번만 넣는다
   lastUI='';lastHud='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
@@ -333,9 +359,9 @@ function scanTiles(puzzles,floor){G.crates=[];G.lamps=[];G.plates=[];G.doors=[];
     else if(c==='p')G.plates.push({x,y});
     else if(c==='D')G.doors.push({x,y,pz:puzzles.findIndex(p=>p.doors.some(d=>d[0]===x&&d[1]===y))});}}
 // P.cp는 언제나 지상 좌표. under·over는 저장하지 않는다(지하에서 다시 열면 지상 입구 옆에서 시작)
-function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold,dg:G.dg})}
-// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1 + 먹은 뿌리 열매 수
-function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)+DUNGEONS.filter(d=>G.dg?.[d.id]?.prize).length}
+function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold,dg:G.dg,lv:G.lv,xp:G.xp})}
+// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1 + 먹은 뿌리 열매 수 + 5레벨마다 1
+function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)+DUNGEONS.filter(d=>G.dg?.[d.id]?.prize).length+Math.floor((G.lv||1)/5)}
 // 지금 층: 지하면 그 던전, 지상이면 null
 const curD=()=>G.under>=0?DUNGEONS[G.under]:null;
 const curPuzzles=()=>G.under>=0?DUNGEONS[G.under].puzzles:PUZZLES;
@@ -407,6 +433,7 @@ const SFX={
   kill:t=>{hiss(t,.3,{f:2200,to:300,vol:.2});tone(620,t,.25,{to:180,vol:.1})},
   bossdie:t=>{hiss(t,1.2,{ft:'lowpass',f:1500,to:120,vol:.4});[392,330,262,196].forEach((f,i)=>tone(f,t+i*.12,.6,{type:'triangle',vol:.14,echo:true}))},
   beacon:t=>{[262,330,392,523,659,784].forEach((f,i)=>tone(f,t+i*.09,2.4,{type:'triangle',vol:.09,a:.25,echo:true}));hiss(t+.3,1.5,{f:5000,q:.5,vol:.06,a:.4})},
+  lvup:t=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.055,.35,{type:'triangle',vol:.11,echo:true}));[1047,1319,1568].forEach(f=>tone(f,t+.28,.6,{type:'triangle',vol:.06,a:.03,echo:true}));hiss(t+.26,.5,{f:5000,q:.6,vol:.06,a:.05})}, // 레벨업: 5음 오름 + 화음 지속(약 0.9초, beacon보다 짧고 가볍게)
   heart:t=>{tone(988,t,.1,{vol:.16});tone(1319,t+.08,.25,{vol:.16})},
   region:t=>{tone(392,t,1.1,{type:'triangle',vol:.1,a:.08,echo:true});tone(587,t+.25,1.3,{type:'triangle',vol:.1,a:.08,echo:true})},
   tele:t=>tone(220,t,.35,{type:'triangle',to:440,vol:.12}),
@@ -419,7 +446,7 @@ const SFX={
   tick:t=>tone(1400,t,.04,{vol:.07}),
   die:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.16,.4,{type:'triangle',vol:.14})),
 };
-function sfx(name){AU.log.push(name);if(AU.log.length>300)AU.log.shift();
+function sfx(name){AU.log.push(name);if(AU.log.length>300)AU.log.shift();if(!SFX[name])return; // 없는 이름은 조용히 넘어감
   if(!AU.ctx||!AU.on||AU.ctx.state!=='running')return;try{SFX[name](AU.ctx.currentTime+.005)}catch(e){AU.err=(AU.err||0)+1}}
 // 지역별 배경음: 16박자짜리 짧은 반복. 음계·빠르기·음색이 지역마다 다르다. 가까이 적이 있으면 낮은 북소리 층이 겹친다.
 const MUS=[
@@ -461,7 +488,7 @@ function swing(){
   if(P.cd>0||G.won||P.block)return;P.cd=.35;P.swing=.2;sfx('swing');
   for(const e of[...G.enemies]){const vx=e.x-P.x,vy=e.y-P.y,d=len(vx,vy)||.01;
     if(d<e.r+.95&&((vx*P.face.x+vy*P.face.y)/d>.2||d<e.r+.45)){
-      if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,e.stun>0&&T[e.type].armored?2:1,vx/d,vy/d,true)}}
+      if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,r2((e.stun>0&&T[e.type].armored?2:1)*multOf(G.lv)),vx/d,vy/d,true)}}
   if(G.under<0)shakeTree(); // 열매나무는 지상 좌표(지하 좌표와 겹침)
 }
 // 바라보는 지점 가까이 열매가 달린 나무가 있으면 흔들어 먹는다. 체력이 가득하면 열매는 남긴다.
@@ -474,11 +501,26 @@ function shakeTree(){
 }
 function damage(e,n,nx,ny,mine){
   if(e.hp<=0)return;e.hp-=n;e.hit=.15;
-  if(mine)impact(e.hp<=0?(e.boss?.22:.09):(e.boss?.06:.045),e.hp<=0&&e.boss?{slow:.9,vib:[40,40,80]}:{vib:e.hp<=0?25:12});sfx(e.hp<=0?(e.boss?'bossdie':'kill'):'hit');fx(e.x,e.y,n,'#fff');const kb=e.boss?.8:4;e.kbx=nx*kb;e.kby=ny*kb;
+  if(mine)impact(e.hp<=0?(e.boss?.22:.09):(e.boss?.06:.045),e.hp<=0&&e.boss?{slow:.9,vib:[40,40,80]}:{vib:e.hp<=0?25:12});sfx(e.hp<=0?(e.boss?'bossdie':'kill'):'hit');fx(e.x,e.y,Math.round(n*20),'#fff');const kb=e.boss?.8:4;e.kbx=nx*kb;e.kby=ny*kb;
   if(e.hp<=0){G.enemies=G.enemies.filter(o=>o!==e);burst(e.x,e.y,e.boss?'#c9a8ff':'#8f7cff',e.boss?40:14);
-    if(e.boss){G.bossDead[e.reg]=true;toast(T[e.type].n+'을(를) 물리쳤다!');hint('lightme'+e.reg,'수호자가 쓰러졌어요. <b>등대</b>에 다가가 불을 붙이세요!');saveGame()}
-    else{G.wisps.push({type:e.type,x:e.x,y:e.y,t:10});if(Math.random()<.35)G.hearts.push({x:e.x+.2,y:e.y,t:14});G.dead.push({type:e.type,x:e.hx,y:e.hy,t:60})}}
+    if(e.boss){const n=XPBOSS[e.type]||0;G.bossDead[e.reg]=true;toast(T[e.type].n+'을(를) 물리쳤다!'+xpTag(n));hint('lightme'+e.reg,'수호자가 쓰러졌어요. <b>등대</b>에 다가가 불을 붙이세요!');saveGame();gainXp(n)}
+    else{G.wisps.push({type:e.type,x:e.x,y:e.y,t:10});if(Math.random()<.35)G.hearts.push({x:e.x+.2,y:e.y,t:14});G.dead.push({type:e.type,x:e.hx,y:e.hy,t:60});
+      gainXp(xpOf(e.type,regNow(e.x,e.y)))}} // 지역은 처치 순간 위치로(땅속 적의 e.reg는 믿을 수 없음)
 }
+// =================== 레벨·경험치 ===================
+function xpOf(type,reg){return G.lv>=XPCAP[reg]?1:Math.round((XPBASE[type]||2)*XPREG[reg])}
+const xpTag=n=>G.lv>=LVMAX||!n?'':' · 경험 +'+n;
+function gainXp(n){if(G.lv>=LVMAX||!(n>0))return;const from=G.lv;G.xp+=Math.floor(n);
+  while(G.lv<LVMAX&&G.xp>=NEED[G.lv]){G.xp-=NEED[G.lv];G.lv++}if(G.lv>=LVMAX)G.xp=0;
+  if(G.lv>from)levelUp(from,G.lv);else saveGame()}
+function levelUp(from,to){
+  const grow=Math.floor(to/5)-Math.floor(from/5),mh=calcMaxHp();P.maxHp=mh;P.hp=Math.min(mh,P.hp+2+grow);
+  G.fx.push({x:P.x,y:P.y,ring:1.6,life:.7,col:'#ffb84d'});burst(P.x,P.y,'#ffb84d',24);G.lvFx=.6;
+  fx(P.x,P.y,'레벨 업!','#ffb84d',true);impact(0,{slow:.35,vib:[20,30,40]});sfx(SFX.lvup?'lvup':'beacon');
+  const s=to>=LVMAX?'최고 레벨 20! 등불이 가장 밝게 타올라요':`레벨 ${to}! 공격력 ${atkOf(to)}`+(grow?` · 최대 체력 +${grow}`:'');
+  if(toastT>.5)G.lvToast={t:1.2,s};else{G.lvToast=null;toast(s)}
+  hint('lvup','레벨이 올랐어요! 왼쪽 위 <b>Lv</b> 아래 막대가 경험치예요. 몬스터를 물리치거나(그림자 동료가 물리쳐도 돼요) <b>새 그림자를 기록</b>하면 차올라요.');
+  saveGame()}
 // 방패 판정: 공격원이 바라보는 쪽(앞 ±75°)에 있으면 막힘
 function blocks(src){if(!P.block)return false;const vx=src.x-P.x,vy=src.y-P.y,d=len(vx,vy)||1;return(vx*P.face.x+vy*P.face.y)/d>.25}
 function hurt(t,n,src,opt={}){
@@ -503,7 +545,7 @@ function record(){
   for(const c of G.crates){const d=Math.hypot(c.tx+.5-fp.x,c.ty+.5-fp.y);if(d<bd){bd=d;best='crate'}}
   if(!best){fx(P.x,P.y,'기록할 대상이 없어요','#a8b0cc');sfx('deny');return}
   const i=G.rec.indexOf(best);
-  if(i>=0){G.sel=i;fx(P.x,P.y,'이미 기록했어요','#c9bfff');sfx('tick')}else{G.rec.push(best);sfx('record');G.sel=G.rec.length-1;toast(NAME[best]+' 기록!');G.fx.push({x:fp.x,y:fp.y,ring:1,life:.5});saveGame()}
+  if(i>=0){G.sel=i;fx(P.x,P.y,'이미 기록했어요','#c9bfff');sfx('tick')}else{const n=xpRec(best);G.rec.push(best);sfx('record');G.sel=G.rec.length-1;toast(NAME[best]+' 기록!'+xpTag(n));G.fx.push({x:fp.x,y:fp.y,ring:1,life:.5});saveGame();gainXp(n)}
   ui();
 }
 function activeShadows(){return[...G.crates.filter(c=>c.shadow),...G.allies].sort((a,b)=>a.born-b.born)}
@@ -529,7 +571,7 @@ function lightBeacon(r){
   G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp=calcMaxHp();P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
   if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!<br><b>미니맵을 누르면</b> 큰 지도가 열리고, 불 밝힌 등대로 순간이동할 수 있어요.`)}
   saveGame();drawMiniBase();
-  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 땅속 보물 ${DUNGEONS.filter(d=>G.dg[d.id].prize).length}/${DUNGEONS.length} · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
+  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`레벨 ${G.lv} · 기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 땅속 보물 ${DUNGEONS.filter(d=>G.dg[d.id].prize).length}/${DUNGEONS.length} · 플레이 시간 ${Math.floor(G.time/60)}분`;$('end').classList.add('on')},2200)}
 }
 function eatGold(g){
   if(G.won||G.gold.includes(g.id))return;G.gold.push(g.id);G.seen['g_'+g.id]=1;const n=G.gold.length;
@@ -557,8 +599,8 @@ function exitDungeon(){const d=curD();if(!d)return false;
   P.x=d.back.x;P.y=d.back.y;P.face={x:0,y:1};P.vx=P.vy=0;P.stairLock=true;P.cp={...d.back};
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='지도';toast(REG[d.reg].n);sfx('warp');saveGame();return true}
 function eatPrize(i){const d=DUNGEONS[i],s=G.dg[d.id];if(s.prize)return;s.prize=true;
-  P.maxHp=calcMaxHp();P.hp=P.maxHp;toast((d.prizeN||'뿌리 열매')+'! 최대 체력 +1');impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
-  burst(d.prize.x+.5,d.prize.y+.5,'#ffd27a',30);saveGame()}
+  P.maxHp=calcMaxHp();P.hp=P.maxHp;toast((d.prizeN||'뿌리 열매')+'! 최대 체력 +1'+xpTag(XPPRIZE));impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
+  burst(d.prize.x+.5,d.prize.y+.5,'#ffd27a',30);saveGame();gainXp(XPPRIZE)}
 
 // =================== 갱신 ===================
 const keys={},joy={x:0,y:0};let shieldBtn=false;
@@ -595,7 +637,7 @@ function update(dt){
   // 투사체
   for(const p of G.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(solidShot(Math.floor(p.x),Math.floor(p.y))){p.life=0;burst(p.x,p.y,'#ff9a3a',5);continue}
     if(p.team==='e'){for(const t of[P,...G.allies]){if(dist(p,t)<t.r+.22){const res=hurt(t,p.dmg,p);
-        if(res==='block'||res==='parry'){p.team='p';p.refl=true;p.vx*=-1.35;p.vy*=-1.35;p.dmg=2;p.life=3;fx(P.x,P.y,'반사!','#ffe27a',true);sfx('reflect')}else p.life=0;break}}}
+        if(res==='block'||res==='parry'){p.team='p';p.refl=true;p.vx*=-1.35;p.vy*=-1.35;p.dmg=r2(2*multOf(G.lv));p.life=3;fx(P.x,P.y,'반사!','#ffe27a',true);sfx('reflect')}else p.life=0;break}}}
     else for(const e of G.enemies)if(dist(p,e)<e.r+.22){damage(e,p.dmg,p.vx/len(p.vx,p.vy),p.vy/len(p.vx,p.vy),p.refl);p.life=0;break}}
   G.proj=G.proj.filter(p=>p.life>0);
   for(const c of[...G.crates])if(c.shadow){c.spawn=Math.min(1,(c.spawn||0)+dt*4);c.life-=dt*(isDark(c.tx+.5,c.ty+.5)?1/6:1/20);if(c.life<=0){G.crates=G.crates.filter(o=>o!==c);burst(c.tx+.5,c.ty+.5,'#8f7cff',8)}}
@@ -609,6 +651,8 @@ function update(dt){
   for(const f of G.fx){f.life-=dt;if(!f.ring)f.h+=dt*1.2}G.fx=G.fx.filter(f=>f.life>0);
   G.shake=Math.max(0,G.shake-dt);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
+  if(G.lvToast){G.lvToast.t-=dt;if(G.lvToast.t<=0){toast(G.lvToast.s);G.lvToast=null}} // 레벨업 토스트 대기
+  if(G.lvFx>0)G.lvFx=Math.max(0,G.lvFx-dt);
   if(hintT>0){hintT-=dt;if(hintT<=0)$('hint').style.opacity=0}
 }
 function knock(e,dt){if(Math.abs(e.kbx)+Math.abs(e.kby)>.05){const d=e.dir;moveEnt(e,e.kbx*dt,e.kby*dt);e.dir=d;e.kbx*=.85;e.kby*=.85}e.hit=Math.max(0,e.hit-dt)}
@@ -987,6 +1031,8 @@ const pgeo=new THREE.BufferGeometry();pgeo.setAttribute('position',new THREE.Buf
 const pmat=new THREE.PointsMaterial({map:glowTex,size:.16,color:'#ffe9a8',transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending});scene.add(new THREE.Points(pgeo,pmat));
 const fireMat=new THREE.MeshBasicMaterial({color:'#ffb347'}),fireGlow=new THREE.SpriteMaterial({map:glowTex,color:'#ff7a1a',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
 const bits=[];const bitGeo=new THREE.BoxGeometry(.08,.08,.08);
+// 레벨업 빛 기둥: 메시 1개를 재사용
+const lvPillar=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.5*SZ,14,1,true),new THREE.MeshBasicMaterial({color:'#ffb84d',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));lvPillar.visible=false;scene.add(lvPillar);
 function burst(x,y,col,n){const m=new THREE.MeshBasicMaterial({color:col,transparent:true});for(let i=0;i<n;i++){const b=new THREE.Mesh(bitGeo,m);b.position.set(x,.4,y);b.userData={v:new THREE.Vector3(rnd(-2,2),rnd(1.5,4),rnd(-2,2)),t:rnd(.5,.9)};scene.add(b);bits.push(b)}}
 
 const meshes=new Map();let frameId=0;
@@ -1134,7 +1180,8 @@ function render(dt){
   const k=Math.min(1,dt*2);curBg.lerp(tmpC.set(dark?'#0c0a10':RG.bg),k);BG.copy(curBg);scene.fog.color.copy(curBg);
   sun.intensity+=(RG.sun*lightLv-sun.intensity)*k;hemi.intensity+=((.1+RG.hemi*lightLv)-hemi.intensity)*k;sun.color.lerp(tmpC.set(RG.sunC),k);hemi.color.lerp(tmpC.set(RG.sky),k);hemi.groundColor.lerp(tmpC.set(RG.gnd),k);renderer.toneMappingExposure+=(RG.exp-renderer.toneMappingExposure)*k;
   sun.position.set(P.x-5,16,P.y+6);sun.target.position.set(P.x,0,P.y);
-  lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23));lantern.distance=ug?7.5:6.5;
+  lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23))*(1+.8*G.lvFx/.6); // 레벨업 때 잠깐 밝게(새 점광원 없음)
+  lvPillar.visible=G.lvFx>0;if(G.lvFx>0){const k=G.lvFx/.6;lvPillar.position.set(P.x,.75*SZ*(1.6-k*.6),P.y);lvPillar.material.opacity=.55*k}lantern.distance=ug?7.5:6.5;
   // 가까운 광원 6개에만 실제 조명 배정(등대는 지상에서만)
   const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:1.6*SZ,i:7,d:5.5,c:'#ffc070'})),...(ug?[]:BEACON).map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
     .map(s=>(s.dd=Math.hypot(s.x-P.x,s.y-P.y),s)).sort((a,b)=>a.dd-b.dd);
@@ -1297,11 +1344,15 @@ function icon(c,type,s){const u=s/24,R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRec
   else if(type==='spirit'){Cc(0,-9,8,'#ffb347');c.fillStyle='#ffd27a';c.beginPath();c.moveTo(-5*u,-13*u);c.lineTo(0,-24*u);c.lineTo(5*u,-13*u);c.fill();Cc(-3,-9,1.4,'#3a1a0a');Cc(3,-9,1.4,'#3a1a0a')}
   else{R(-10,-20,20,20,'#6b4a2b');R(-8,-18,16,16,'#8a6238');c.strokeStyle='#6b4a2b';c.lineWidth=2*u;c.beginPath();c.moveTo(-8*u,-18*u);c.lineTo(8*u,-2*u);c.stroke()}}
 let lastUI='',lastHud='';
+const lvInfo=()=>G.lv>=LVMAX?`지금 레벨 ${G.lv}(최고) · 공격력 ${atkOf(G.lv)}`:`지금 레벨 ${G.lv} · 공격력 ${atkOf(G.lv)} · 다음 레벨까지 경험치 ${NEED[G.lv]-G.xp}`;
 function ui(){
   // 하트: 10개까지 한 줄, 그 이상은 작은 두 줄(최대 18개에서도 390px 헤더에 들어감)
-  const hp=Math.max(0,Math.min(P.hp,P.maxHp)),mh=P.maxHp,nsh=activeShadows().length,lit=G.lit.filter(Boolean).length,hsig=hp+'/'+mh+'/'+nsh+'/'+lit;
+  const hp=Math.max(0,Math.min(P.hp,P.maxHp)),mh=P.maxHp,nsh=activeShadows().length,lit=G.lit.filter(Boolean).length,hsig=hp+'/'+mh+'/'+nsh+'/'+lit+'/'+G.lv+'/'+G.xp;
   if(hsig!==lastHud){lastHud=hsig;const hs=$('hearts'),two=mh>10,row=two?Math.ceil(mh/2):mh,line=(a,b)=>{let o='';for(let i=a;i<b;i++)o+=i<hp?'♥':'<i>♥</i>';return`<span>${o}</span>`};
-    hs.className=two?'two':'';hs.innerHTML=two?line(0,row)+line(row,mh):line(0,mh);hs.setAttribute('aria-label',`체력 ${hp}/${mh}`);
+    if(mh>28){hs.className='num';hs.innerHTML=`<span>♥ ${hp} / ${mh}</span>`}else{hs.className=two?'two':'';hs.innerHTML=two?line(0,row)+line(row,mh):line(0,mh)}hs.setAttribute('aria-label',`체력 ${hp}/${mh}`); // 29칸부터는 숫자
+    const lv=$('lv'),mx=G.lv>=LVMAX,lk=G.lv+'/'+G.xp;if(lv.dataset.k!==lk){if(lv.dataset.k){lv.classList.remove('gl');void lv.offsetWidth;lv.classList.add('gl')}lv.dataset.k=lk;
+      lv.querySelector('b').textContent='Lv '+G.lv;lv.querySelector('s').style.width=(mx?100:G.xp/NEED[G.lv]*100)+'%';lv.classList.toggle('max',mx);
+      lv.setAttribute('aria-label',mx?`레벨 ${G.lv}, 최고 레벨`:`레벨 ${G.lv}, 다음 레벨까지 경험치 ${NEED[G.lv]-G.xp}`)}
     $('beacons').innerHTML=`등대 <b>${lit}</b>/4`;
     $('count').innerHTML=`그림자<i>${[0,1,2].map(i=>`<b class="${i<nsh?'on':''}"></b>`).join('')}</i>`;$('count').setAttribute('aria-label',`꺼낸 그림자 ${nsh}/${MAXSH}`)}
   drawMini();
@@ -1330,7 +1381,7 @@ J.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
 function jmove(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;K.style.transform=`translate(${x*35}px,${y*35}px)`}
 function restart(){closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();store.del();init(true);camT.set(P.x,0,P.y-.6);$('helpPanel').classList.remove('on')}
-$('bHelp').onclick=()=>$('helpPanel').classList.add('on');$('bHelpClose').onclick=()=>$('helpPanel').classList.remove('on');
+$('bHelp').onclick=()=>{$('lvInfo').textContent=lvInfo();$('helpPanel').classList.add('on')};$('bHelpClose').onclick=()=>$('helpPanel').classList.remove('on');
 let resetArm=false;$('bReset').onclick=()=>{if(!resetArm){resetArm=true;$('bReset').textContent='정말 지울까요? 한 번 더';setTimeout(()=>{resetArm=false;$('bReset').textContent='처음부터 다시'},3000);return}resetArm=false;$('bReset').textContent='처음부터 다시';restart()};
 $('bAgain').onclick=restart;
 $('bSnd').onclick=()=>setSound(!AU.on);setSound(AU.on);
@@ -1351,6 +1402,10 @@ window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,pla
   fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
     trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
   calcMaxHp,
+  // 레벨·경험치
+  level:()=>({lv:G.lv,xp:G.xp,need:NEED[G.lv]||0,atk:atkOf(G.lv),mult:multOf(G.lv),maxHp:P.maxHp,calc:calcMaxHp()}),
+  gainXp,xpOf,NEED,XPCAP,startXpOf,loadLv,lvInfo,
+  setLevel:(lv,xp=0)=>{G.lv=lv;G.xp=xp;P.maxHp=calcMaxHp();ui()}, // 테스트 전용
   // 땅속 던전
   enterDungeon,exitDungeon,DUNGEONS,isDark,dungeon:()=>({under:G.under,dg:JSON.parse(JSON.stringify(G.dg))}),
   look:()=>({mode:look,art:Object.fromEntries(ART_TYPES.map(k=>[k,ART[k]?'art':ART[k]===null?'none':'loading']))}),setLook,
