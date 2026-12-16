@@ -91,6 +91,42 @@ def open_page(b, three, game):
     return pg, errs
 
 
+def check_settings(pg):
+    """설정 창: 열면 세계 정지, 저사양 켜고 끄기, 값 저장, 휴대폰 세로·가로 스크린샷. 끝나면 기본값으로 되돌린다."""
+    pg.evaluate('__T.openSettings()')
+    t0 = pg.evaluate('__T.G().time')
+    pg.wait_for_timeout(600)
+    paused = pg.evaluate('__T.settings().open') and pg.evaluate('__T.G().time') == t0
+    base = pg.evaluate('__T.settings()')
+    pg.evaluate("__T.setVol('mus',30)")
+    pg.evaluate('__T.setLow(true)')
+    pg.wait_for_timeout(600)
+    low = pg.evaluate('__T.settings()')
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('shadowlantern_opts'))")
+    for _ in range(2):
+        pg.evaluate('__T.setLow(false)'); pg.wait_for_timeout(300)
+        pg.evaluate('__T.setLow(true)'); pg.wait_for_timeout(300)
+    pg.evaluate("__T.setLow(false);__T.setVol('mus',100)")
+    pg.wait_for_timeout(600)
+    back = pg.evaluate('__T.settings()')
+    keys = ['shadow', 'ratio', 'lights', 'points']
+    res = {'정지': paused, '저장': saved == {'mus': 30, 'sfx': 100, 'low': True},
+           '저사양': [low[k] for k in keys] == [False, 1, 4, 40], '복귀': [back[k] for k in keys] == [base[k] for k in keys]}
+    for w, h, n in [(390, 844, 'portrait'), (844, 390, 'landscape')]:
+        pg.set_viewport_size({'width': w, 'height': h})
+        pg.wait_for_timeout(1200)
+        pg.screenshot(path=os.path.join(OUT, f'shadow_settings_{n}.png'))
+        pg.evaluate('__T.closeSettings()')
+        pg.wait_for_timeout(800)
+        pg.screenshot(path=os.path.join(OUT, f'shadow_hud_{n}.png'))
+        pg.evaluate('__T.openSettings()')
+    pg.evaluate('__T.closeSettings()')
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.wait_for_timeout(600)
+    print('[shadow-lantern] 설정 창', res)
+    return all(res.values())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--js', help='그림자 등불에서 실행할 추가 시나리오 JS 파일')
@@ -123,6 +159,7 @@ def main():
         if a.js:
             res = pg.evaluate(open(a.js).read())
             print('[scenario] 결과', res)
+        ok &= check_settings(pg)
         pg.evaluate('__T.G().lit=[true,true,true,false]')
         for x, y, n in SHOTS:
             pg.evaluate(f'(()=>{{const P=__T.P();P.x={x};P.y={y};P.inv=0;P.hp=P.maxHp;for(let i=0;i<40;i++)__T.update(.02)}})()')
