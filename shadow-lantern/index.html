@@ -31,6 +31,7 @@ h1{font:400 20px/1 Jua,system-ui,sans-serif;margin:0;color:var(--amber);flex:1 1
 #bSnd{top:calc(min(26vw,120px) + 16px);font-size:19px}
 #bHelp{top:calc(min(26vw,120px) + 68px);font:400 22px/1 Jua,sans-serif;color:var(--amber)}
 #bSnd[aria-pressed="true"]{opacity:.6}
+#bSet{top:calc(min(26vw,120px) + 120px);font-size:21px;color:var(--amber)}
 #slots{display:flex;gap:6px;align-items:center}
 #slotList{display:flex;gap:5px}
 #slotTip{font-size:13px;color:var(--dim);line-height:1.25}
@@ -86,9 +87,27 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .help{max-width:460px;text-align:left;background:var(--body);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--dim);max-height:100%;overflow:auto}
 .help p{margin:0 0 10px}.help b{color:var(--ink)}
 .help .row{display:flex;gap:8px;flex-wrap:wrap}.help .row button{flex:1 1 auto}
-#bLookArt[aria-pressed="true"],#bLook3d[aria-pressed="true"]{border-color:var(--amber);background:#ffb84d30;color:#fff}
+#setPanel{grid-template-rows:minmax(0,1fr);padding:12px}
+#setBox{width:min(100%,420px);max-height:100%;padding:0 16px 14px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;overscroll-behavior:contain}
+#setBox>*{flex:none}
+#setHead{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -16px;padding:10px 16px;background:var(--body);border-bottom:1px solid var(--line)}
+#setHead h2{font-size:24px;margin:0}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px}.opt[hidden]{display:none}
+.opt>span{flex:none;width:88px;font:400 16px/1.2 Jua,system-ui,sans-serif;color:var(--ink)}
+.opt button{flex:1 1 0;padding:0 8px}
+.opt output{flex:none;width:30px;text-align:right;color:var(--amber);font-variant-numeric:tabular-nums}
+.opt input{flex:1 1 140px;min-width:140px;height:44px;margin:0;accent-color:var(--amber);touch-action:pan-y;cursor:pointer}
+.opt input:focus-visible{outline:3px solid var(--amber);outline-offset:-4px;border-radius:12px}
+@media(max-width:360px){.opt{gap:8px}.opt>span{width:76px;font-size:15px}.opt input{flex-basis:100px;min-width:100px}.opt button{padding:0 4px;line-height:1.2;word-break:keep-all}}
+#setBox p{margin:0;font-size:13px;line-height:1.45}
+#setBox .foot{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+#setBox button[aria-pressed="true"]{border-color:var(--amber);background:#ffb84d30;color:#fff}
 kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:13px system-ui;color:var(--ink)}
 @media(hover:hover) and (pointer:fine){#joy{display:none}#boss{bottom:24px}}
+/* 가로로 눕힌 휴대폰: 오른쪽 버튼 세 개를 미니맵 왼쪽으로 옮겨 행동 버튼과 겹치지 않게 */
+@media(orientation:landscape) and (max-height:560px){.round{right:calc(min(26vw,120px) + 24px)}#bSnd{top:8px}#bHelp{top:60px}#bSet{top:112px}#hint{width:calc(100% - min(26vw,120px) - 84px);max-width:400px}}
+/* #stage 최소 높이(300px)가 화면 밖으로 나가는 낮은 화면: 보이는 부분에 맞춘다 */
+@media(max-height:416px){#setPanel{bottom:auto;height:min(100%,calc(100dvh - 116px))}}
 @media(prefers-reduced-motion:reduce){#toast,#hint{transition:none}}
 </style>
 </head>
@@ -106,6 +125,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
     <span id="miniTag">지도</span>
     <button id="bHelp" class="round" aria-label="조작법">?</button>
     <button id="bSnd" class="round" aria-label="소리 끄기">🔊</button>
+    <button id="bSet" class="round" aria-label="설정">⚙&#xFE0E;</button>
     <div id="lv" aria-live="off" role="img"><b>Lv 1</b><i><s></s></i></div>
     <div id="hint"></div>
     <div id="boss"><span id="bossName"></span><i><b id="bossHp"></b></i></div>
@@ -118,7 +138,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <button class="act p" id="bPut">꺼내기</button>
     </div>
     <div id="helpPanel" class="over"><div class="help">
-      <p><b>조작</b> · 이동 <kbd>WASD</kbd>/<kbd>방향키</kbd> · 휘두르기 <kbd>J</kbd>/<kbd>Space</kbd> · 방패(누르고 있기) <kbd>I</kbd>/<kbd>Shift</kbd> · 기록 <kbd>K</kbd> · 꺼내기 <kbd>L</kbd> · 그림자 고르기 <kbd>Q</kbd> 또는 <kbd>1</kbd>~<kbd>6</kbd> · 소리 켜기/끄기 <kbd>M</kbd> 또는 지도 아래 🔊 버튼 · 큰 지도 <kbd>N</kbd> 또는 미니맵 누르기. 휴대폰은 화면의 조이스틱과 버튼을 쓰세요.</p>
+      <p><b>조작</b> · 이동 <kbd>WASD</kbd>/<kbd>방향키</kbd> · 휘두르기 <kbd>J</kbd>/<kbd>Space</kbd> · 방패(누르고 있기) <kbd>I</kbd>/<kbd>Shift</kbd> · 기록 <kbd>K</kbd> · 꺼내기 <kbd>L</kbd> · 그림자 고르기 <kbd>Q</kbd> 또는 <kbd>1</kbd>~<kbd>6</kbd> · 소리 켜기/끄기 <kbd>M</kbd> 또는 🔊 버튼 · 소리 크기·진동·캐릭터 모습은 ⚙&#xFE0E; 설정 · 큰 지도 <kbd>N</kbd> 또는 미니맵 누르기. 휴대폰은 화면의 조이스틱과 버튼을 쓰세요.</p>
       <p><b>그림자</b> · 바라보는 물건이나 쓰러진 몬스터의 잔영을 <b>기록</b>하면 언제든 그림자로 <b>꺼낼</b> 수 있어요. 동시에 3개까지, 빛 속에선 20초, 어둠 속에선 6초 유지돼요. 상자는 강·구덩이·용암에 떨어뜨리면 길이 돼요.</p>
       <p><b>방패</b> · 바라보는 쪽의 공격과 불덩이를 막아요. 맞기 직전에 들면 <b>패링</b>! 적이 비틀거리고, 딱정벌레는 뒤집혀서 등불이 통해요. 불덩이는 되받아쳐져요.</p>
       <p><b>여정</b> · 숲 → 사막 → 설원 → 화산. 지역의 수호자를 물리치고 등대에 불을 붙이면 다음 지역의 관문이 열려요. 진행은 자동 저장돼요. 불 밝힌 등대끼리는 <b>큰 지도</b>에서 순간이동할 수 있어요.</p>
@@ -126,9 +146,19 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p id="lvInfo" style="color:var(--amber)"></p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
       <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요.</p>
-      <p><b>캐릭터 모습</b> · 직접 그린 그림 캐릭터와 3D 캐릭터 중 골라요. 그림이 아직 없는 몬스터는 3D로 보여요.</p>
-      <div class="row" role="group" aria-label="캐릭터 모습" style="margin-bottom:10px"><button id="bLookArt" aria-pressed="true">그림 캐릭터</button><button id="bLook3d" aria-pressed="false">3D 캐릭터</button></div>
-      <div class="row"><button id="bHelpClose">닫기</button><button id="bVib" hidden>진동 켜짐</button><button id="bReset">처음부터 다시</button></div>
+      <div class="row"><button id="bHelpClose">닫기</button><button id="bReset">처음부터 다시</button></div>
+    </div></div>
+    <div id="setPanel" class="over" role="dialog" aria-label="설정"><div id="setBox" class="help">
+      <div id="setHead"><h2>설정</h2><button id="bSetClose">닫기</button></div>
+      <div class="opt"><span>소리</span><button id="bSndSet" aria-pressed="true">소리 켜짐</button></div>
+      <div class="opt"><span>배경음</span><input id="volMus" type="range" min="0" max="100" step="10" value="100" aria-label="배경음"><output id="volMusN" for="volMus">100</output></div>
+      <div class="opt"><span>효과음</span><input id="volSfx" type="range" min="0" max="100" step="10" value="100" aria-label="효과음"><output id="volSfxN" for="volSfx">100</output></div>
+      <div class="opt" id="vibRow" hidden><span>진동</span><button id="bVib" aria-pressed="true">진동 켜짐</button></div>
+      <div class="opt" role="group" aria-label="캐릭터 모습"><span>캐릭터 모습</span><button id="bLookArt" aria-pressed="true">그림 캐릭터</button><button id="bLook3d" aria-pressed="false">3D 캐릭터</button></div>
+      <p>그림이 아직 없는 몬스터는 3D로 보여요.</p>
+      <div class="opt"><span>저사양 모드</span><button id="bLow" aria-pressed="false" aria-label="저사양 모드">꺼짐</button></div>
+      <p>화면이 끊기면 켜 보세요. 그림자와 반짝임을 줄여 더 부드러워져요. 처음 바꿀 때 잠깐 멈칫할 수 있어요.</p>
+      <p class="foot">설정은 이 기기에 저장되고, 「처음부터 다시」를 해도 남아요.</p>
     </div></div>
     <div id="mapPanel" class="over"><div class="mapBox">
       <h2>세계 지도</h2>
@@ -392,6 +422,11 @@ let hintT=0;function hint(key,html){if(G.seen[key])return;G.seen[key]=1;$('hint'
 const SNDKEY='shadowlantern_sound';
 const AU={ctx:null,on:true,log:[],nextT:0,step:0,steps:0,mreg:-1,fight:0};
 try{AU.on=localStorage.getItem(SNDKEY)!=='off'}catch(e){}
+// 기기 설정(소리 크기 0~100, 저사양 모드): 진행 저장(SAVEKEY)과 따로 두어 "처음부터 다시"에도 남는다
+const OPTKEY='shadowlantern_opts',OPT={mus:100,sfx:100,low:false},vol10=v=>typeof v==='number'&&isFinite(v)?Math.max(0,Math.min(100,Math.round(v/10)*10)):100;
+try{const o=JSON.parse(localStorage.getItem(OPTKEY)||'null');if(o){OPT.mus=vol10(o.mus);OPT.sfx=vol10(o.sfx);OPT.low=o.low===true}}catch(e){}
+const saveOpts=()=>{try{localStorage.setItem(OPTKEY,JSON.stringify(OPT))}catch(e){}};
+const gainOf=k=>(k==='mus'?.2:.6)*(OPT[k]/100)**2,audible=()=>AU.on&&(OPT.mus>0||OPT.sfx>0);
 function audioStart(){
   if(AU.ctx){if(AU.ctx.state==='suspended'&&AU.on&&!document.hidden)AU.ctx.resume().catch(()=>{});return}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -399,8 +434,8 @@ function audioStart(){
     const c=new AC();AU.ctx=c;
     AU.master=c.createGain();AU.master.gain.value=AU.on?1:0;AU.master.connect(c.destination);
     const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;comp.connect(AU.master);
-    AU.sfx=c.createGain();AU.sfx.gain.value=.6;AU.sfx.connect(comp);
-    AU.mus=c.createGain();AU.mus.gain.value=.2;AU.mus.connect(comp);
+    AU.sfx=c.createGain();AU.sfx.gain.value=gainOf('sfx');AU.sfx.connect(comp);
+    AU.mus=c.createGain();AU.mus.gain.value=gainOf('mus');AU.mus.connect(comp);
     AU.fightG=c.createGain();AU.fightG.gain.value=0;AU.fightG.connect(AU.mus);
     // 배경음용 메아리(동굴 같은 울림)
     const dl=c.createDelay(1),fb=c.createGain(),wet=c.createGain();dl.delayTime.value=.36;fb.gain.value=.32;wet.gain.value=.4;
@@ -467,8 +502,15 @@ function audioTick(){const c=AU.ctx;if(!c||c.state!=='running'||!G)return;
   while(AU.nextT<c.currentTime+.2){musicStep(AU.nextT);AU.nextT+=MUS[AU.mreg].beat}
   const fight=!G.won&&G.enemies.some(e=>e.boss?e.engaged:dist(e,P)<5.5);
   if(fight!==AU.fight){AU.fight=fight;AU.fightG.gain.setTargetAtTime(fight?.7:0,c.currentTime,fight?.3:1.2)}}
-function setSound(on){AU.on=on;try{localStorage.setItem(SNDKEY,on?'on':'off')}catch(e){}
-  const b=$('bSnd');b.textContent=on?'🔊':'🔇';b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.setAttribute('aria-pressed',String(!on));
+// HUD 🔊와 설정 창의 소리 표시를 한 상태로 맞춘다(둘 다 0이면 켜져 있어도 꺼짐으로 보인다)
+function syncSound(){const on=audible(),b=$('bSnd'),s=$('bSndSet');b.textContent=on?'🔊':'🔇';b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.setAttribute('aria-pressed',String(!on));
+  s.textContent=on?'소리 켜짐':'소리 꺼짐';s.setAttribute('aria-pressed',String(on));
+  for(const[k,id]of[['mus','volMus'],['sfx','volSfx']]){$(id).value=OPT[k];$(id+'N').textContent=OPT[k]}}
+// 크기 바꾸기(k='mus'|'sfx'). 음소거 중에 0보다 크게 움직이면 소리가 켜진다. 끄는 중에는 save=false로 저장을 미룬다
+function setVol(k,v,save=true){if(k!=='mus'&&k!=='sfx')return;OPT[k]=vol10(v);if(AU.ctx)AU[k].gain.setTargetAtTime(gainOf(k),AU.ctx.currentTime,.03);
+  if(OPT[k]>0&&!AU.on)setSound(true);else syncSound();if(save)saveOpts()}
+function toggleSound(){if(OPT.mus>0||OPT.sfx>0)return setSound(!AU.on);setSound(true);setVol('mus',50);setVol('sfx',50)} // 둘 다 0이면 눌렀는데 조용하지 않게 50으로
+function setSound(on){AU.on=on;try{localStorage.setItem(SNDKEY,on?'on':'off')}catch(e){}syncSound();
   if(!AU.ctx)return; // 첫 터치 때 audioStart()가 만든다
   AU.master.gain.setTargetAtTime(on?1:0,AU.ctx.currentTime,.05);
   if(on){AU.ctx.resume().catch(()=>{})}else setTimeout(()=>{if(!AU.on)AU.ctx.suspend().catch(()=>{})},200)}
@@ -1033,12 +1075,13 @@ const fireMat=new THREE.MeshBasicMaterial({color:'#ffb347'}),fireGlow=new THREE.
 const bits=[];const bitGeo=new THREE.BoxGeometry(.08,.08,.08);
 // 레벨업 빛 기둥: 메시 1개를 재사용
 const lvPillar=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.5*SZ,14,1,true),new THREE.MeshBasicMaterial({color:'#ffb84d',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));lvPillar.visible=false;scene.add(lvPillar);
-function burst(x,y,col,n){const m=new THREE.MeshBasicMaterial({color:col,transparent:true});for(let i=0;i<n;i++){const b=new THREE.Mesh(bitGeo,m);b.position.set(x,.4,y);b.userData={v:new THREE.Vector3(rnd(-2,2),rnd(1.5,4),rnd(-2,2)),t:rnd(.5,.9)};scene.add(b);bits.push(b)}}
+function burst(x,y,col,n){if(OPT.low)n=Math.max(3,Math.round(n*.4));const m=new THREE.MeshBasicMaterial({color:col,transparent:true});for(let i=0;i<n;i++){const b=new THREE.Mesh(bitGeo,m);b.position.set(x,.4,y);b.userData={v:new THREE.Vector3(rnd(-2,2),rnd(1.5,4),rnd(-2,2)),t:rnd(.5,.9)};scene.add(b);bits.push(b)}}
 
 const meshes=new Map();let frameId=0;
 const CS=Object.fromEntries(Object.entries({player:1.35,slime:1.3,beetle:1.3,scorpion:1.3,wolf:1.35,spirit:1.25,bear:1.1,scorpKing:1,giant:1.15,ashKing:1.1,heart:1}).map(([k,v])=>[k,v*SZ]));CS.crate=SZB;
 function sync(obj,type,shadow){let r=meshes.get(obj);if(!r){const paper=look==='art'&&!!ART[type];
-    if(paper){r=buildPaper(type,!!shadow);r.base=1}else{r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1}
+    if(paper){r=buildPaper(type,!!shadow);r.base=1}else{r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1;
+      if(!shadow&&ART_TYPES.includes(type)){const d=r.lowDisk=new THREE.Mesh(DISK_GEO,BLOB_MAT);d.scale.setScalar((T[type]?.r??.3)*1.5/r.base);d.position.y=.02/r.base;d.visible=OPT.low;r.g.add(d)}} // 저사양: 햇빛 그림자 대신 발밑 둥근 그림자
     r.type=type;r.g.scale.setScalar(r.base);scene.add(r.g);meshes.set(obj,r);r.ry=0;
     if(obj.dir)r.ry=Math.atan2(obj.dir.x,obj.dir.y);if(obj.x!=null)r.g.position.set(obj.x,0,obj.y)}r.seen=frameId;return r}
 function setRot(r,dx,dy,dt){if(Math.abs(dx)+Math.abs(dy)<1e-4)return;const t=Math.atan2(dx,dy);let d=t-r.ry;d=Math.atan2(Math.sin(d),Math.cos(d));r.ry+=d*Math.min(1,dt*14);r.g.rotation.y=r.ry}
@@ -1163,7 +1206,11 @@ function paperAnim(r,e,t,dt){
   paperBlob(r,ty==='beetle'?0:y)}
 
 let cssW=0,cssH=0,dpr=1;
-function resize(){const r=cv.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(1.75,devicePixelRatio||1);if(!cssW||!cssH)return;renderer.setPixelRatio(dpr);renderer.setSize(cssW,cssH,false);ov.width=cssW*dpr|0;ov.height=cssH*dpr|0;camera.aspect=cssW/cssH;camera.updateProjectionMatrix()}
+function resize(){const r=cv.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(1.75,devicePixelRatio||1);if(!cssW||!cssH)return;renderer.setPixelRatio(OPT.low?Math.min(1,dpr):dpr);renderer.setSize(cssW,cssH,false);ov.width=cssW*dpr|0;ov.height=cssH*dpr|0;camera.aspect=cssW/cssH;camera.updateProjectionMatrix()}
+// 저사양 모드: 햇빛 그림자·3D 해상도·점광원·입자를 줄인다. 글자(#ov)와 퍼즐·전투 표시는 그대로. 바꿀 때 한 번만 부른다
+const LOWLIGHTS=4,LOWNP=40;let npOn=NP;
+function applyLow(){const low=OPT.low;sun.castShadow=!low;pool.forEach((l,i)=>l.visible=!low||i<LOWLIGHTS);npOn=low?LOWNP:NP;pgeo.setDrawRange(0,npOn);
+  for(const r of meshes.values())if(r.lowDisk)r.lowDisk.visible=low;resize()}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 const camT=new THREE.Vector3(8,0,58),CAMDIR=new THREE.Vector3(0,.84,.55).normalize();
 let lightLv=1;const curBg=new THREE.Color('#1b2a21'),tmpC=new THREE.Color();
@@ -1211,7 +1258,7 @@ function render(dt){
     const sh=r.parts.shield,bl=P.block?1:0;sh.position.x+=((bl?0:-.2)-sh.position.x)*Math.min(1,dt*18);sh.position.z+=((bl?.3:.12)-sh.position.z)*Math.min(1,dt*18);sh.position.y+=((bl?.5:.42)-sh.position.y)*Math.min(1,dt*18);
     sh.scale.setScalar(1+(bl?.35:0)+(P.shieldFx>0?.25:0))}
     r.g.visible=!(P.inv>0&&Math.floor(t*14)%2);flash(r,P.hit)}
-  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?(.15+Math.sin(t*3+e.hx)*.1)*SZ:0,e.y);if(!r.paper)setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}
+  for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?(.15+Math.sin(t*3+e.hx)*.1)*SZ:0,e.y);if(!r.paper)setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}if(r.lowDisk)r.lowDisk.position.y=(.02-r.g.position.y)/r.g.scale.y;
     if(r.paper){paperFace(r,e.dir.x,dt);paperAnim(r,e,t,dt)}else anim(r,e,t)}
   for(const a of G.allies){const r=sync(a,a.type,true);r.g.position.set(a.x,a.type==='spirit'?(.15+Math.sin(t*3)*.1)*SZ:0,a.y);
     r.smat.opacity=(r.paper?.45+.45*Math.min(1,a.life*4):.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn));
@@ -1233,7 +1280,7 @@ function render(dt){
   const f=face4();preview.visible=!!G.rec[G.sel]&&!G.won;preview.position.set(Math.floor(P.x+f.x*.9)+.5,.46,Math.floor(P.y+f.y*.9)+.5);preview.material.opacity=.5+.3*Math.sin(t*6);
   // 지역별 입자: 반딧불 / 모래먼지 / 눈 / 불티
   pmat.color.set(dark?'#b4a6ff':['#ffe9a8','#e8c890','#ffffff','#ff8a3a'][reg]);pmat.size=reg===2?.12:.16;
-  for(let i=0;i<NP;i++){const v=pv[i],o=i*3;v[3]+=dt;
+  for(let i=0;i<npOn;i++){const v=pv[i],o=i*3;v[3]+=dt;
     if(reg===2&&!dark){pp[o]+=Math.sin(v[3])*.2*dt;pp[o+1]-=(.6+v[1]*4)*dt;pp[o+2]+=.15*dt}
     else if(reg===3&&!dark){pp[o]+=Math.sin(v[3]*2)*.15*dt;pp[o+1]+=(.5+v[1]*3)*dt}
     else if(reg===1){pp[o]+=(.8+v[0])*dt;pp[o+1]+=Math.sin(v[3]*1.3)*.1*dt}
@@ -1335,6 +1382,23 @@ $('tpList').addEventListener('click',e=>{const b=e.target.closest('button[data-i
 $('bMapClose').onclick=closeMap;$('bPinClear').onclick=()=>{G.pin=null;saveGame();drawBig();tpButtons()};
 
 
+// =================== 설정 창 ===================
+// 열려 있는 동안 큰 지도처럼 세계가 멈춘다(frame). init()이 G를 새로 만들므로 상태는 G 밖에 둔다
+let setOpen=false;
+function openSettings(){if(setOpen||G.won||G.mapOpen||$('helpPanel').classList.contains('on'))return;
+  setOpen=true;for(const k in keys)keys[k]=false;joy.x=joy.y=0;shieldBtn=false;K.style.transform='';
+  $('setPanel').classList.add('on');$('setBox').scrollTop=0;$('bSetClose').focus({preventScroll:true})}
+function closeSettings(){if(!setOpen)return;setOpen=false;$('setPanel').classList.remove('on');document.activeElement?.blur?.()}
+const lowLabel=()=>{$('bLow').textContent=OPT.low?'켜짐':'꺼짐';$('bLow').setAttribute('aria-pressed',String(OPT.low))};
+function setLow(on){OPT.low=!!on;saveOpts();lowLabel();applyLow()}
+$('bSet').onclick=openSettings;$('bSetClose').onclick=closeSettings;$('bSndSet').onclick=toggleSound;$('bLow').onclick=()=>setLow(!OPT.low);lowLabel();
+// 슬라이더 위에서 세로로 밀면 브라우저가 pointerdown→input→pointercancel(스크롤 시작)→change 순으로 보낸다. 취소되면 누르기 전으로 되돌리고 뒤따르는 change 하나는 버린다
+for(const[k,id]of[['mus','volMus'],['sfx','volSfx']]){const el=$(id);let was=null,skip=false;
+  el.addEventListener('pointerdown',()=>{was={v:OPT[k],on:AU.on};skip=false});
+  el.addEventListener('pointercancel',()=>{if(!was)return;setVol(k,was.v,false);if(AU.on!==was.on)setSound(was.on);was=null;skip=true});
+  el.addEventListener('input',()=>{skip=false;setVol(k,+el.value,false)}); // 새 조작(키보드 포함)은 항상 input이 먼저 온다
+  el.addEventListener('change',()=>{was=null;if(skip){skip=false;syncSound();return}setVol(k,+el.value);if(k==='sfx')sfx('block')})}
+
 // =================== UI ===================
 function icon(c,type,s){const u=s/24,R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x*u,y*u,w*u,h*u)},Cc=(x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x*u,y*u,r*u,0,7);c.fill()},EL=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x*u,y*u,rx*u,ry*u,0,0,7);c.fill()};
   if(type==='slime'){EL(0,-7,10,8,'#5fd068');Cc(-3,-9,2.2,'#fff');Cc(4,-9,2.2,'#fff');Cc(-3,-9,1,'#141824');Cc(4,-9,1,'#141824')}
@@ -1364,10 +1428,11 @@ function ui(){
 }
 $('slotList').addEventListener('click',e=>{const b=e.target.closest('.slot[data-i]');if(b){G.sel=+b.dataset.i;sfx('tick');ui()}});
 const cycle=()=>{if(G.rec.length){G.sel=(G.sel+1)%G.rec.length;sfx('tick');ui()}};
-addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
+addEventListener('keydown',e=>{if(setOpen){if(!e.repeat){if(e.code==='Escape')closeSettings();if(e.code==='KeyM')toggleSound()}return} // 설정 창: 나머지 키는 슬라이더·버튼에 맡긴다
+  keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Tab'].includes(e.code))e.preventDefault();
   if(e.repeat)return;if(e.code==='KeyN'){G.mapOpen?closeMap():openMap();return}if(G.mapOpen){if(e.code==='Escape')closeMap();return}
   if(e.code==='KeyJ'||e.code==='Space')swing();if(e.code==='KeyK')record();if(e.code==='KeyL'||e.code==='KeyE')place();if(e.code==='KeyQ'||e.code==='Tab')cycle();
-  if(e.code==='KeyM')setSound(!AU.on);
+  if(e.code==='KeyM')toggleSound();
   const n=+e.key;if(n>=1&&n<=6&&G.rec[n-1]){G.sel=n-1;ui()}});
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;shieldBtn=false});
@@ -1381,24 +1446,27 @@ J.addEventListener('pointermove',e=>{if(e.pointerId===jid)jmove(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;K.style.transform=''};J.addEventListener('pointerup',jend);J.addEventListener('pointercancel',jend);
 function jmove(e){const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy.x=x;joy.y=y;K.style.transform=`translate(${x*35}px,${y*35}px)`}
 function restart(){closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();store.del();init(true);camT.set(P.x,0,P.y-.6);$('helpPanel').classList.remove('on')}
-$('bHelp').onclick=()=>{$('lvInfo').textContent=lvInfo();$('helpPanel').classList.add('on')};$('bHelpClose').onclick=()=>$('helpPanel').classList.remove('on');
+$('bHelp').onclick=()=>{if(setOpen)return;$('lvInfo').textContent=lvInfo();$('helpPanel').classList.add('on')};$('bHelpClose').onclick=()=>$('helpPanel').classList.remove('on');
 let resetArm=false;$('bReset').onclick=()=>{if(!resetArm){resetArm=true;$('bReset').textContent='정말 지울까요? 한 번 더';setTimeout(()=>{resetArm=false;$('bReset').textContent='처음부터 다시'},3000);return}resetArm=false;$('bReset').textContent='처음부터 다시';restart()};
 $('bAgain').onclick=restart;
-$('bSnd').onclick=()=>setSound(!AU.on);setSound(AU.on);
+$('bSnd').onclick=toggleSound;setSound(AU.on);
 const vibLabel=()=>{$('bVib').textContent=vibOn?'진동 켜짐':'진동 꺼짐';$('bVib').setAttribute('aria-pressed',String(vibOn))};
-if(canVib){$('bVib').hidden=false;vibLabel()}
+if(canVib){$('vibRow').hidden=false;vibLabel()}
 $('bVib').onclick=()=>{vibOn=!vibOn;try{localStorage.setItem(VIBKEY,vibOn?'on':'off')}catch(e){}vibLabel();vib(30)};
 // 캐릭터 모습(그림/3D): 취향이라 SAVEKEY와 따로 저장하고 "처음부터 다시"에도 지우지 않는다
 const lookBtns=()=>{$('bLookArt').setAttribute('aria-pressed',String(look==='art'));$('bLook3d').setAttribute('aria-pressed',String(look==='3d'))};
 function setLook(m){look=m==='3d'?'3d':'art';try{localStorage.setItem(LOOKKEY,look)}catch(e){}dropMeshes();lookBtns();sfx('tick');toast(look==='art'?'그림 캐릭터로 바꿨어요':'3D 캐릭터로 바꿨어요')}
 $('bLookArt').onclick=()=>setLook('art');$('bLook3d').onclick=()=>setLook('3d');lookBtns();
 
-loadArt();init(false);resize();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
+loadArt();init(false);applyLow();camT.set(P.x,0,P.y-.6);$('load').classList.remove('on');
 let last=performance.now(),uiT=0;
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.mapOpen)update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!G.mapOpen&&!setOpen)update(dt);render(dt);audioTick();uiT-=dt;if(uiT<=0){uiT=.2;ui()}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,place,swing,joy,regAt,solid,spawn:spawnEnemy,setShield:v=>shieldBtn=v,
   sfxLog:()=>AU.log,sfx,sfxNames:()=>Object.keys(SFX),audio:()=>({ctx:!!AU.ctx,state:AU.ctx?.state,on:AU.on,steps:AU.steps,fight:AU.fight,err:AU.err||0}),audioStart,audioTick,setSound,openMap,closeMap,warp,setPin,
+  // 설정 창
+  openSettings,closeSettings,setVol,setLow,toggleSound,burst,settings:()=>({open:setOpen,on:AU.on,audible:audible(),mus:OPT.mus,sfx:OPT.sfx,low:OPT.low,musGain:AU.ctx?AU.mus.gain.value:gainOf('mus'),sfxGain:AU.ctx?AU.sfx.gain.value:gainOf('sfx'),
+    shadow:sun.castShadow,ratio:renderer.getPixelRatio(),ovRatio:dpr,lights:pool.filter(l=>l.visible).length,points:pgeo.drawRange.count,bits:bits.length}),
   fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
     trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
   calcMaxHp,
