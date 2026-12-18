@@ -314,6 +314,41 @@ const DUNGEONS=[{
     '#dddddddddddCdL#',  // 12 ① 입구 방 (x1~14, y12~14). 나무 상자 (12,12)
     '#dddddddddddddd#',  // 13 내려온 자리 (10.5,13.4)
     '#Lddddddddddddd#',  // 14 출구 계단 (10,14)
+    '################']},// 15
+{
+  // 얼음 우리: 갇힌 늑대(foes 4번째 값 'pen')가 '가장 가까운 상대'를 쫓아 발판 (7,5)를 밟으면 문 (11,9)가 열린다.
+  // 우리 북쪽에 몬스터 그림자를 미끼로 꺼내 두면 늑대가 발판 위에 머문다. fence = 낮은 얼음 울타리로 그릴 벽 사각형(보이기만, 충돌은 '#')
+  id:'snow',reg:2,n:'얼음 우리 동굴',prizeN:'눈꽃 머루',theme:'snow',
+  gate:{x:50,y:25},back:{x:50.5,y:24.4},   // 지상 좌표: 설원 길 남쪽 숲 틈 막다른 칸(서리 딸기 나무 (49,22) 옆길)
+  start:{x:10.5,y:13.4},exit:{x:10,y:14},prize:{x:13,y:6},   // 던전 좌표
+  puzzles:[{plates:[[7,5]],doors:[[11,9]],inside:[12,5,14,9]}],
+  foes:[['wolf',3.5,13.5],['wolf',5.5,12.5],['slime',2.5,6.5],['wolf',7.5,7.5,'pen']],
+  fence:[5,4,9,8],
+  check:[[2,12],[2,6],[7,3],[10,9],[13,6],[10,14]],   // 구멍 앞·우리 방 서쪽·미끼 자리·문 앞·보상·출구(발판 (7,5)는 우리 안이라 뺌)
+  tipFar:'설원 길 남쪽, <b>서리 딸기 나무</b> 뒤 숲 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
+  tipNear:'숲 틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
+  tipIn:'얼어붙은 굴이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
+  tips:[{y:12.6,key:'dghole',html:'얼음이 깨진 <b>구멍</b>이 길을 막았어요. 구멍을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
+        {y:9.6,key:'dgpen',html:'<b>얼음 우리</b> 속 늑대가 <b>발판</b>을 밟으면 동쪽 문이 열려요. 늑대는 <b>가장 가까운 상대</b>를 쫓아와요. 우리 둘레를 걸으며 지켜보세요.'},
+        {y:9.6,key:'dgnorec',noMon:true,html:'아직 기록한 몬스터가 없어요. 물리친 몬스터가 남긴 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
+        {y:3.9,key:'dglure',html:'문으로 가면 늑대가 따라와 버려요. 여기서 남쪽을 보고 <b>몬스터 그림자</b>를 꺼내 <b>미끼</b>로 두세요(상자는 안 돼요). 등잔 곁이라 오래 버텨요!'}],
+  tipPrize:'동굴 깊은 곳에 <b>눈꽃 머루</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
+  map:[
+    '################',  // 0
+    '#ddddLdddLd#####',  // 1  ② 얼음 우리 방 (x1~10, y1~9). 등잔 (5,1)·(9,1) = 미끼 자리 조명
+    '#dddddddddd#####',  // 2  미끼 자리: (7,2)~(7,3)에서 남쪽 보고 꺼내기
+    '#dddddddddd#####',  // 3
+    '#dddd#####d#####',  // 4  우리 북쪽 벽
+    '#dddd##p##d#ddL#',  // 5  발판 (7,5) = 우리 북쪽 끝 · ③ 보물 방 (x12~14, y5~9), 등잔 (14,5)
+    '#dddd##d##d#ddd#',  // 6  우리 안쪽 (7,5)~(7,7) · 눈꽃 머루 (13,6)
+    '#dddd##d##d#ddd#',  // 7  우리 늑대 집 (7.5,7.5)
+    '#dddd#####d#ddd#',  // 8  우리 남쪽 벽 · x10 = 문으로 가는 동쪽 통로
+    '#ddddddddddDddd#',  // 9  문 (11,9)
+    '##d#############',  // 10 좁은 통로 (2,10)
+    '##W#############',  // 11 얼음 구멍 (2,11)
+    '#Lddddddddddddd#',  // 12 ① 입구 방 (x1~14, y12~14), 등잔 (1,12)
+    '#dddddddddddCdL#',  // 13 나무 상자 (12,13) · 등잔 (14,13) · 내려온 자리 (10.5,13.4)
+    '#dddddddddddddd#',  // 14 출구 계단 (10,14)
     '################']}];// 15
 // 던전 지도를 '#'로 채운 64×64 배열의 왼쪽 위에 찍는다(tile·solid·색인 y*W+x를 그대로 쓰려고)
 function dungeonGrid(d){const m=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++)row.push(d.map[y]?.[x]||'#');m.push(row)}return m}
@@ -500,7 +535,7 @@ function audioTick(){const c=AU.ctx;if(!c||c.state!=='running'||!G)return;
   const r=G.reg<0?0:G.reg;if(r!==AU.mreg){AU.mreg=r;AU.step=0}
   if(AU.nextT<c.currentTime)AU.nextT=c.currentTime+.05;
   while(AU.nextT<c.currentTime+.2){musicStep(AU.nextT);AU.nextT+=MUS[AU.mreg].beat}
-  const fight=!G.won&&G.enemies.some(e=>e.boss?e.engaged:dist(e,P)<5.5);
+  const fight=!G.won&&G.enemies.some(e=>e.boss?e.engaged:!e.caged&&dist(e,P)<5.5); // 얼음 우리 속 늑대는 싸움으로 치지 않음
   if(fight!==AU.fight){AU.fight=fight;AU.fightG.gain.setTargetAtTime(fight?.7:0,c.currentTime,fight?.3:1.2)}}
 // HUD 🔊와 설정 창의 소리 표시를 한 상태로 맞춘다(둘 다 0이면 켜져 있어도 꺼짐으로 보인다)
 function syncSound(){const on=audible(),b=$('bSnd'),s=$('bSndSet');b.textContent=on?'🔊':'🔇';b.setAttribute('aria-label',on?'소리 끄기':'소리 켜기');b.setAttribute('aria-pressed',String(!on));
@@ -631,14 +666,15 @@ function enterDungeon(i){const d=DUNGEONS[i];if(!d||G.under>=0||G.won)return fal
   const s=G.dg[d.id];G.under=i;G.base=dungeonGrid(d);G.map=G.base.map(r=>r.slice());
   for(const k of s.fill)G.map[(k/W)|0][k%W]='F';
   scanTiles(d.puzzles,'d');G.locked={0:s.door};G.enemies=[];G.dead=[];
-  for(const[t,x,y]of d.foes)spawnEnemy(t,x,y);
+  for(const[t,x,y,o]of d.foes){const e=spawnEnemy(t,x,y);if(o==='pen')e.caged=true}
   P.cp={...d.back};P.x=d.start.x;P.y=d.start.y;P.face={x:0,y:-1};P.vx=P.vy=0;P.inv=1;P.stairLock=true;
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='땅속';toast(d.n);sfx('warp');saveGame();
   hint('dgin_'+d.id,d.tipIn);return true}
 function exitDungeon(){const d=curD();if(!d)return false;
   clearShadows();
   Object.assign(G,G.over);G.over=null;G.under=-1;
-  P.x=d.back.x;P.y=d.back.y;P.face={x:0,y:1};P.vx=P.vy=0;P.stairLock=true;P.cp={...d.back};
+  {const ax=d.back.x-d.gate.x-.5,ay=d.back.y-d.gate.y-.5,l=len(ax,ay)||1;P.face={x:ax/l,y:ay/l}} // 입구 칸 중심 → 나오는 자리 방향(숲·사막은 남쪽, 설원은 북쪽)
+  P.x=d.back.x;P.y=d.back.y;P.vx=P.vy=0;P.stairLock=true;P.cp={...d.back};
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='지도';toast(REG[d.reg].n);sfx('warp');saveGame();return true}
 function eatPrize(i){const d=DUNGEONS[i],s=G.dg[d.id];if(s.prize)return;s.prize=true;
   P.maxHp=calcMaxHp();P.hp=P.maxHp;toast((d.prizeN||'뿌리 열매')+'! 최대 체력 +1'+xpTag(XPPRIZE));impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
@@ -669,7 +705,7 @@ function update(dt){
     for(const d of DUNGEONS)if(G.visited[d.reg]){const g=Math.hypot(d.gate.x+.5-P.x,d.gate.y+.5-P.y);
       if(g<4){G.seen['dgfar_'+d.id]=1;hint('dgnear_'+d.id,d.tipNear)}else if(g<11&&hintT<=0)hint('dgfar_'+d.id,d.tipFar)}
   }else{ // 지하: 방 힌트(앞 힌트를 4초 이상 보여 준 뒤), 뿌리 열매
-    for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6)hint(tp.key+'_'+dg.id,tp.html);
+    for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6&&!(tp.noMon&&G.rec.some(t=>t!=='crate')))hint(tp.key+'_'+dg.id,tp.html); // noMon: 몬스터를 하나도 기록 안 했을 때만
     if(!G.dg[dg.id].prize){const pd=Math.hypot(dg.prize.x+.5-P.x,dg.prize.y+.5-P.y);if(pd<5&&hintT<=6)hint('dgprize_'+dg.id,dg.tipPrize);if(pd<.8)eatPrize(G.under)}
   }
   {const pzs=curPuzzles();for(let i=0;i<pzs.length;i++){const[a,b,c,d]=pzs[i].inside;if(P.x>=a&&P.x<=c+1&&P.y>=b&&P.y<=d+1&&!G.locked[i]){G.locked[i]=true;if(dg&&i===0){G.dg[dg.id].door=true;saveGame()}}}}
@@ -703,6 +739,7 @@ function enemyAI(e,dt){
   if(e.boss){if(Math.hypot(P.x-e.hx,P.y-e.hy)>10){if(Math.hypot(e.x-e.hx,e.y-e.hy)>.5){const dx=e.hx-e.x,dy=e.hy-e.y,d=len(dx,dy);moveEnt(e,dx/d*b.spd*dt,dy/d*b.spd*dt)}e.hp=Math.min(e.maxHp,e.hp+dt*2);e.engaged=false;return}e.engaged=true}
   else if(dist(e,P)>12)return;
   e.cd-=dt;if(e.stun>0){e.stun-=dt;return}
+  // 가장 가까운 대상 쫓기(벽 무시) — 얼음 우리 동굴(설원 던전) 퍼즐이 이 규칙을 쓴다. 바꾸면 그 퍼즐을 다시 검증할 것
   let t=null,td=b.aggro;for(const o of[P,...G.allies]){const d=dist(e,o);if(d<td){td=d;t=o}}
   if(!e.boss&&Math.hypot(e.x-e.hx,e.y-e.hy)>9)t=null;
   if(!t){const dx=e.hx-e.x,dy=e.hy-e.y,d=len(dx,dy);if(d>.6)moveEnt(e,dx/d*b.spd*.6*dt,dy/d*b.spd*.6*dt);return}
@@ -737,6 +774,7 @@ function exec(e,t){const b=T[e.type];
 function allyAI(a,dt){
   knock(a,dt);a.moved=false;a.cd-=dt;a.spawn=Math.min(1,(a.spawn||0)+dt*4);a.life-=dt*(isDark(a.x,a.y)?1/6:1/20);
   if(a.life<=0){G.allies=G.allies.filter(o=>o!==a);burst(a.x,a.y,'#8f7cff',10);return}
+  // 8칸 안 가장 가까운 적에게 다가감(얼음 우리 동굴 미끼 퍼즐이 이 규칙을 씀)
   const b=T[a.type];let t=null,td=8;for(const e of G.enemies){const d=dist(a,e);if(d<td){td=d;t=e}}
   if(a.type==='spirit'){
     if(t){const dx=t.x-a.x,dy=t.y-a.y,d=len(dx,dy)||1;a.dir={x:dx/d,y:dy/d};if(d>4)moveEnt(a,dx/d*2*dt,dy/d*2*dt);a.shootT-=dt;if(a.shootT<=0){a.shootT=1.5;shoot(a,t.x,t.y,'p',1,6)}}
@@ -866,10 +904,13 @@ const UROCK=['#5b4636','#4e3c2f'],UCAP=['#4b3b2e','#43352a'],UMOSS='#557543',URO
 // 던전 테마(DUNGEONS[].theme): 벽·윗면·바닥 색, deco=이끼·뿌리 장식(숲), sand=사암 지층·깨진 기둥·모래 결(사막)
 const UTHEME={forest:{rock:UROCK,cap:UCAP,floor:['#3a3040','#352c3a'],deco:true},
   desert:{rock:['#8a6a48','#7a5c3e'],cap:['#a88660','#9a7a56'],floor:['#3e3428','#3a3024'],deco:false,sand:true,
-    band:['#6a4e34','#b08a5e'],pillar:['#b8946a','#a5825a'],dune:'#d2ae76',ripple:'#4c3f2e'}};
+    band:['#6a4e34','#b08a5e'],pillar:['#b8946a','#a5825a'],dune:'#d2ae76',ripple:'#4c3f2e'},
+  // 설원: 서리 낀 푸른 돌벽 + 눈 덮인 윗면, 방 쪽 벽면에 고드름, 우리(fence)는 낮은 얼음 울타리
+  snow:{rock:['#8ea4c4','#7d92b2'],cap:['#eef4ff','#dde8f8'],floor:['#2e3446','#2a3040'],deco:false,snow:true,icicle:'#cfe8ff',fence:'#9cc6e8',drift:'#f4f8ff',frost:'#4a5876'}};
 // 땅속 입구 장식(테마별): 테두리 돌·아치 기둥·아치 윗돌·윗면 덮개(이끼/모래)·계단 3단
 const GATE_LOOK={forest:{rim:['#6d7a8c','#7d8a9c'],post:'#6d7a8c',lintel:'#7d8a9c',top:'#5f8a45',steps:['#8a8e9c','#5e6272','#3a3c4c']},
-  desert:{rim:['#c9a46a','#b8935c'],post:'#b48a58',lintel:'#c79a62',top:'#e2c68c',steps:['#c4a070','#8e6e48','#5a4430'],dune:'#dcc085'}};
+  desert:{rim:['#c9a46a','#b8935c'],post:'#b48a58',lintel:'#c79a62',top:'#e2c68c',steps:['#c4a070','#8e6e48','#5a4430'],dune:'#dcc085'},
+  snow:{rim:['#9fb2cc','#8ea2bc'],post:'#8a9cb8',lintel:'#a8bad4',top:'#f2f6ff',steps:['#b8c6dc','#7e8ca6','#4c5670']}};
 const FRUIT_GLOW=FRUIT_COL.map(c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
 const BANK=['#3e3222','#9a7444','#4e5e78','#24140f'],FOAM_C=['#eaf6ff','#eaf6ff','#f2f8ff','#ffd27a'];
 const shade=(hex,k)=>'#'+C.set(hex).multiplyScalar(k).getHexString();
@@ -925,7 +966,7 @@ function addFruit(g,r,p){const f=(geo,m,x,y,z,sx,sy,sz)=>{const o=mk(geo,m,p[0]+
 function buildLevel(){
   if(level){scene.remove(level);level.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
   level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];dyn.prize=[];dyn.snap=true;
-  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[]};
+  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[],icicle:[]};
   const fruitAt=new Map(),liq=c=>c==='W'||c==='V'||c==='P',bt=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.base[y][x];
   // 지하는 던전 지도 크기 안의 칸만 짓는다(바깥 '#'은 짓지 않음)
   const ud=curD(),uth=UTHEME[ud?.theme]||UTHEME.forest,LW=ud?ud.map[0].length:W,LH=ud?ud.map.length:H,isGate=(x,y)=>!ud&&DUNGEONS.some(q=>q.gate.x===x&&q.gate.y===y);
@@ -933,12 +974,20 @@ function buildLevel(){
     if(t==='#'){const bd=ud?x===0||y===0||x===LW-1||y===LH-1:isBorder(x,y);let ht=bd?1.9+h*.4:1.4+h*.3;
       if(ud){const h2=hash(x*5+3,y*9+1),open=bt(x,y+1)!=='#'; // 땅속: 흙벽 + 이끼 조금 + 방 쪽(카메라 쪽) 벽면에 늘어진 뿌리
         if(y===LH-1)ht=.55+h*.15; // 맨 아래(카메라 쪽) 벽은 낮게 그려 출구 계단을 가리지 않게(보이기만, 충돌은 그대로)
+        const fc=ud.fence;if(fc&&x>=fc[0]&&x<=fc[2]&&y>=fc[1]&&y<=fc[3]){ // 얼음 우리: 낮은 얼음 울타리(카메라가 우리 안 늑대를 내려다볼 수 있게. 충돌은 '#' 그대로)
+          L.ice.push({p:[cx,.25,cz],s:[1,.9,1],c:shade(uth.fence||'#9cc6e8',.92+h*.14)});L.cap.push({p:[cx,.72,cz],s:[1.02,.05,1.02],c:shade(uth.fence||'#9cc6e8',h2>.7?.95:.8)});
+          if(bt(x,y+1)!=='#'&&!(x>=fc[0]&&x<=fc[2]&&y+1<=fc[3]))for(let k=0;k<3;k++){const a=hash(x*3+k,y*7+k),il=.1+a*.12;L.icicle.push({p:[cx-.3+k*.3,.66-il/2,cz+.52],s:[.045,il,.045],rx:Math.PI,c:uth.icicle||'#cfe8ff'})}
+          continue}
         L.wall.push({p:[cx,ht/2-.2,cz],s:[1,ht,1],c:uth.rock[h<.5?0:1]});L.cap.push({p:[cx,ht-.15,cz],s:[1.03,.1,1.03],c:uth.deco&&h2>.8?UMOSS:uth.cap[h2<.4?0:1]});
         if(uth.sand){ // 사막: 방 쪽 벽에 지층 줄무늬 2줄, 윗면에 깨진 사암 기둥·모래 더미 가끔
           if(open||bt(x-1,y)!=='#'||bt(x+1,y)!=='#'){const b1=.18+h2*.12;L.bank.push({p:[cx,b1,cz],s:[1.012,.07,1.012],c:uth.band[0]});if(ht>.9)L.bank.push({p:[cx,b1+.34+h*.1,cz],s:[1.012,.05,1.012],c:uth.band[1]})}
           if(y>0&&y<LH-1&&x>0&&x<LW-1){
             if(h2>.88){const ph=.22+h*.3;L.trunk.push({p:[cx+(h-.5)*.3,ht-.1+ph/2,cz],s:[.13,ph,.13],c:uth.pillar[h<.5?0:1]});L.cap.push({p:[cx+(h-.5)*.3,ht-.1+ph+.03,cz],s:[.32,.06,.32],ry:h*3,c:uth.pillar[0]})}
             else if(h2<.12)L.pebble.push({p:[cx+(h-.5)*.4,ht-.12,cz+(h2-.06)*2],s:[.3,.2+h*.08,.26],c:uth.dune},{p:[cx+(h-.5)*.4+.16,ht-.12,cz+(h2-.06)*2+.1],s:[.17,.13,.15],c:uth.dune})}
+          continue}
+        if(uth.snow){ // 설원: 방 쪽(카메라 쪽) 벽면에 고드름 2~3개, 윗면에 눈 더미 가끔
+          if(open){const n=2+(h2<.4);for(let k=0;k<n;k++){const a=hash(x*7+k,y*5+k*3),il=.16+a*.24;L.icicle.push({p:[cx-.3+k*.3+a*.08,ht-.22-il/2,cz+.52],s:[.055,il,.055],rx:Math.PI,c:uth.icicle})}}
+          if(h2>.84&&y>0&&y<LH-1&&x>0&&x<LW-1)L.pebble.push({p:[cx+(h-.5)*.4,ht-.1,cz+(h2-.92)*2],s:[.3,.13,.26],c:uth.drift});
           continue}
         if(!uth.deco)continue;
         if(h2>.8)L.grass.push({p:[cx+(h-.5)*.5,ht-.08,cz+.38],s:[.18,.06,.1],ry:h*6,c:'#5f7f45'});
@@ -958,6 +1007,7 @@ function buildLevel(){
     else L.floor.push({p:[cx,-.1,cz],s:[1,.2,1],c:shade(ud?uth.floor[h<.5?0:1]:t==='d'?(h<.5?'#3a3040':'#352c3a'):GROUND[r][h<.5?0:1],tv)});
     if(ud&&uth.sand&&t==='d'){const h3=hash(x*11+5,y*7+2); // 사막 지하 바닥: 바람이 남긴 모래 결(가는 물결 2~3줄)
       const n=h3<.35?0:h3<.75?2:3;for(let k=0;k<n;k++)L.bank.push({p:[cx+(h3-.5)*.2,.005,cz-.3+k*.28+h*.06],s:[.5+h3*.3,.012,.05],ry:(h-.5)*.5,c:uth.ripple})}
+    else if(ud&&uth.snow&&t==='d'){const h3=hash(x*11+5,y*7+2);if(h3>.55)L.bank.push({p:[cx+(h3-.75)*1.4,.005,cz+(h-.5)*.6],s:[.32+h*.2,.012,.24+h3*.15],ry:h*3,c:uth.frost})} // 설원 지하 바닥: 옅은 서리 얼룩
     if(t==='T'){const ft=G.trees.find(q=>q.x===x&&q.y===y),fr=ft?[]:null,n0={};for(const k in L)n0[k]=L[k].length;addTree(L,x,y,r,h,fr);shrinkNew(L,n0,cx,cz);if(ft)fruitAt.set(ft,fr)}
     else if(t==='.'&&h>.78&&!isGate(x,y)){if(r===0)for(let k=0;k<4;k++){const a=hash(x*7+k,y*3),b=hash(x+k,y*11+k);L.grass.push({p:[x+.2+a*.6,.1,y+.2+b*.6],s:[.04,.22+a*.15,.04],ry:a*6,c:a<.5?'#5f9a45':'#76b052'})}
       else if(r===1)L.pebble.push({p:[x+.3+h*.4,.04,y+.5],s:[.12,.07,.1],c:'#b8945e'});
@@ -983,6 +1033,7 @@ function buildLevel(){
   add(inst(SPH,new THREE.MeshStandardMaterial({emissive:'#ff5a1a',emissiveIntensity:1.5}),L.ember,false));
   add(inst(CONE,new THREE.MeshStandardMaterial({roughness:.9}),L.grass,false));
   add(inst(SPH,new THREE.MeshStandardMaterial({roughness:.8}),L.pebble,false));
+  add(inst(CONE,new THREE.MeshStandardMaterial({roughness:.15,metalness:.1,emissive:'#3a5a7a',emissiveIntensity:.35}),L.icicle,false));
   // 문
   for(const d of G.doors){const g=new THREE.Group();g.position.set(d.x+.5,0,d.y+.5);
     const wood=mat('#6b4a2b',{r:.85}),iron=mat('#8f949e',{m:.7,r:.35});g.add(mk(BOX,wood,0,.65,0,.96,1.3,.3));for(let k=-1;k<=1;k++)g.add(mk(BOX,iron,k*.3,.65,.17,.06,1.3,.05));
@@ -1000,7 +1051,7 @@ function buildLevel(){
     const eg=new THREE.Sprite(GATE_GLOW);eg.position.set(0,.45,.05);eg.scale.set(1.5,1.5,1);e.add(eg);
     const beam=new THREE.Mesh(BEAM_GEO,EXIT_BEAM);beam.scale.set(1.8,1.3,1.8);e.add(beam);level.add(e);
     for(const l of G.lamps){const pd=new THREE.Mesh(DISK_GEO,LAMP_POOL);pd.position.set(l.x,.006,l.y);pd.scale.setScalar(3.2);level.add(pd)}
-    const pm=ud.theme==='desert'?dateModel(ud.prize.x,ud.prize.y,SZ*1.6):goldModel(ud.prize.x,ud.prize.y,SZ*1.6);level.add(pm.g);dyn.prize.push({d:ud,...pm});
+    const pm=ud.theme==='desert'?dateModel(ud.prize.x,ud.prize.y,SZ*1.6):goldModel(ud.prize.x,ud.prize.y,SZ*1.6,ud.theme==='snow'?FROST_MAT:null);level.add(pm.g);dyn.prize.push({d:ud,...pm});
     return}
   // 지상: 땅속 입구(어두운 구멍 + 아래로 가는 돌계단 3단 + 테두리 돌 + 보라 빛무리, 점광원 없음)
   for(const d of DUNGEONS){const g=new THREE.Group();g.position.set(d.gate.x+.5,0,d.gate.y+.5);const gl=GATE_LOOK[d.theme]||GATE_LOOK.forest;
@@ -1015,7 +1066,12 @@ function buildLevel(){
       g.add(mk(BOX,as,0,.69,-.42,1.04,.12,.22),mk(BOX,as2,0,.79,-.42,.7,.08,.18),mk(SPH,tp,-.18,.83,-.42,.3,.06,.12),mk(SPH,tp,.33,.76,-.42,.14,.05,.12));
       for(const[x0,z0,sx,sy]of[[-.4,-.12,.2,.12],[.42,0,.17,.1],[-.36,.36,.16,.08],[.38,.4,.14,.07]]){const m=mk(SPH,du,x0,0,z0,sx,sy,sx*.8);m.castShadow=false;g.add(m)}}
     else g.add(mk(BOX,as2,-.4,.32,-.42,.16,.64,.16),mk(BOX,as2,.4,.32,-.42,.16,.64,.16),mk(BOX,as,0,.7,-.42,1,.14,.2),mk(BOX,mat(gl.top,{r:.9}),-.15,.79,-.42,.5,.04,.22));
-    const ru=mk(SPH,RUNE_MAT,0,.7,-.31,.09,.09,.04);ru.castShadow=false;g.add(ru);
+    if(d.theme==='snow'){const im=mat('#cfe8ff',{r:.15,m:.1,e:'#3a5a7a',ei:.35}); // 설원: 아치 윗돌 아래 고드름 + 눈 덮개를 한 겹 더
+      for(const[x0,l]of[[-.28,.14],[-.1,.09],[.12,.16],[.3,.1]]){const c=mk(CONE,im,x0,.63-l/2,-.42,.035,l,.035);c.rotation.x=Math.PI;c.castShadow=false;g.add(c)}
+      g.add(mk(SPH,mat(gl.top,{r:1}),.22,.78,-.42,.24,.06,.13))}
+    // 아치는 나오는 자리(back)의 반대편 가장자리에: 숲·사막은 back이 남쪽이라 북쪽 그대로, 설원은 북쪽에서 들어오므로 통째로 돌려 남쪽에(진입로를 가리지 않게)
+    const flip=d.back.y<d.gate.y+.5;if(flip)g.rotation.y=Math.PI;
+    const ru=mk(SPH,RUNE_MAT,0,.7,flip?-.53:-.31,.09,.09,.04);ru.castShadow=false;g.add(ru); // 빛돌은 늘 카메라(남쪽) 쪽 면에
     const gd=new THREE.Mesh(DISK_GEO,GATE_DISK);gd.position.y=.02;gd.scale.setScalar(.62);g.add(gd);
     const glow=new THREE.Sprite(GATE_GLOW);glow.position.y=.35;glow.scale.set(1.7,1.7,1);g.add(glow);level.add(g)}
   // 관문
@@ -1038,11 +1094,12 @@ function buildLevel(){
   // 금빛 열매: 새싹 위 빛나는 구슬 + 헤일로 + 바닥 빛 + 옅은 빛기둥(멀리서도 보이게, 점광원 없음)
   for(const gd of GOLD){const m=goldModel(gd.x,gd.y,SZ);level.add(m.g);dyn.gold.push({gd,...m})}
 }
-// 금빛 열매 모형(금빛 열매·뿌리 열매가 같이 씀). 칸 (x,y), 배율 sc
-function goldModel(x,y,sc){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);g.scale.setScalar(sc);
+// 금빛 열매 모형(금빛 열매·뿌리 열매·눈꽃 머루가 같이 씀). 칸 (x,y), 배율 sc, om=구슬 재질(없으면 금빛)
+const FROST_MAT=mat('#9fdcff',{r:.2,m:.25,e:'#4aa8e8',ei:1}); // 눈꽃 머루(설원 던전 보물) 구슬
+function goldModel(x,y,sc,om){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);g.scale.setScalar(sc);
   const disk=new THREE.Mesh(DISK_GEO,GOLD_DISK);disk.position.y=.03;disk.scale.setScalar(.75);const beam=new THREE.Mesh(BEAM_GEO,GOLD_BEAM);g.add(disk,beam);
   g.add(mk(CYL,SPROUT_MAT,0,.22,0,.025,.44,.025),mk(SPH,SPROUT_MAT,-.09,.32,0,.09,.025,.045),mk(SPH,SPROUT_MAT,.09,.38,0,.09,.025,.045));
-  const orb=new THREE.Group();orb.position.y=.62;const o=mk(SPH,GOLD_MAT,0,0,0,.15);o.castShadow=false;const lf=mk(SPH,LEAF_MAT,.05,.15,0,.07,.018,.035);lf.rotation.z=.5;lf.castShadow=false;
+  const orb=new THREE.Group();orb.position.y=.62;const o=mk(SPH,om||GOLD_MAT,0,0,0,.15);o.castShadow=false;const lf=mk(SPH,LEAF_MAT,.05,.15,0,.07,.018,.035);lf.rotation.z=.5;lf.castShadow=false;
   const halo=new THREE.Sprite(GOLD_HALO);halo.scale.set(1.3,1.3,1);orb.add(o,lf,halo);
   for(let k=0;k<3;k++){const sp=new THREE.Sprite(GOLD_SPARK);const a=k/3*6.283;sp.position.set(Math.cos(a)*.3,(k-1)*.1,Math.sin(a)*.3);sp.scale.set(.14,.14,1);orb.add(sp)}
   g.add(orb);return{g,orb,halo,beam,disk}}
