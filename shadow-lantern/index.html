@@ -103,6 +103,9 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #setBox .foot{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
 #setBox button[aria-pressed="true"]{border-color:var(--amber);background:#ffb84d30;color:#fff}
 kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:13px system-ui;color:var(--ink)}
+/* 좁은 휴대폰: 하트가 제목을 덮지 않게 제목·하트를 조금 작게(390px 이상은 그대로) */
+@media(max-width:389px){#top{gap:6px}h1{font-size:16px}#hearts:not(.num) span{font-size:15px;letter-spacing:0}#hearts.two span{font-size:12px}}
+@media(max-width:340px){h1{font-size:15px}#hearts:not(.num) span{font-size:12px}#hearts.two span{font-size:10px}}
 @media(hover:hover) and (pointer:fine){#joy{display:none}#boss{bottom:24px}}
 /* 가로로 눕힌 휴대폰: 오른쪽 버튼 세 개를 미니맵 왼쪽으로 옮겨 행동 버튼과 겹치지 않게 */
 @media(orientation:landscape) and (max-height:560px){.round{right:calc(min(26vw,120px) + 24px)}#bSnd{top:8px}#bHelp{top:60px}#bSet{top:112px}#hint{width:calc(100% - min(26vw,120px) - 84px);max-width:400px}}
@@ -145,7 +148,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p><b>레벨</b> · 몬스터를 물리치고(그림자 동료가 물리쳐도 돼요), 새 그림자를 처음 기록하고, 수호자를 쓰러뜨리면 경험치가 쌓여요. 레벨이 오를 때마다 공격력이 오르고, 5레벨마다 최대 체력이 하트 하나 늘어나요. 최고 20레벨.</p>
       <p id="lvInfo" style="color:var(--amber)"></p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
-      <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요.</p>
+      <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요. 꺼진 화로는 불덩이로 켤 수 있어요.</p>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bReset">처음부터 다시</button></div>
     </div></div>
     <div id="setPanel" class="over" role="dialog" aria-label="설정"><div id="setBox" class="help">
@@ -252,7 +255,7 @@ function buildWorld(){
   return m;
 }
 // 지하 던전: 지상 입구(gate) 칸에 들어서면 내려가고, 지하 출구(exit) 칸에 들어서면 back으로 올라온다.
-// map은 던전 자기 좌표. 쓸 수 있는 칸: # 벽 · d 어두운 바닥 · W 물 · P 구덩이 · L 등잔 · C 나무 상자 · p 발판 · D 문
+// map은 던전 자기 좌표. 쓸 수 있는 칸: # 벽 · d 어두운 바닥 · W 물 · P 구덩이 · L 등잔 · C 나무 상자 · p 발판 · D 문 · V 용암 · B 꺼진 화로(불덩이가 닿으면 켜져 'L'이 됨)
 // 던전 좌표(0~15)는 지상 좌표와 겹치므로 지상 고정 목록(BEACON·FRUIT_TREES·GOLD·GATES·PUZZLES)은 G.under<0일 때만 쓴다.
 const DUNGEONS=[{
   id:'forest',reg:0,n:'이끼 뿌리 굴',prizeN:'뿌리 열매',theme:'forest',
@@ -264,7 +267,7 @@ const DUNGEONS=[{
   tipFar:'동쪽 바위 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속으로 내려가는 입구예요.',
   tipNear:'바위 틈에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요. 안은 어두우니 등불을 믿으세요!',
   tipIn:'땅속은 깜깜해요. 어둠 속 그림자는 <b>6초</b>면 사라지지만 <b>등잔 곁</b>에선 오래 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:12.2,key:'dgwater',html:'물길이 길을 막았어요. <b>나무 상자를 기록</b>하고, 물을 바라보고 <b>꺼내기</b>로 메워요. 두 줄이니 두 번!'},
+  tips:[{y:12.2,key:'dgwater',done:()=>G.map[9].some((c,x)=>c==='F'&&G.map[10][x]==='F'),html:'물길이 길을 막았어요. <b>나무 상자를 기록</b>하고, 물을 바라보고 <b>꺼내기</b>로 메워요. 두 줄이니 두 번!'},
         {y:8.8,key:'dgplate',html:'문은 <b>발판 두 개</b>를 함께 눌러야 열려요. 상자 그림자 두 개를 올려 보세요. 어둠 속 그림자는 금방 사라지니 <b>등잔 곁 발판부터</b>!'}],
   tipPrize:'굴 깊은 곳에 <b>뿌리 열매</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
   map:[
@@ -294,7 +297,7 @@ const DUNGEONS=[{
   tipFar:'신전 동쪽 뒤편, 좁은 모래벽 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
   tipNear:'틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
   tipIn:'모래 아래 잠든 사원이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:11.9,key:'dgpit',html:'모래 구덩이 길이 <b>꺾여</b> 있어요. 구덩이를 바라보고 <b>상자 그림자</b>를 꺼내 메우고, 올라서서 다음 칸을 메워요. 모퉁이에선 <b>위쪽</b>으로 몸을 돌리세요.'},
+  tips:[{y:11.9,key:'dgpit',done:()=>tile(9,9)==='F',html:'모래 구덩이 길이 <b>꺾여</b> 있어요. 구덩이를 바라보고 <b>상자 그림자</b>를 꺼내 메우고, 올라서서 다음 칸을 메워요. 모퉁이에선 <b>위쪽</b>으로 몸을 돌리세요.'},
         {y:8.8,key:'dgplate3',html:'문은 <b>발판 세 개</b>를 함께 눌러야 열려요. 그림자는 한 번에 <b>3개까지</b>예요! <b>등잔 곁 발판</b>부터 놓고, 어둠 속 두 발판은 문으로 가기 직전에 놓으세요.'},
         {y:7.2,key:'dgisle',html:'구덩이에 둘러싸인 발판이 있어요. 옆 구덩이 하나를 <b>상자로 메우면</b> 그 위에 서서 발판에 그림자를 놓을 수 있어요.'}],
   tipPrize:'사원 깊은 곳에 <b>햇살 대추</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
@@ -328,7 +331,7 @@ const DUNGEONS=[{
   tipFar:'설원 길 남쪽, <b>서리 딸기 나무</b> 뒤 숲 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
   tipNear:'숲 틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
   tipIn:'얼어붙은 굴이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:12.6,key:'dghole',html:'얼음이 깨진 <b>구멍</b>이 길을 막았어요. 구멍을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
+  tips:[{y:12.6,key:'dghole',done:()=>tile(2,11)==='F',html:'얼음이 깨진 <b>구멍</b>이 길을 막았어요. 구멍을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
         {y:9.6,key:'dgpen',html:'<b>얼음 우리</b> 속 늑대가 <b>발판</b>을 밟으면 동쪽 문이 열려요. 늑대는 <b>가장 가까운 상대</b>를 쫓아와요. 우리 둘레를 걸으며 지켜보세요.'},
         {y:9.6,key:'dgnorec',noMon:true,html:'아직 기록한 몬스터가 없어요. 물리친 몬스터가 남긴 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
         {y:3.9,key:'dglure',html:'문으로 가면 늑대가 따라와 버려요. 여기서 남쪽을 보고 <b>몬스터 그림자</b>를 꺼내 <b>미끼</b>로 두세요(상자는 안 돼요). 등잔 곁이라 오래 버텨요! 따라온 몬스터를 먼저 물리치면 더 쉬워요.'}],
@@ -349,6 +352,41 @@ const DUNGEONS=[{
     '#Lddddddddddddd#',  // 12 ① 입구 방 (x1~14, y12~14), 등잔 (1,12)
     '#dddddddddddCdL#',  // 13 나무 상자 (12,13) · 등잔 (14,13) · 내려온 자리 (10.5,13.4)
     '#dddddddddddddd#',  // 14 출구 계단 (10,14)
+    '################']},// 15
+{
+  // 꺼진 화로 굴: 불덩이(적·정령 그림자·반사)가 닿으면 화로(B)가 켜지고, puzzles[].braziers가 모두 켜지면 문 (7,4)가 열린다. 발판 없음.
+  // 정령 그림자는 막힘 없이 보이는 꺼진 화로를 먼저 쏜다(allyAI). 켜진 화로는 저장하지 않고, 문을 연 뒤에는 모두 켜진 채 시작
+  id:'volcano',reg:3,n:'꺼진 화로 굴',prizeN:'화롯불 살구',theme:'volcano',
+  gate:{x:24,y:5},back:{x:24.5,y:6.6},   // 지상 좌표: 잿불 석류 나무 (27,6) 서쪽 숲 틈 막다른 칸
+  start:{x:7.5,y:13.4},exit:{x:7,y:14},prize:{x:7,y:2},   // 던전 좌표
+  puzzles:[{plates:[],braziers:[[5,12],[1,5],[14,5]],doors:[[7,4]],inside:[5,1,10,3]}],
+  foes:[['spirit',3.5,12.5,'pen'],['spirit',14.5,10.5],['scorpion',5.5,6.5],['spirit',9.5,6.5]],
+  check:[[8,12],[10,8],[2,7],[11,8],[13,7],[7,2],[7,14]],   // 화로 앞·다리 끝·서쪽 구석·동쪽 다리 앞·동쪽 방·보상·출구
+  tipFar:'화산 북쪽, <b>잿불 석류 나무</b> 서쪽 숲 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
+  tipNear:'숲 틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
+  tipIn:'불 꺼진 화로가 잠든 굴이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
+  tips:[{y:14,key:'dgfire',done:()=>G.braziers.every(b=>b.lit),html:'정령의 <b>불덩이</b>가 닿으면 꺼진 <b>화로</b>에 불이 붙어요. 화로 <b>세 개</b>를 모두 켜면 깊은 곳의 문이 열려요.'},
+        {y:12,key:'dgnospirit',noRec:'spirit',done:()=>G.braziers.every(b=>b.lit),html:'화로를 켜려면 불씨 정령이 필요해요. 정령을 물리치고, 남은 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
+        {y:11.6,key:'dglava',done:()=>tile(10,9)==='F',html:'용암이 길을 막았어요. 용암을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
+        {y:8.9,key:'dgbrazier',done:()=>tile(1,5)==='L'&&tile(14,5)==='L',html:'양쪽 끝에 꺼진 화로가 있어요. <b>화로가 보이는 곳</b>까지 가서 <b>불씨 정령 그림자</b>를 꺼내면 스스로 불을 붙여요.'},
+        {y:8.8,key:'dgsight',done:()=>tile(14,5)==='L',html:'불덩이는 <b>벽</b>은 못 넘지만 <b>용암</b> 위로는 날아가요. 공간이 부족하면 넓은 쪽을 보고 꺼내세요. 동쪽 화로는 용암을 메우고 건너가요.'}],
+  tipPrize:'굴 깊은 곳에 <b>화롯불 살구</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
+  map:[
+    '################',  // 0
+    '#####LddddL#####',  // 1  ③ 보물 방 (x5~10, y1~3), 등잔 (5,1)·(10,1)
+    '#####dddddd#####',  // 2  화롯불 살구 (7,2)
+    '#####dddddd#####',  // 3
+    '#######D########',  // 4  문 (7,4)
+    '#BV#dddddddd#VB#',  // 5  ② 두 화로 방. 서쪽 화로 (1,5) · 동쪽 화로 (14,5)
+    '#dd#dddddddd#dd#',  // 6  화로를 가리는 벽 (3,5)(3,6) · (12,5)~(12,7)
+    '#ddddddddddd#dd#',  // 7
+    '#dddddddddddVdd#',  // 8  동쪽 다리 자리: 용암 (12,8)
+    '##########V#####',  // 9  ①→② 다리 자리: 용암 (10,9)
+    '#Lddddddddddddd#',  // 10 ① 불씨 방 (y10~14), 등잔 (1,10)
+    '#VVVVVVdddddddL#',  // 11 용암 못 (x1~6, y11~13), 등잔 (14,11)
+    '#VVdVBVddddddCd#',  // 12 정령 섬 (3,12) · 가운데 화로 (5,12) · 나무 상자 (13,12)
+    '#VVVVVVdddddddd#',  // 13 내려온 자리 (7.5,13.4)
+    '#dddddddddddddd#',  // 14 출구 계단 (7,14)
     '################']}];// 15
 // 던전 지도를 '#'로 채운 64×64 배열의 왼쪽 위에 찍는다(tile·solid·색인 y*W+x를 그대로 쓰려고)
 function dungeonGrid(d){const m=[];for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++)row.push(d.map[y]?.[x]||'#');m.push(row)}return m}
@@ -416,16 +454,17 @@ function init(fresh){
   lastUI='';lastHud='';$('end').classList.remove('on');buildLevel();drawMiniBase();ui();
 }
 function spawnEnemy(t,x,y){const b=T[t];const e={kind:'e',type:t,x,y,hx:x,hy:y,hp:b.hp,maxHp:b.hp,r:b.r,cd:rnd(.3,1),hop:Math.random(),kbx:0,kby:0,dir:{x:0,y:1},hit:0,ccd:1,charge:0,stun:0,tele:0,abT:2.5,boss:!!b.boss,reg:regAt(x,y),shootT:rnd(1,2)};G.enemies.push(e);return e}
-// G.map을 훑어 상자·등잔·발판·문 목록을 새로 만든다(지상 init과 던전 들어가기가 같이 씀). 상자 칸은 floor로 바꾼다
-function scanTiles(puzzles,floor){G.crates=[];G.lamps=[];G.plates=[];G.doors=[];const map=G.map;
+// G.map을 훑어 상자·등잔·화로·발판·문 목록을 새로 만든다(지상 init과 던전 들어가기가 같이 씀). 상자 칸은 floor로 바꾼다
+function scanTiles(puzzles,floor){G.crates=[];G.lamps=[];G.plates=[];G.doors=[];G.braziers=[];const map=G.map;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=map[y][x];
     if(c==='C'){G.crates.push({tx:x,ty:y,shadow:false});map[y][x]=floor}
     else if(c==='L')G.lamps.push({x:x+.5,y:y+.5});
+    else if(c==='B')G.braziers.push({x,y,lit:false});
     else if(c==='p')G.plates.push({x,y});
     else if(c==='D')G.doors.push({x,y,pz:puzzles.findIndex(p=>p.doors.some(d=>d[0]===x&&d[1]===y))});}}
 // P.cp는 언제나 지상 좌표. under·over는 저장하지 않는다(지하에서 다시 열면 지상 입구 옆에서 시작)
 function saveGame(){store.set({rec:G.rec,lit:G.lit,bossDead:G.bossDead,seen:G.seen,visited:G.visited,filled:G.filled,cp:P.cp,pin:G.pin,gold:G.gold,dg:G.dg,lv:G.lv,xp:G.xp})}
-// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1 + 먹은 뿌리 열매 수 + 5레벨마다 1
+// 최대 체력은 저장하지 않고 계산: 6 + 2×밝힌 등대 + 금빛 열매 3개마다 1 + 먹은 땅속 보물 수 + 5레벨마다 1
 function calcMaxHp(){return 6+2*G.lit.filter(Boolean).length+Math.floor(G.gold.length/GOLD_PER_HEART)+DUNGEONS.filter(d=>G.dg?.[d.id]?.prize).length+Math.floor((G.lv||1)/5)}
 // 지금 층: 지하면 그 던전, 지상이면 null
 const curD=()=>G.under>=0?DUNGEONS[G.under]:null;
@@ -435,12 +474,22 @@ const regNow=(x,y)=>G.under>=0?DUNGEONS[G.under].reg:regAt(x,y);
 
 const tile=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.map[y][x];
 const crateAt=(x,y)=>G.crates.find(c=>c.tx===x&&c.ty===y);
-function platesOf(pz){return curPuzzles()[pz].plates.every(([x,y])=>crateAt(x,y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===x&&Math.floor(e.y)===y))}
+// 문 pz의 조건: 꺼진 화로가 남아 있지 않고 발판이 모두 눌림
+function platesOf(pz){if(curPuzzles()[pz].braziers?.some(([x,y])=>tile(x,y)==='B'))return false;
+  return curPuzzles()[pz].plates.every(([x,y])=>crateAt(x,y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===x&&Math.floor(e.y)===y))}
 function doorOpen(d){return G.locked[d.pz]||platesOf(d.pz)}
 const gateOf=(x,y)=>GATES.find(g=>g.tiles.some(t=>t[0]===x&&t[1]===y));
-function solid(x,y){const c=tile(x,y);if('#TWVPHL'.includes(c))return true;
+function solid(x,y){const c=tile(x,y);if('#TWVPHLB'.includes(c))return true;
   if(c==='D')return!doorOpen(G.doors.find(d=>d.x===x&&d.y===y));if(c==='G')return!G.lit[gateOf(x,y).req];return!!crateAt(x,y)}
-function solidShot(x,y){const c=tile(x,y);if('#THL'.includes(c))return true;if(c==='D'||c==='G')return solid(x,y);return!!crateAt(x,y)}
+function solidShot(x,y){const c=tile(x,y);if('#THLB'.includes(c))return true;if(c==='D'||c==='G')return solid(x,y);return!!crateAt(x,y)}
+// 점 (x,y)에서 칸 b 중심까지 불덩이가 막힘 없이 날아가는가(1/8칸 간격)
+function clearShot(x,y,b){const dx=b.x+.5-x,dy=b.y+.5-y,n=Math.max(1,Math.ceil(len(dx,dy)*8));
+  for(let i=0;i<=n;i++){const cx=Math.floor(x+dx*i/n),cy=Math.floor(y+dy*i/n);if(cx===b.x&&cy===b.y)return true;if(solidShot(cx,cy))return false}return true}
+// 화로 켜기: 칸을 등잔 'L'로 바꿔 충돌·어둠·점광원이 등잔과 같게 동작한다(br=화로 모형이 따로 있음). quiet=연출 없이
+function lightBrazier(b,quiet){if(b.lit)return;b.lit=true;G.map[b.y][b.x]='L';
+  G.lamps.push({x:b.x+.5,y:b.y+.5,br:true});if(quiet)return;
+  const n=G.braziers.filter(q=>q.lit).length;fx(b.x+.5,b.y+.5,`화로 ${n}/${G.braziers.length}`,'#ffb84d',true);
+  sfx('ignite');drawMiniBase();if(n===G.braziers.length)toast('화로가 모두 타올라요! 문이 열렸어요')}
 function blocked(x,y,r){for(const[cx,cy]of[[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]])if(solid(Math.floor(cx),Math.floor(cy)))return true;return false}
 function moveEnt(e,dx,dy){const ox=e.x,oy=e.y;if(!blocked(e.x+dx,e.y,e.r))e.x+=dx;else if(e===P)P.vx=0;if(!blocked(e.x,e.y+dy,e.r))e.y+=dy;else if(e===P)P.vy=0;
   const l=len(dx,dy);if(l>1e-4&&isFinite(l))e.dir={x:dx/l,y:dy/l};e.moved=len(e.x-ox,e.y-oy)>1e-4}
@@ -451,6 +500,7 @@ function isDark(x,y){if(G.under<0&&tile(Math.floor(x),Math.floor(y))!=='d')retur
 function fx(x,y,text,col,big){G.fx.push({x,y,text,col,life:1,big,h:1.3})}
 let toastT=0;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');toastT=2}
 let hintT=0;function hint(key,html){if(G.seen[key])return;G.seen[key]=1;$('hint').innerHTML=html;$('hint').style.opacity=1;hintT=10;saveGame()}
+function clearHint(){hintT=0;$('hint').style.opacity=0} // 층을 바꾸면 이전 층의 힌트를 지운다
 
 // =================== 소리 (Web Audio로 직접 합성, 외부 파일 없음) ===================
 // 게임 로직은 sfx('이름')만 부른다. 소리가 꺼져 있거나 아직 첫 터치 전이면 아무것도 하지 않는다.
@@ -499,6 +549,7 @@ const SFX={
   thud:t=>{tone(120,t,.28,{type:'triangle',to:45,vol:.5});hiss(t,.18,{ft:'lowpass',f:400,vol:.35})},
   splash:t=>{hiss(t,.45,{f:1800,to:350,q:.8,vol:.35});tone(260,t,.15,{to:520,vol:.08})},
   lava:t=>{hiss(t,.5,{ft:'lowpass',f:900,to:200,vol:.4});tone(90,t,.4,{type:'triangle',vol:.25})},
+  ignite:t=>{hiss(t,.35,{f:500,to:2400,q:.9,vol:.32});tone(262,t+.14,.32,{type:'triangle',to:392,vol:.14,a:.03,echo:true})}, // 화로에 불이 붙는 '화륵'(약 0.5초)
   hurt:t=>tone(330,t,.25,{type:'square',to:110,vol:.1}),
   kill:t=>{hiss(t,.3,{f:2200,to:300,vol:.2});tone(620,t,.25,{to:180,vol:.1})},
   bossdie:t=>{hiss(t,1.2,{ft:'lowpass',f:1500,to:120,vol:.4});[392,330,262,196].forEach((f,i)=>tone(f,t+i*.12,.6,{type:'triangle',vol:.14,echo:true}))},
@@ -566,6 +617,7 @@ function swing(){
   for(const e of[...G.enemies]){const vx=e.x-P.x,vy=e.y-P.y,d=len(vx,vy)||.01;
     if(d<e.r+.95&&((vx*P.face.x+vy*P.face.y)/d>.2||d<e.r+.45)){
       if(T[e.type].armored&&!(e.stun>0)){fx(e.x,e.y,'팅!','#aab4d4');sfx('ting');e.kbx=vx/d*2;e.kby=vy/d*2}else damage(e,r2((e.stun>0&&T[e.type].armored?2:1)*multOf(G.lv)),vx/d,vy/d,true)}}
+  {const hx=P.x+P.face.x*.8,hy=P.y+P.face.y*.8,b=G.braziers.find(b=>!b.lit&&Math.hypot(b.x+.5-hx,b.y+.5-hy)<1.1);if(b)fx(b.x+.5,b.y+.5,'불덩이가 필요해요','#a8b0cc')}
   if(G.under<0)shakeTree(); // 열매나무는 지상 좌표(지하 좌표와 겹침)
 }
 // 바라보는 지점 가까이 열매가 달린 나무가 있으면 흔들어 먹는다. 체력이 가득하면 열매는 남긴다.
@@ -661,20 +713,20 @@ function eatGold(g){
 // 층을 바꿀 때 그림자는 모두 흩어진다(기록 목록은 그대로)
 function clearShadows(){for(const a of G.allies)burst(a.x,a.y,'#8f7cff',6);G.allies=[];G.crates=G.crates.filter(c=>!c.shadow);G.proj=[];G.wisps=[];G.hearts=[]}
 function enterDungeon(i){const d=DUNGEONS[i];if(!d||G.under>=0||G.won)return false;
-  clearShadows();
-  G.over={base:G.base,map:G.map,enemies:G.enemies,crates:G.crates,lamps:G.lamps,plates:G.plates,doors:G.doors,dead:G.dead,locked:G.locked};
+  clearShadows();clearHint();
+  G.over={base:G.base,map:G.map,enemies:G.enemies,crates:G.crates,lamps:G.lamps,plates:G.plates,doors:G.doors,braziers:G.braziers,dead:G.dead,locked:G.locked};
   const s=G.dg[d.id];G.under=i;G.base=dungeonGrid(d);G.map=G.base.map(r=>r.slice());
   for(const k of s.fill)G.map[(k/W)|0][k%W]='F';
-  scanTiles(d.puzzles,'d');G.locked={0:s.door};G.enemies=[];G.dead=[];
+  scanTiles(d.puzzles,'d');G.locked={0:s.door};if(s.door)for(const b of G.braziers)lightBrazier(b,true);G.enemies=[];G.dead=[];
   for(const[t,x,y,o]of d.foes){const e=spawnEnemy(t,x,y);if(o==='pen')e.caged=true}
   P.cp={...d.back};P.x=d.start.x;P.y=d.start.y;P.face={x:0,y:-1};P.vx=P.vy=0;P.inv=1;P.stairLock=true;
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='땅속';toast(d.n);sfx('warp');saveGame();
   hint('dgin_'+d.id,d.tipIn);return true}
 function exitDungeon(){const d=curD();if(!d)return false;
-  clearShadows();
+  clearShadows();clearHint();
   Object.assign(G,G.over);G.over=null;G.under=-1;
   {const ax=d.back.x-d.gate.x-.5,ay=d.back.y-d.gate.y-.5,l=len(ax,ay)||1;P.face={x:ax/l,y:ay/l}} // 입구 칸 중심 → 나오는 자리 방향(숲·사막은 남쪽, 설원은 북쪽)
-  P.x=d.back.x;P.y=d.back.y;P.vx=P.vy=0;P.stairLock=true;P.cp={...d.back};
+  P.x=d.back.x;P.y=d.back.y;P.vx=P.vy=0;P.inv=2;P.stairLock=true;P.cp={...d.back};
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='지도';toast(REG[d.reg].n);sfx('warp');saveGame();return true}
 function eatPrize(i){const d=DUNGEONS[i],s=G.dg[d.id];if(s.prize)return;s.prize=true;
   P.maxHp=calcMaxHp();P.hp=P.maxHp;toast((d.prizeN||'뿌리 열매')+'! 최대 체력 +1'+xpTag(XPPRIZE));impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
@@ -692,11 +744,14 @@ function update(dt){
   if(moving){const l=len(mx,my)||1;P.face={x:mx/l,y:my/l}}
   const spd=3.6*(P.block?.45:1),onIce=tile(Math.floor(P.x),Math.floor(P.y))==='i';
   if(onIce){P.vx+=mx*7*dt;P.vy+=my*7*dt;const v=len(P.vx,P.vy);if(v>4.5){P.vx*=4.5/v;P.vy*=4.5/v}P.vx*=1-.55*dt;P.vy*=1-.55*dt}else{P.vx=mx*spd;P.vy=my*spd}
+  const ox_=Math.floor(P.x),oy_=Math.floor(P.y); // 이번 이동 전의 칸(계단에 걸어 들어왔는지 판정)
   P.moving=len(P.vx,P.vy)>.2;if(len(P.vx,P.vy)>.01)moveEnt(P,P.vx*dt,P.vy*dt);
-  // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다
-  {const fx_=Math.floor(P.x),fy_=Math.floor(P.y),dg=curD();
-    if(dg){if(fx_===dg.exit.x&&fy_===dg.exit.y){if(!P.stairLock){exitDungeon();return}}else P.stairLock=false}
-    else{const i=DUNGEONS.findIndex(q=>q.gate.x===fx_&&q.gate.y===fy_);if(i>=0){if(!P.stairLock){enterDungeon(i);return}}else P.stairLock=false}}
+  // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다.
+  // 이동 입력 중일 때만: 이번 입력으로 칸에 걸어 들어왔거나, (공격에 밀려) 이미 올라와 있으면 계단 쪽(나온 자리의 반대쪽)으로 밀 때
+  {const fx_=Math.floor(P.x),fy_=Math.floor(P.y),dg=curD(),walked=moving&&(ox_!==fx_||oy_!==fy_);
+    const toward=(sx,sy,fromX,fromY)=>{const ax=sx+.5-fromX,ay=sy+.5-fromY,l=len(ax,ay)||1;return moving&&(walked||(mx*ax+my*ay)/l/(len(mx,my)||1)>.3)};
+    if(dg){if(fx_===dg.exit.x&&fy_===dg.exit.y){if(!P.stairLock&&toward(fx_,fy_,dg.start.x,dg.start.y)){exitDungeon();return}}else P.stairLock=false}
+    else{const i=DUNGEONS.findIndex(q=>q.gate.x===fx_&&q.gate.y===fy_);if(i>=0){if(!P.stairLock&&toward(fx_,fy_,DUNGEONS[i].back.x,DUNGEONS[i].back.y)){enterDungeon(i);return}}else P.stairLock=false}}
   const dg=curD();
   if(!dg){ // 지역·방패 힌트·등대·입구 힌트는 지상에서만(던전 좌표가 지상 좌표와 겹침)
     const r=regAt(P.x,P.y);if(r!==G.reg){G.reg=r;if(!G.visited[r]){G.visited[r]=1;if(r>0)P.cp={...REG[r].entry};toast(REG[r].n);if(r>0)sfx('region');saveGame()}hint('reg'+r,REG[r].hint)}
@@ -705,7 +760,7 @@ function update(dt){
     for(const d of DUNGEONS)if(G.visited[d.reg]){const g=Math.hypot(d.gate.x+.5-P.x,d.gate.y+.5-P.y);
       if(g<4){G.seen['dgfar_'+d.id]=1;hint('dgnear_'+d.id,d.tipNear)}else if(g<11&&hintT<=0)hint('dgfar_'+d.id,d.tipFar)}
   }else{ // 지하: 방 힌트(앞 힌트를 4초 이상 보여 준 뒤), 뿌리 열매
-    for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6&&!(tp.noMon&&G.rec.some(t=>t!=='crate')))hint(tp.key+'_'+dg.id,tp.html); // noMon: 몬스터를 하나도 기록 안 했을 때만
+    if(!G.dg[dg.id].door)for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6&&!(tp.noMon&&G.rec.some(t=>t!=='crate'))&&!(tp.noRec&&G.rec.includes(tp.noRec))&&!tp.done?.())hint(tp.key+'_'+dg.id,tp.html); // noMon: 몬스터를 하나도 기록 안 했을 때만, noRec: 그 그림자를 기록 안 했을 때만, done: 이미 끝낸 일이면 건너뜀(문을 연 던전은 퍼즐 힌트 모두 생략)
     if(!G.dg[dg.id].prize){const pd=Math.hypot(dg.prize.x+.5-P.x,dg.prize.y+.5-P.y);if(pd<5&&hintT<=6)hint('dgprize_'+dg.id,dg.tipPrize);if(pd<.8)eatPrize(G.under)}
   }
   {const pzs=curPuzzles();for(let i=0;i<pzs.length;i++){const[a,b,c,d]=pzs[i].inside;if(P.x>=a&&P.x<=c+1&&P.y>=b&&P.y<=d+1&&!G.locked[i]){G.locked[i]=true;if(dg&&i===0){G.dg[dg.id].door=true;saveGame()}}}}
@@ -713,7 +768,8 @@ function update(dt){
   for(const a of[...G.allies])allyAI(a,dt);
   for(const e of[P,...G.allies,...G.enemies])unstick(e);
   // 투사체
-  for(const p of G.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(solidShot(Math.floor(p.x),Math.floor(p.y))){p.life=0;burst(p.x,p.y,'#ff9a3a',5);continue}
+  for(const p of G.proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(solidShot(Math.floor(p.x),Math.floor(p.y))){p.life=0;const bz=G.braziers.find(b=>b.x===Math.floor(p.x)&&b.y===Math.floor(p.y));if(bz)lightBrazier(bz); // 누구의 불덩이든 화로를 켠다
+      burst(p.x,p.y,'#ff9a3a',5);continue}
     if(p.team==='e'){for(const t of[P,...G.allies]){if(dist(p,t)<t.r+.22){const res=hurt(t,p.dmg,p);
         if(res==='block'||res==='parry'){p.team='p';p.refl=true;p.vx*=-1.35;p.vy*=-1.35;p.dmg=r2(2*multOf(G.lv));p.life=3;fx(P.x,P.y,'반사!','#ffe27a',true);sfx('reflect')}else p.life=0;break}}}
     else for(const e of G.enemies)if(dist(p,e)<e.r+.22){damage(e,p.dmg,p.vx/len(p.vx,p.vy),p.vy/len(p.vx,p.vy),p.refl);p.life=0;break}}
@@ -777,6 +833,13 @@ function allyAI(a,dt){
   // 8칸 안 가장 가까운 적에게 다가감(얼음 우리 동굴 미끼 퍼즐이 이 규칙을 씀)
   const b=T[a.type];let t=null,td=8;for(const e of G.enemies){const d=dist(a,e);if(d<td){td=d;t=e}}
   if(a.type==='spirit'){
+    // 꺼진 화로가 남은 던전: 7칸 안에 막힘 없이 보이는 화로를 적보다 먼저 제자리에서 쏜다. 벽 너머 적은 무시
+    const un=G.braziers.filter(b=>!b.lit);
+    if(un.length){let bz=null,bd=7;
+      for(const b of un){const d=Math.hypot(b.x+.5-a.x,b.y+.5-a.y);if(d<bd&&clearShot(a.x,a.y,b)){bd=d;bz=b}}
+      if(bz){const dx=bz.x+.5-a.x,dy=bz.y+.5-a.y,d=len(dx,dy)||1;a.dir={x:dx/d,y:dy/d};a.shootT-=dt;
+        if(a.shootT<=0){a.shootT=1.5;shoot(a,bz.x+.5,bz.y+.5,'p',1,6)}return}
+      if(t&&!clearShot(a.x,a.y,{x:Math.floor(t.x),y:Math.floor(t.y)}))t=null}
     if(t){const dx=t.x-a.x,dy=t.y-a.y,d=len(dx,dy)||1;a.dir={x:dx/d,y:dy/d};if(d>4)moveEnt(a,dx/d*2*dt,dy/d*2*dt);a.shootT-=dt;if(a.shootT<=0){a.shootT=1.5;shoot(a,t.x,t.y,'p',1,6)}}
     else{const dx=P.x-a.x,dy=P.y-a.y,d=len(dx,dy)||1;if(d>1.6)moveEnt(a,dx/d*2.4*dt,dy/d*2.4*dt)}return}
   let gx,gy,stop;if(t){gx=t.x;gy=t.y;stop=a.r+t.r+.05}else{gx=P.x;gy=P.y;stop=1.5}
@@ -906,11 +969,31 @@ const UTHEME={forest:{rock:UROCK,cap:UCAP,floor:['#3a3040','#352c3a'],deco:true}
   desert:{rock:['#8a6a48','#7a5c3e'],cap:['#a88660','#9a7a56'],floor:['#3e3428','#3a3024'],deco:false,sand:true,
     band:['#6a4e34','#b08a5e'],pillar:['#b8946a','#a5825a'],dune:'#d2ae76',ripple:'#4c3f2e'},
   // 설원: 서리 낀 푸른 돌벽 + 눈 덮인 윗면, 방 쪽 벽면에 고드름, 우리(fence)는 낮은 얼음 울타리
-  snow:{rock:['#8ea4c4','#7d92b2'],cap:['#eef4ff','#dde8f8'],floor:['#2e3446','#2a3040'],deco:false,snow:true,icicle:'#cfe8ff',fence:'#9cc6e8',drift:'#f4f8ff',frost:'#4a5876'}};
+  snow:{rock:['#8ea4c4','#7d92b2'],cap:['#eef4ff','#dde8f8'],floor:['#2e3446','#2a3040'],deco:false,snow:true,icicle:'#cfe8ff',fence:'#9cc6e8',drift:'#f4f8ff',frost:'#4a5876'},
+  // 화산: 그을린 바위벽, 방 쪽 벽면에 가끔 가는 용암 금, 바닥에 옅은 재 얼룩
+  volcano:{rock:['#4a3a3e','#3e3034'],cap:['#33282c','#3d2e30'],floor:['#332a2e','#2d2529'],deco:false,volcano:true,crack:'#ff6a1a',fissure:'#17100f',ash:'#4a4044',lava:['#2a0c04','#220903'],crust:'#34120a',foam:'#c24a14'}};
 // 땅속 입구 장식(테마별): 테두리 돌·아치 기둥·아치 윗돌·윗면 덮개(이끼/모래)·계단 3단
 const GATE_LOOK={forest:{rim:['#6d7a8c','#7d8a9c'],post:'#6d7a8c',lintel:'#7d8a9c',top:'#5f8a45',steps:['#8a8e9c','#5e6272','#3a3c4c']},
   desert:{rim:['#c9a46a','#b8935c'],post:'#b48a58',lintel:'#c79a62',top:'#e2c68c',steps:['#c4a070','#8e6e48','#5a4430'],dune:'#dcc085'},
-  snow:{rim:['#9fb2cc','#8ea2bc'],post:'#8a9cb8',lintel:'#a8bad4',top:'#f2f6ff',steps:['#b8c6dc','#7e8ca6','#4c5670']}};
+  snow:{rim:['#9fb2cc','#8ea2bc'],post:'#8a9cb8',lintel:'#a8bad4',top:'#f2f6ff',steps:['#b8c6dc','#7e8ca6','#4c5670']},
+  volcano:{rim:['#5a4a50','#4a3c42'],post:'#4a3c42',lintel:'#5e4c52',top:'#2c2226',steps:['#7a666a','#4e4046','#30262c'],crack:'#ff7a2a'}};
+// 화로(화산 던전): 낮고 넓은 돌 그릇 + 굽은 다리 3개. 꺼짐=검은 숯과 보라 테두리, 켜짐=주황 테두리·불꽃 2겹·빛무리·바닥 빛 웅덩이. 재질은 함께 쓴다
+// 그릇은 바깥 배·두툼한 입술·오목한 안쪽을 한 번에 돌려 깎은 모양. 입술(밝은 돌)과 배(어두운 돌)를 갈라 어둠 속에서도 돌그릇으로 읽히게 한다
+const lathe=p=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(q[0],q[1])),20);
+const BR_BOWL=lathe([[.001,.16],[.1,.16],[.17,.22],[.29,.36],[.37,.5]]),BR_LIP=lathe([[.37,.5],[.41,.52],[.41,.6],[.38,.62],[.29,.62],[.27,.58]]),BR_IN=lathe([[.27,.58],[.22,.52],[.001,.5]]),BR_RIM=new THREE.TorusGeometry(.275,.022,6,24);BR_RIM.rotateX(Math.PI/2);
+const BR_FLAME=new THREE.ConeGeometry(1,1,10);BR_FLAME.translate(0,.5,0); // 바닥을 축으로 흔들리게
+const BR_STONE=mat('#6e5c60',{r:.85,e:'#5a4a62',ei:.4}),BR_LIPM=mat('#a8959a',{r:.8,e:'#8a7a8c',ei:.4}),BR_LIPON=mat('#4a3a3a',{r:.95}),BR_FOOT=mat('#4a3c42',{r:.95,e:'#3a3040',ei:.3}),BR_HOLE=mat('#120d10',{r:1}),BR_COAL=mat('#2a2228',{r:1,e:'#4a4058',ei:.35}),BR_HOT=mat('#ff8a3a',{e:'#ff4a0a',ei:1.4});
+const BR_OFF=mat('#6e5c60',{e:'#8f7cff',ei:.6}),BR_ON=mat('#c0703a',{e:'#ff5a14',ei:.7});
+const BR_F1=new THREE.MeshBasicMaterial({color:'#ffa01e',transparent:true,opacity:.95,depthWrite:false}),BR_F2=new THREE.MeshBasicMaterial({color:'#fff0a0'});
+const BR_HALO=new THREE.SpriteMaterial({map:glowTex,color:'#ff7a20',transparent:true,opacity:.32,depthWrite:false,blending:THREE.AdditiveBlending});
+function brazierModel(b){const g=new THREE.Group();g.position.set(b.x+.5,0,b.y+.5);
+  const lip=mk(BR_LIP,BR_LIPM,0,0,0,1);g.add(mk(BR_BOWL,BR_STONE,0,0,0,1),lip,mk(BR_IN,BR_HOLE,0,0,0,1),mk(CYL,BR_FOOT,0,.03,0,.24,.06,.24));const rim=mk(BR_RIM,BR_OFF,0,.615,0,1);g.add(rim);
+  for(let k=0;k<3;k++){const a=k/3*6.283+Math.PI/2,c=Math.cos(a),s=Math.sin(a),up=mk(BOX,BR_STONE,c*.25,.27,s*.25,.08,.24,.08),lo=mk(BOX,BR_STONE,c*.29,.09,s*.29,.08,.2,.08);
+    up.rotation.set(-s*.5,0,c*.5);lo.rotation.set(s*.35,0,-c*.35);g.add(up,lo)}
+  const coals=[];for(let k=0;k<6;k++){const a=k*1.05,q=k?.15:0,o=mk(SPH,BR_COAL,Math.cos(a)*q,.55,Math.sin(a)*q,.09,.06,.08);o.castShadow=false;coals.push(o);g.add(o)}
+  const on=new THREE.Group(),f1=new THREE.Mesh(BR_FLAME,BR_F1),f2=new THREE.Mesh(BR_FLAME,BR_F2),halo=new THREE.Sprite(BR_HALO),pd=new THREE.Mesh(DISK_GEO,LAMP_POOL);
+  f1.position.y=f2.position.y=.57;f2.position.z=.14;halo.position.y=.9;pd.position.y=.006;pd.scale.setScalar(3.2);on.add(f1,f2,halo,pd);g.add(on);on.visible=false;
+  return{b,g,rim,lip,coals,on,f1,f2,halo,lit:false}}
 const FRUIT_GLOW=FRUIT_COL.map(c=>new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending}));
 const BANK=['#3e3222','#9a7444','#4e5e78','#24140f'],FOAM_C=['#eaf6ff','#eaf6ff','#f2f8ff','#ffd27a'];
 const shade=(hex,k)=>'#'+C.set(hex).multiplyScalar(k).getHexString();
@@ -965,8 +1048,8 @@ function addFruit(g,r,p){const f=(geo,m,x,y,z,sx,sy,sz)=>{const o=mk(geo,m,p[0]+
   else{f(SPH,FRUIT_MAT[3],0,0,0,.13);f(CONE,CROWN_MAT,0,.13,0,.055,.07,.055)}}
 function buildLevel(){
   if(level){scene.remove(level);level.traverse(o=>{if(o.isInstancedMesh)o.dispose()})}
-  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];dyn.prize=[];dyn.snap=true;
-  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[],icicle:[]};
+  level=new THREE.Group();scene.add(level);dyn.doors.clear();dyn.gates=[];dyn.plates=[];dyn.filled.clear();dyn.beacons=[];dyn.trees=[];dyn.gold=[];dyn.prize=[];dyn.braziers=[];dyn.snap=true;
+  const L={floor:[],ice:[],wall:[],cap:[],water:[],lava:[],lavaD:[],crack:[],pit:[],bank:[],foam:[],trunk:[],canopy:[],cactus:[],pine:[],snowtop:[],spike:[],ember:[],grass:[],pebble:[],icicle:[]};
   const fruitAt=new Map(),liq=c=>c==='W'||c==='V'||c==='P',bt=(x,y)=>x<0||y<0||x>=W||y>=H?'#':G.base[y][x];
   // 지하는 던전 지도 크기 안의 칸만 짓는다(바깥 '#'은 짓지 않음)
   const ud=curD(),uth=UTHEME[ud?.theme]||UTHEME.forest,LW=ud?ud.map[0].length:W,LH=ud?ud.map.length:H,isGate=(x,y)=>!ud&&DUNGEONS.some(q=>q.gate.x===x&&q.gate.y===y);
@@ -989,6 +1072,12 @@ function buildLevel(){
           if(open){const n=2+(h2<.4);for(let k=0;k<n;k++){const a=hash(x*7+k,y*5+k*3),il=.16+a*.24;L.icicle.push({p:[cx-.3+k*.3+a*.08,ht-.22-il/2,cz+.52],s:[.055,il,.055],rx:Math.PI,c:uth.icicle})}}
           if(h2>.84&&y>0&&y<LH-1&&x>0&&x<LW-1)L.pebble.push({p:[cx+(h-.5)*.4,ht-.1,cz+(h2-.92)*2],s:[.3,.13,.26],c:uth.drift});
           continue}
+        if(uth.volcano){ // 화산: 방 쪽 벽면에 가끔 바위 틈. 마디 길이·기울기·굵기를 제각각으로 하고 아래로 갈수록 가늘게, 검은 틈 속에 용암빛이 군데군데만 비친다
+          if(open&&h2<.2&&ht>1){const n=3+(h2*20|0)%3;let px=cx+(h-.5)*.5,py=ht-.22-h*.15,a=(h-.5)*.7;
+            const seg=(x0,y0,rz,l,w,hot)=>{const p=[x0+Math.sin(rz)*l/2,y0-Math.cos(rz)*l/2];L.bank.push({p:[...p,cz+.5],s:[w+.035,l+.03,.012],rz,c:uth.fissure});if(hot)L.crack.push({p:[...p,cz+.506],s:[w*.6,l*.86,.012],rz,c:uth.crack})};
+            for(let k=0;k<n;k++){const q=hash(x*7+k*5,y*3+k*11),q2=hash(x+k*13,y*9+k),l=.09+q*.2,w=.05*(1-k/(n+1));a=a*.35+(q2-.5)*1.3;
+              seg(px,py,a,l,w,q2>.3);px+=Math.sin(a)*l;py-=Math.cos(a)*l;if(k===1)seg(px,py,a+(h<.5?1.1:-1.1),.08+q*.08,.02,false)}}
+          continue}
         if(!uth.deco)continue;
         if(h2>.8)L.grass.push({p:[cx+(h-.5)*.5,ht-.08,cz+.38],s:[.18,.06,.1],ry:h*6,c:'#5f7f45'});
         if(open&&h2<.55){const n=1+(h2<.25),c=UROOT[h<.5?0:1];for(let k=0;k<n;k++){const a=hash(x+k*7,y*3+k),len=.35+a*.55;L.trunk.push({p:[cx-.3+k*.5+a*.15,ht-.12-len/2,cz+.52],s:[.035,len,.035],rz:(a-.5)*.5,c})}}
@@ -998,8 +1087,11 @@ function buildLevel(){
     if(liq(t)){ // 물가 둑·거품 / 구덩이 안쪽 벽
       for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nb=bt(x+dx,y+dy);if(liq(nb)||(nb==='#'&&t!=='P'))continue;const ax=dx?.06:1,az=dy?.06:1,ex=cx+dx*.47,ez=cz+dy*.47;
         if(t==='P'){L.bank.push({p:[ex,-.15,ez],s:[ax,.3,az],c:shade(GROUND[r][0],.78)});L.bank.push({p:[ex,-.63,ez],s:[ax,.66,az],c:shade(GROUND[r][0],.4)})}
-        else{L.bank.push({p:[ex,-.24,ez],s:[ax,.48,az],c:BANK[r]});L.foam.push({p:[cx+dx*.41,t==='V'?-.165:-.225,cz+dy*.41],s:[dx?.09:1,.02,dy?.09:1],c:FOAM_C[t==='V'?3:r]})}}}
+        else{L.bank.push({p:[ex,-.24,ez],s:[ax,.48,az],c:BANK[r]});L.foam.push({p:[cx+dx*.41,t==='V'?-.165:-.225,cz+dy*.41],s:[dx?.09:1,.02,dy?.09:1],c:ud&&t==='V'&&uth.foam||FOAM_C[t==='V'?3:r]})}}}
     if(t==='W'){L.water.push({p:[cx,-.38,cz],s:[1,.3,1],c:r===2?'#3e6c9e':'#3b7fd6'});L.pit.push({p:[cx,-.7,cz],s:[1,.4,1],c:r===2?'#24384f':'#2a4a5a'});continue}
+    if(t==='V'&&ud&&uth.lava){ // 화산 던전 용암: 등잔·화로 빛에 노랗게 뜨지 않는 깊은 주홍 + 군데군데 식은 껍질
+      L.lavaD.push({p:[cx,-.32,cz],s:[1,.3,1],c:uth.lava[h<.5?0:1]});L.pit.push({p:[cx,-.7,cz],s:[1,.4,1],c:'#3a1008'});
+      if(h>.3){const a=hash(x*5,y*11),b=hash(x+3,y*7+5),px=cx+(a-.5)*.3,pz=cz+(b-.5)*.3;L.pebble.push({p:[px,-.172,pz],s:[.2+b*.1,.012,.12+a*.08],ry:a*6,c:uth.crust},{p:[px+(b<.5?.17:-.17),-.172,pz+.1],s:[.12,.01,.09],ry:b*6,c:uth.crust})}continue}
     if(t==='V'){L.lava.push({p:[cx,-.32,cz],s:[1,.3,1],c:h<.5?'#ff6a1a':'#ff7f2a'});L.pit.push({p:[cx,-.7,cz],s:[1,.4,1],c:'#3a1008'});continue}
     if(t==='P'){L.pit.push({p:[cx,-1.2,cz],s:[1,.5,1],c:shade(GROUND[r][0],.22)});continue}
     const tv=.95+hash(x*13+7,y*7+11)*.1; // 칸마다 아주 조금 다른 밝기
@@ -1008,6 +1100,7 @@ function buildLevel(){
     if(ud&&uth.sand&&t==='d'){const h3=hash(x*11+5,y*7+2); // 사막 지하 바닥: 바람이 남긴 모래 결(가는 물결 2~3줄)
       const n=h3<.35?0:h3<.75?2:3;for(let k=0;k<n;k++)L.bank.push({p:[cx+(h3-.5)*.2,.005,cz-.3+k*.28+h*.06],s:[.5+h3*.3,.012,.05],ry:(h-.5)*.5,c:uth.ripple})}
     else if(ud&&uth.snow&&t==='d'){const h3=hash(x*11+5,y*7+2);if(h3>.55)L.bank.push({p:[cx+(h3-.75)*1.4,.005,cz+(h-.5)*.6],s:[.32+h*.2,.012,.24+h3*.15],ry:h*3,c:uth.frost})} // 설원 지하 바닥: 옅은 서리 얼룩
+    else if(ud&&uth.volcano&&t==='d'){const h3=hash(x*11+5,y*7+2);if(h3>.6)L.pebble.push({p:[cx+(h3-.8)*1.4,0,cz+(h-.5)*.6],s:[.2+h*.16,.012,.14+h3*.1],ry:h*3,c:uth.ash})} // 화산 지하 바닥: 옅은 재 얼룩
     if(t==='T'){const ft=G.trees.find(q=>q.x===x&&q.y===y),fr=ft?[]:null,n0={};for(const k in L)n0[k]=L[k].length;addTree(L,x,y,r,h,fr);shrinkNew(L,n0,cx,cz);if(ft)fruitAt.set(ft,fr)}
     else if(t==='.'&&h>.78&&!isGate(x,y)){if(r===0)for(let k=0;k<4;k++){const a=hash(x*7+k,y*3),b=hash(x+k,y*11+k);L.grass.push({p:[x+.2+a*.6,.1,y+.2+b*.6],s:[.04,.22+a*.15,.04],ry:a*6,c:a<.5?'#5f9a45':'#76b052'})}
       else if(r===1)L.pebble.push({p:[x+.3+h*.4,.04,y+.5],s:[.12,.07,.1],c:'#b8945e'});
@@ -1021,6 +1114,8 @@ function buildLevel(){
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.95}),L.cap));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.08,metalness:.1,transparent:true,opacity:.85}),L.water,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#ff4a0a',emissiveIntensity:1.3,roughness:.6}),L.lava,false));
+  add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#c83a08',emissiveIntensity:.42,roughness:1}),L.lavaD,false));
+  add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#e8400a',emissiveIntensity:.9,roughness:1}),L.crack,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:1}),L.pit,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.95}),L.bank,false));
   add(inst(BOX,new THREE.MeshBasicMaterial({transparent:true,opacity:.55,depthWrite:false}),L.foam,false));
@@ -1038,7 +1133,8 @@ function buildLevel(){
   for(const d of G.doors){const g=new THREE.Group();g.position.set(d.x+.5,0,d.y+.5);
     const wood=mat('#6b4a2b',{r:.85}),iron=mat('#8f949e',{m:.7,r:.35});g.add(mk(BOX,wood,0,.65,0,.96,1.3,.3));for(let k=-1;k<=1;k++)g.add(mk(BOX,iron,k*.3,.65,.17,.06,1.3,.05));
     g.add(mk(BOX,iron,0,.95,.17,.96,.07,.05),mk(SPH,mat('#ffb84d',{e:'#ff9a2a',ei:1.2}),0,.6,.2,.07));level.add(g);dyn.doors.set(d,g)}
-  for(const l of G.lamps){const g=new THREE.Group();g.position.set(l.x,0,l.y);g.scale.setScalar(SZ);const iron=mat('#2b2f3d',{m:.5,r:.5});
+  for(const b of G.braziers){const m=brazierModel(b);level.add(m.g);dyn.braziers.push(m)}
+  for(const l of G.lamps){if(l.br)continue;const g=new THREE.Group();g.position.set(l.x,0,l.y);g.scale.setScalar(SZ);const iron=mat('#2b2f3d',{m:.5,r:.5});
     g.add(mk(CYL,iron,0,.1,0,.2,.2,.2),mk(CYL,iron,0,.9,0,.06,1.6,.06),mk(CYL,iron,0,1.72,0,.16,.05,.16),mk(SPH,mat('#fff1c4',{e:'#ffc070',ei:3}),0,1.62,0,.13),mk(CONE,iron,0,1.85,0,.2,.2,.2));
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffcf80',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(0,1.62,0);halo.scale.set(1.4,1.4,1);g.add(halo);level.add(g)}
   for(const p of G.plates){const g=new THREE.Group();g.position.set(p.x+.5,0,p.y+.5);g.scale.setScalar(SZ);g.add(mk(BOX,mat('#4a3c22'),0,.02,0,.86,.04,.86));const top=mk(BOX,mat('#e0b04a',{m:.6,r:.35}),0,.08,0,.72,.1,.72);g.add(top);level.add(g);dyn.plates.push({p,top})}
@@ -1050,8 +1146,8 @@ function buildLevel(){
     const ed=new THREE.Mesh(DISK_GEO,GATE_DISK);ed.position.set(0,.01,-.15);ed.scale.setScalar(.75);e.add(ed);
     const eg=new THREE.Sprite(GATE_GLOW);eg.position.set(0,.45,.05);eg.scale.set(1.5,1.5,1);e.add(eg);
     const beam=new THREE.Mesh(BEAM_GEO,EXIT_BEAM);beam.scale.set(1.8,1.3,1.8);e.add(beam);level.add(e);
-    for(const l of G.lamps){const pd=new THREE.Mesh(DISK_GEO,LAMP_POOL);pd.position.set(l.x,.006,l.y);pd.scale.setScalar(3.2);level.add(pd)}
-    const pm=ud.theme==='desert'?dateModel(ud.prize.x,ud.prize.y,SZ*1.6):goldModel(ud.prize.x,ud.prize.y,SZ*1.6,ud.theme==='snow'?FROST_MAT:null);level.add(pm.g);dyn.prize.push({d:ud,...pm});
+    for(const l of G.lamps){if(l.br)continue;const pd=new THREE.Mesh(DISK_GEO,LAMP_POOL);pd.position.set(l.x,.006,l.y);pd.scale.setScalar(3.2);level.add(pd)}
+    const pm=ud.theme==='desert'?dateModel(ud.prize.x,ud.prize.y,SZ*1.6):goldModel(ud.prize.x,ud.prize.y,SZ*1.6,{snow:FROST_MAT,volcano:APRICOT_MAT}[ud.theme]);level.add(pm.g);dyn.prize.push({d:ud,...pm});
     return}
   // 지상: 땅속 입구(어두운 구멍 + 아래로 가는 돌계단 3단 + 테두리 돌 + 보라 빛무리, 점광원 없음)
   for(const d of DUNGEONS){const g=new THREE.Group();g.position.set(d.gate.x+.5,0,d.gate.y+.5);const gl=GATE_LOOK[d.theme]||GATE_LOOK.forest;
@@ -1069,6 +1165,8 @@ function buildLevel(){
     if(d.theme==='snow'){const im=mat('#cfe8ff',{r:.15,m:.1,e:'#3a5a7a',ei:.35}); // 설원: 아치 윗돌 아래 고드름 + 눈 덮개를 한 겹 더
       for(const[x0,l]of[[-.28,.14],[-.1,.09],[.12,.16],[.3,.1]]){const c=mk(CONE,im,x0,.63-l/2,-.42,.035,l,.035);c.rotation.x=Math.PI;c.castShadow=false;g.add(c)}
       g.add(mk(SPH,mat(gl.top,{r:1}),.22,.78,-.42,.24,.06,.13))}
+    if(gl.crack){const cm=mat(gl.crack,{e:gl.crack,ei:1.6}); // 화산: 윗돌 앞면에 주황 금 한 줄
+      for(const[x0,l,rz]of[[-.36,.2,.25],[-.18,.2,-.3],[.18,.2,.3],[.36,.2,-.25]]){const c=mk(BOX,cm,x0,.7,-.315,l,.025,.02);c.rotation.z=rz;c.castShadow=false;g.add(c)}}
     // 아치는 나오는 자리(back)의 반대편 가장자리에: 숲·사막은 back이 남쪽이라 북쪽 그대로, 설원은 북쪽에서 들어오므로 통째로 돌려 남쪽에(진입로를 가리지 않게)
     const flip=d.back.y<d.gate.y+.5;if(flip)g.rotation.y=Math.PI;
     const ru=mk(SPH,RUNE_MAT,0,.7,flip?-.53:-.31,.09,.09,.04);ru.castShadow=false;g.add(ru); // 빛돌은 늘 카메라(남쪽) 쪽 면에
@@ -1096,6 +1194,7 @@ function buildLevel(){
 }
 // 금빛 열매 모형(금빛 열매·뿌리 열매·눈꽃 머루가 같이 씀). 칸 (x,y), 배율 sc, om=구슬 재질(없으면 금빛)
 const FROST_MAT=mat('#9fdcff',{r:.2,m:.25,e:'#4aa8e8',ei:1}); // 눈꽃 머루(설원 던전 보물) 구슬
+const APRICOT_MAT=mat('#ff8a3c',{r:.35,e:'#ff4a10',ei:1}); // 화롯불 살구(화산 던전 보물) 구슬
 function goldModel(x,y,sc,om){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);g.scale.setScalar(sc);
   const disk=new THREE.Mesh(DISK_GEO,GOLD_DISK);disk.position.y=.03;disk.scale.setScalar(.75);const beam=new THREE.Mesh(BEAM_GEO,GOLD_BEAM);g.add(disk,beam);
   g.add(mk(CYL,SPROUT_MAT,0,.22,0,.025,.44,.025),mk(SPH,SPROUT_MAT,-.09,.32,0,.09,.025,.045),mk(SPH,SPROUT_MAT,.09,.38,0,.09,.025,.045));
@@ -1287,13 +1386,15 @@ function render(dt){
   lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23))*(1+.8*G.lvFx/.6); // 레벨업 때 잠깐 밝게(새 점광원 없음)
   lvPillar.visible=G.lvFx>0;if(G.lvFx>0){const k=G.lvFx/.6;lvPillar.position.set(P.x,.75*SZ*(1.6-k*.6),P.y);lvPillar.material.opacity=.55*k}lantern.distance=ug?7.5:6.5;
   // 가까운 광원 6개에만 실제 조명 배정(등대는 지상에서만)
-  const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:1.6*SZ,i:7,d:5.5,c:'#ffc070'})),...(ug?[]:BEACON).map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
+  const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:l.br?1:1.6*SZ,i:7,d:5.5,c:l.br?'#ff9a4a':'#ffc070'})),...(ug?[]:BEACON).map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
     .map(s=>(s.dd=Math.hypot(s.x-P.x,s.y-P.y),s)).sort((a,b)=>a.dd-b.dd);
   pool.forEach((l,i)=>{const s=srcs[i];if(s&&s.dd<16){l.position.set(s.x,s.h,s.y);l.intensity=s.i*(1+.06*Math.sin(t*7+i));l.distance=s.d;l.color.set(s.c)}else l.intensity=0});
   // 동적 요소
   for(const[d,g]of dyn.doors){const target=doorOpen(d)?-1.32:0;g.position.y+=(target-g.position.y)*Math.min(1,dt*6)}
   for(const gt of dyn.gates){const open=G.lit[GATES[gt.i].req];gt.bars.position.y+=((open?-2.1:0)-gt.bars.position.y)*Math.min(1,dt*3);gt.rune.forEach(r=>{r.material.color.set(open?'#5aff9a':'#ff5d6c');r.material.emissive.set(open?'#20ff70':'#ff3040')})}
   for(const{p,top}of dyn.plates){const on=!!crateAt(p.x,p.y)||[P,...G.allies,...G.enemies].some(e=>Math.floor(e.x)===p.x&&Math.floor(e.y)===p.y);top.position.y+=((on?.035:.08)-top.position.y)*Math.min(1,dt*12)}
+  for(const m of dyn.braziers){if(m.lit!==m.b.lit){m.lit=m.b.lit;m.on.visible=m.lit;m.rim.material=m.lit?BR_ON:BR_OFF;m.lip.material=m.lit?BR_LIPON:BR_LIPM;for(const o of m.coals)o.material=m.lit?BR_HOT:BR_COAL}
+    if(m.lit){const q=t*8+m.b.x*2,w=1+.1*Math.sin(q)+.06*Math.sin(q*2.3);m.f1.scale.set(.27,1.1*w,.27);m.f2.scale.set(.16,.72*(2-w),.16);m.f1.rotation.z=.1*Math.sin(q*.7);m.f2.rotation.z=-.12*Math.sin(q*.9);m.halo.scale.setScalar(1.7*(1+.06*Math.sin(q)))}}
   for(const b of dyn.beacons){const lit=G.lit[b.i],ready=!lit&&G.bossDead[b.i];b.glass.emissive.set(lit?'#ffc060':ready?'#ffd27a':'#000000');b.glass.emissiveIntensity=lit?3:ready?.8+.8*Math.sin(t*5):0;b.halo.material.opacity=lit?.75:ready?.25:0}
   for(const i of curFill())if(!dyn.filled.has(i)){const x=i%W,y=(i/W)|0,r=buildChar('crate');r.g.position.set(x+.5,1.5,y+.5);r.g.userData.fall=true;r.g.userData.to=G.base[y][x]==='P'?-.92:-.5;level.add(r.g);dyn.filled.set(i,r.g)}
   for(const g of dyn.filled.values())if(g.userData.fall){g.position.y=Math.max(g.userData.to,g.position.y-dt*9);if(g.position.y<=g.userData.to)g.userData.fall=false}
@@ -1372,7 +1473,7 @@ function overlay(){
 
 // =================== 미니맵 ===================
 const mini=$('mini'),mctx=mini.getContext('2d');let miniBase=null;
-const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[200,226,246],d:[58,48,64],F:[138,98,56],D:[107,74,43],G:[90,95,108],p:[224,176,74],H:[255,255,255],L:[255,210,122]};
+const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[200,226,246],d:[58,48,64],F:[138,98,56],D:[107,74,43],G:[90,95,108],p:[224,176,74],H:[255,255,255],L:[255,210,122],B:[122,84,70]};
 const MGR=[[147,163,124],[230,204,142],[238,243,248],[90,74,70]],MTR=[[63,138,58],[79,154,74],[47,95,74],[42,31,42]];
 let MK=1; // 지하 미니맵 배율(던전 한 칸 = MK×MK 픽셀)
 function drawMiniBase(){miniBase=mctx.createImageData(W,H);const d=curD();
@@ -1467,7 +1568,7 @@ function icon(c,type,s){const u=s/24,R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRec
 let lastUI='',lastHud='';
 const lvInfo=()=>G.lv>=LVMAX?`지금 레벨 ${G.lv}(최고) · 공격력 ${atkOf(G.lv)}`:`지금 레벨 ${G.lv} · 공격력 ${atkOf(G.lv)} · 다음 레벨까지 경험치 ${NEED[G.lv]-G.xp}`;
 function ui(){
-  // 하트: 10개까지 한 줄, 그 이상은 작은 두 줄(최대 18개에서도 390px 헤더에 들어감)
+  // 하트: 10개까지 한 줄, 그 이상은 작은 두 줄(최대 26개에서도 390px 헤더에 들어감)
   const hp=Math.max(0,Math.min(P.hp,P.maxHp)),mh=P.maxHp,nsh=activeShadows().length,lit=G.lit.filter(Boolean).length,hsig=hp+'/'+mh+'/'+nsh+'/'+lit+'/'+G.lv+'/'+G.xp;
   if(hsig!==lastHud){lastHud=hsig;const hs=$('hearts'),two=mh>10,row=two?Math.ceil(mh/2):mh,line=(a,b)=>{let o='';for(let i=a;i<b;i++)o+=i<hp?'♥':'<i>♥</i>';return`<span>${o}</span>`};
     if(mh>28){hs.className='num';hs.innerHTML=`<span>♥ ${hp} / ${mh}</span>`}else{hs.className=two?'two':'';hs.innerHTML=two?line(0,row)+line(row,mh):line(0,mh)}hs.setAttribute('aria-label',`체력 ${hp}/${mh}`); // 29칸부터는 숫자
