@@ -29,25 +29,26 @@ window.gp=(x,y)=>{const T=__T,P=T.P(),W=64,sx=Math.floor(P.x),sy=Math.floor(P.y)
  const g=ty*W+tx;if(prev[g]===-1)return'NOPATH';const path=[];let c=g;while(c!==prev[c]){path.push(c);c=prev[c]}path.reverse();for(const n of path.slice(0,-1))go(n%W+.5,((n/W)|0)+.5,200);return go(x,y)};
 window.fc=(x,y)=>{__T.P().face={x,y}};
 window.flood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
- for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THL'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THLB'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
  const chk=[[21,47],[16,44],[16,38],[30,46],[34,47],[51,47],[59,47],[55,44],[55,38],[40,33],[40,29],[52,18],[52,11],[33,15],[29,15],[10,13],[10,6],[10,3],
   // 금빛 열매: 걸어서 닿는 4곳 + 그림자(물·용암·구덩이 메우기, 발판 문)로 닿는 8곳 — 이 검사는 물·용암·구덩이·문을 통과로 본다
   [4,61],[52,57],[36,28],[28,14],[21,52],[24,42],[35,33],[60,41],[60,19],[57,1],[30,24],[23,2],
   // 열매나무 16그루의 서는 칸
   [13,57],[5,47],[21,44],[27,36],[34,48],[53,50],[55,53],[42,60],[43,28],[41,18],[48,22],[53,19],[8,15],[18,17],[26,6],[19,29],
   // 땅속 입구
-  [29,39],[62,41],[50,25]];
+  [29,39],[62,41],[50,25],[24,5]];
  return chk.filter(([x,y])=>!seen[y*W+x])};
 // 지하 도달 검사: enterDungeon(i) 뒤에 dflood(i)로 부른다. 물·구덩이·문은 통과로 보고 DUNGEONS[i].check(발판·보상·출구 계단) 도달 확인
 window.dflood=(i=0)=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
- for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THL'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
+ for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THLB'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
  return __T.DUNGEONS[i].check.filter(([x,y])=>!seen[y*W+x])};
 '''
-SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow')]
+SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow'), (24.5, 7.5, 'dungeon_gate_volcano')]
 # 던전 번호별 지하 스크린샷
 DUNGEON_SHOTS = {0: [(7.5, 12.5, 'dungeon_room1'), (7.5, 6.5, 'dungeon_room2')],
                  1: [(4.5, 11.5, 'dungeon_desert_room1'), (8.5, 7.5, 'dungeon_desert_room2'), (7.5, 3.5, 'dungeon_desert_prize')],
-                 2: [(6.5, 13.0, 'dungeon_snow_room1'), (7.5, 2.5, 'dungeon_snow_pen'), (13.5, 7.5, 'dungeon_snow_prize')]}
+                 2: [(6.5, 13.0, 'dungeon_snow_room1'), (7.5, 2.5, 'dungeon_snow_pen'), (13.5, 7.5, 'dungeon_snow_prize')],
+                 3: [(7.5, 12.5, 'dungeon_volcano_room1'), (7.5, 7.5, 'dungeon_volcano_room2'), (13.5, 7.5, 'dungeon_volcano_east'), (7.5, 3.0, 'dungeon_volcano_prize')]}
 
 
 def ensure_three():
@@ -160,6 +161,9 @@ def main():
         if a.js:
             res = pg.evaluate(open(a.js).read())
             print('[scenario] 결과', res)
+            # 시나리오가 {ok:false} JSON을 돌려주면 실패로 친다
+            if isinstance(res, str) and '"ok":false' in res:
+                ok = False
         ok &= check_settings(pg)
         pg.evaluate('__T.G().lit=[true,true,true,false]')
         for x, y, n in SHOTS:
