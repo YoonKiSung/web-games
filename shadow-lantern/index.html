@@ -103,6 +103,9 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 #setBox .foot{margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
 #setBox button[aria-pressed="true"]{border-color:var(--amber);background:#ffb84d30;color:#fff}
 kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px;font:13px system-ui;color:var(--ink)}
+/* 좁은 휴대폰: 하트가 제목을 덮지 않게 제목·하트를 조금 작게(390px 이상은 그대로) */
+@media(max-width:389px){#top{gap:6px}h1{font-size:16px}#hearts:not(.num) span{font-size:15px;letter-spacing:0}#hearts.two span{font-size:12px}}
+@media(max-width:340px){h1{font-size:15px}#hearts:not(.num) span{font-size:12px}#hearts.two span{font-size:10px}}
 @media(hover:hover) and (pointer:fine){#joy{display:none}#boss{bottom:24px}}
 /* 가로로 눕힌 휴대폰: 오른쪽 버튼 세 개를 미니맵 왼쪽으로 옮겨 행동 버튼과 겹치지 않게 */
 @media(orientation:landscape) and (max-height:560px){.round{right:calc(min(26vw,120px) + 24px)}#bSnd{top:8px}#bHelp{top:60px}#bSet{top:112px}#hint{width:calc(100% - min(26vw,120px) - 84px);max-width:400px}}
@@ -264,7 +267,7 @@ const DUNGEONS=[{
   tipFar:'동쪽 바위 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속으로 내려가는 입구예요.',
   tipNear:'바위 틈에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요. 안은 어두우니 등불을 믿으세요!',
   tipIn:'땅속은 깜깜해요. 어둠 속 그림자는 <b>6초</b>면 사라지지만 <b>등잔 곁</b>에선 오래 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:12.2,key:'dgwater',html:'물길이 길을 막았어요. <b>나무 상자를 기록</b>하고, 물을 바라보고 <b>꺼내기</b>로 메워요. 두 줄이니 두 번!'},
+  tips:[{y:12.2,key:'dgwater',done:()=>G.map[9].some((c,x)=>c==='F'&&G.map[10][x]==='F'),html:'물길이 길을 막았어요. <b>나무 상자를 기록</b>하고, 물을 바라보고 <b>꺼내기</b>로 메워요. 두 줄이니 두 번!'},
         {y:8.8,key:'dgplate',html:'문은 <b>발판 두 개</b>를 함께 눌러야 열려요. 상자 그림자 두 개를 올려 보세요. 어둠 속 그림자는 금방 사라지니 <b>등잔 곁 발판부터</b>!'}],
   tipPrize:'굴 깊은 곳에 <b>뿌리 열매</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
   map:[
@@ -294,7 +297,7 @@ const DUNGEONS=[{
   tipFar:'신전 동쪽 뒤편, 좁은 모래벽 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
   tipNear:'틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
   tipIn:'모래 아래 잠든 사원이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:11.9,key:'dgpit',html:'모래 구덩이 길이 <b>꺾여</b> 있어요. 구덩이를 바라보고 <b>상자 그림자</b>를 꺼내 메우고, 올라서서 다음 칸을 메워요. 모퉁이에선 <b>위쪽</b>으로 몸을 돌리세요.'},
+  tips:[{y:11.9,key:'dgpit',done:()=>tile(9,9)==='F',html:'모래 구덩이 길이 <b>꺾여</b> 있어요. 구덩이를 바라보고 <b>상자 그림자</b>를 꺼내 메우고, 올라서서 다음 칸을 메워요. 모퉁이에선 <b>위쪽</b>으로 몸을 돌리세요.'},
         {y:8.8,key:'dgplate3',html:'문은 <b>발판 세 개</b>를 함께 눌러야 열려요. 그림자는 한 번에 <b>3개까지</b>예요! <b>등잔 곁 발판</b>부터 놓고, 어둠 속 두 발판은 문으로 가기 직전에 놓으세요.'},
         {y:7.2,key:'dgisle',html:'구덩이에 둘러싸인 발판이 있어요. 옆 구덩이 하나를 <b>상자로 메우면</b> 그 위에 서서 발판에 그림자를 놓을 수 있어요.'}],
   tipPrize:'사원 깊은 곳에 <b>햇살 대추</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
@@ -328,7 +331,7 @@ const DUNGEONS=[{
   tipFar:'설원 길 남쪽, <b>서리 딸기 나무</b> 뒤 숲 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
   tipNear:'숲 틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
   tipIn:'얼어붙은 굴이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:12.6,key:'dghole',html:'얼음이 깨진 <b>구멍</b>이 길을 막았어요. 구멍을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
+  tips:[{y:12.6,key:'dghole',done:()=>tile(2,11)==='F',html:'얼음이 깨진 <b>구멍</b>이 길을 막았어요. 구멍을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
         {y:9.6,key:'dgpen',html:'<b>얼음 우리</b> 속 늑대가 <b>발판</b>을 밟으면 동쪽 문이 열려요. 늑대는 <b>가장 가까운 상대</b>를 쫓아와요. 우리 둘레를 걸으며 지켜보세요.'},
         {y:9.6,key:'dgnorec',noMon:true,html:'아직 기록한 몬스터가 없어요. 물리친 몬스터가 남긴 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
         {y:3.9,key:'dglure',html:'문으로 가면 늑대가 따라와 버려요. 여기서 남쪽을 보고 <b>몬스터 그림자</b>를 꺼내 <b>미끼</b>로 두세요(상자는 안 돼요). 등잔 곁이라 오래 버텨요! 따라온 몬스터를 먼저 물리치면 더 쉬워요.'}],
@@ -357,16 +360,16 @@ const DUNGEONS=[{
   gate:{x:24,y:5},back:{x:24.5,y:6.6},   // 지상 좌표: 잿불 석류 나무 (27,6) 서쪽 숲 틈 막다른 칸
   start:{x:7.5,y:13.4},exit:{x:7,y:14},prize:{x:7,y:2},   // 던전 좌표
   puzzles:[{plates:[],braziers:[[5,12],[1,5],[14,5]],doors:[[7,4]],inside:[5,1,10,3]}],
-  foes:[['spirit',3.5,12.5,'pen'],['spirit',12.5,10.5],['scorpion',5.5,6.5],['spirit',9.5,6.5]],
+  foes:[['spirit',3.5,12.5,'pen'],['spirit',14.5,10.5],['scorpion',5.5,6.5],['spirit',9.5,6.5]],
   check:[[8,12],[10,8],[2,7],[11,8],[13,7],[7,2],[7,14]],   // 화로 앞·다리 끝·서쪽 구석·동쪽 다리 앞·동쪽 방·보상·출구
   tipFar:'화산 북쪽, <b>잿불 석류 나무</b> 서쪽 숲 틈에서 보랏빛이 새어 나와요. 미니맵의 <b>보라 점</b>이 땅속 입구예요.',
   tipNear:'숲 틈 끝에 <b>땅속 계단</b>이 있어요. 계단에 올라서면 아래로 내려가요.',
   tipIn:'불 꺼진 화로가 잠든 굴이에요. 어둠 속 그림자는 <b>6초</b>, <b>등잔 곁</b>에선 20초 버텨요. 나갈 땐 내려온 <b>계단</b>에 올라서세요.',
-  tips:[{y:14,key:'dgfire',html:'정령의 <b>불덩이</b>가 닿으면 꺼진 <b>화로</b>에 불이 붙어요. 화로 <b>세 개</b>를 모두 켜면 깊은 곳의 문이 열려요.'},
-        {y:12,key:'dgnospirit',noRec:'spirit',html:'화로를 켜려면 불씨 정령이 필요해요. 정령을 물리치고, 남은 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
-        {y:11.6,key:'dglava',html:'용암이 길을 막았어요. 용암을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
-        {y:8.9,key:'dgbrazier',html:'양쪽 끝에 꺼진 화로가 있어요. <b>화로가 보이는 곳</b>까지 가서 <b>불씨 정령 그림자</b>를 꺼내면 스스로 불을 붙여요.'},
-        {y:8.8,key:'dgsight',html:'불덩이는 <b>벽</b>은 못 넘지만 <b>용암</b> 위로는 날아가요. 공간이 부족하면 넓은 쪽을 보고 꺼내세요. 동쪽 화로는 용암을 메우고 건너가요.'}],
+  tips:[{y:14,key:'dgfire',done:()=>G.braziers.every(b=>b.lit),html:'정령의 <b>불덩이</b>가 닿으면 꺼진 <b>화로</b>에 불이 붙어요. 화로 <b>세 개</b>를 모두 켜면 깊은 곳의 문이 열려요.'},
+        {y:12,key:'dgnospirit',noRec:'spirit',done:()=>G.braziers.every(b=>b.lit),html:'화로를 켜려면 불씨 정령이 필요해요. 정령을 물리치고, 남은 <b>보랏빛 불씨</b>를 바라보고 <b>기록</b>하세요.'},
+        {y:11.6,key:'dglava',done:()=>tile(10,9)==='F',html:'용암이 길을 막았어요. 용암을 바라보고 <b>상자 그림자</b>를 꺼내 메워요.'},
+        {y:8.9,key:'dgbrazier',done:()=>tile(1,5)==='L'&&tile(14,5)==='L',html:'양쪽 끝에 꺼진 화로가 있어요. <b>화로가 보이는 곳</b>까지 가서 <b>불씨 정령 그림자</b>를 꺼내면 스스로 불을 붙여요.'},
+        {y:8.8,key:'dgsight',done:()=>tile(14,5)==='L',html:'불덩이는 <b>벽</b>은 못 넘지만 <b>용암</b> 위로는 날아가요. 공간이 부족하면 넓은 쪽을 보고 꺼내세요. 동쪽 화로는 용암을 메우고 건너가요.'}],
   tipPrize:'굴 깊은 곳에 <b>화롯불 살구</b>가 빛나요. 먹으면 최대 체력이 하나 늘어나요.',
   map:[
     '################',  // 0
@@ -497,6 +500,7 @@ function isDark(x,y){if(G.under<0&&tile(Math.floor(x),Math.floor(y))!=='d')retur
 function fx(x,y,text,col,big){G.fx.push({x,y,text,col,life:1,big,h:1.3})}
 let toastT=0;function toast(s){$('toast').textContent=s;$('toast').classList.add('on');toastT=2}
 let hintT=0;function hint(key,html){if(G.seen[key])return;G.seen[key]=1;$('hint').innerHTML=html;$('hint').style.opacity=1;hintT=10;saveGame()}
+function clearHint(){hintT=0;$('hint').style.opacity=0} // 층을 바꾸면 이전 층의 힌트를 지운다
 
 // =================== 소리 (Web Audio로 직접 합성, 외부 파일 없음) ===================
 // 게임 로직은 sfx('이름')만 부른다. 소리가 꺼져 있거나 아직 첫 터치 전이면 아무것도 하지 않는다.
@@ -709,7 +713,7 @@ function eatGold(g){
 // 층을 바꿀 때 그림자는 모두 흩어진다(기록 목록은 그대로)
 function clearShadows(){for(const a of G.allies)burst(a.x,a.y,'#8f7cff',6);G.allies=[];G.crates=G.crates.filter(c=>!c.shadow);G.proj=[];G.wisps=[];G.hearts=[]}
 function enterDungeon(i){const d=DUNGEONS[i];if(!d||G.under>=0||G.won)return false;
-  clearShadows();
+  clearShadows();clearHint();
   G.over={base:G.base,map:G.map,enemies:G.enemies,crates:G.crates,lamps:G.lamps,plates:G.plates,doors:G.doors,braziers:G.braziers,dead:G.dead,locked:G.locked};
   const s=G.dg[d.id];G.under=i;G.base=dungeonGrid(d);G.map=G.base.map(r=>r.slice());
   for(const k of s.fill)G.map[(k/W)|0][k%W]='F';
@@ -719,7 +723,7 @@ function enterDungeon(i){const d=DUNGEONS[i];if(!d||G.under>=0||G.won)return fal
   buildLevel();drawMiniBase();camT.set(P.x,0,P.y-.6);$('miniTag').textContent='땅속';toast(d.n);sfx('warp');saveGame();
   hint('dgin_'+d.id,d.tipIn);return true}
 function exitDungeon(){const d=curD();if(!d)return false;
-  clearShadows();
+  clearShadows();clearHint();
   Object.assign(G,G.over);G.over=null;G.under=-1;
   {const ax=d.back.x-d.gate.x-.5,ay=d.back.y-d.gate.y-.5,l=len(ax,ay)||1;P.face={x:ax/l,y:ay/l}} // 입구 칸 중심 → 나오는 자리 방향(숲·사막은 남쪽, 설원은 북쪽)
   P.x=d.back.x;P.y=d.back.y;P.vx=P.vy=0;P.inv=2;P.stairLock=true;P.cp={...d.back};
@@ -740,11 +744,14 @@ function update(dt){
   if(moving){const l=len(mx,my)||1;P.face={x:mx/l,y:my/l}}
   const spd=3.6*(P.block?.45:1),onIce=tile(Math.floor(P.x),Math.floor(P.y))==='i';
   if(onIce){P.vx+=mx*7*dt;P.vy+=my*7*dt;const v=len(P.vx,P.vy);if(v>4.5){P.vx*=4.5/v;P.vy*=4.5/v}P.vx*=1-.55*dt;P.vy*=1-.55*dt}else{P.vx=mx*spd;P.vy=my*spd}
+  const ox_=Math.floor(P.x),oy_=Math.floor(P.y); // 이번 이동 전의 칸(계단에 걸어 들어왔는지 판정)
   P.moving=len(P.vx,P.vy)>.2;if(len(P.vx,P.vy)>.01)moveEnt(P,P.vx*dt,P.vy*dt);
-  // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다
-  {const fx_=Math.floor(P.x),fy_=Math.floor(P.y),dg=curD();
-    if(dg){if(fx_===dg.exit.x&&fy_===dg.exit.y){if(!P.stairLock){exitDungeon();return}}else P.stairLock=false}
-    else{const i=DUNGEONS.findIndex(q=>q.gate.x===fx_&&q.gate.y===fy_);if(i>=0){if(!P.stairLock){enterDungeon(i);return}}else P.stairLock=false}}
+  // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다.
+  // 이동 입력 중일 때만: 이번 입력으로 칸에 걸어 들어왔거나, (공격에 밀려) 이미 올라와 있으면 계단 쪽(나온 자리의 반대쪽)으로 밀 때
+  {const fx_=Math.floor(P.x),fy_=Math.floor(P.y),dg=curD(),walked=moving&&(ox_!==fx_||oy_!==fy_);
+    const toward=(sx,sy,fromX,fromY)=>{const ax=sx+.5-fromX,ay=sy+.5-fromY,l=len(ax,ay)||1;return moving&&(walked||(mx*ax+my*ay)/l/(len(mx,my)||1)>.3)};
+    if(dg){if(fx_===dg.exit.x&&fy_===dg.exit.y){if(!P.stairLock&&toward(fx_,fy_,dg.start.x,dg.start.y)){exitDungeon();return}}else P.stairLock=false}
+    else{const i=DUNGEONS.findIndex(q=>q.gate.x===fx_&&q.gate.y===fy_);if(i>=0){if(!P.stairLock&&toward(fx_,fy_,DUNGEONS[i].back.x,DUNGEONS[i].back.y)){enterDungeon(i);return}}else P.stairLock=false}}
   const dg=curD();
   if(!dg){ // 지역·방패 힌트·등대·입구 힌트는 지상에서만(던전 좌표가 지상 좌표와 겹침)
     const r=regAt(P.x,P.y);if(r!==G.reg){G.reg=r;if(!G.visited[r]){G.visited[r]=1;if(r>0)P.cp={...REG[r].entry};toast(REG[r].n);if(r>0)sfx('region');saveGame()}hint('reg'+r,REG[r].hint)}
@@ -753,7 +760,7 @@ function update(dt){
     for(const d of DUNGEONS)if(G.visited[d.reg]){const g=Math.hypot(d.gate.x+.5-P.x,d.gate.y+.5-P.y);
       if(g<4){G.seen['dgfar_'+d.id]=1;hint('dgnear_'+d.id,d.tipNear)}else if(g<11&&hintT<=0)hint('dgfar_'+d.id,d.tipFar)}
   }else{ // 지하: 방 힌트(앞 힌트를 4초 이상 보여 준 뒤), 뿌리 열매
-    for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6&&!(tp.noMon&&G.rec.some(t=>t!=='crate'))&&!(tp.noRec&&G.rec.includes(tp.noRec)))hint(tp.key+'_'+dg.id,tp.html); // noMon: 몬스터를 하나도 기록 안 했을 때만, noRec: 그 그림자를 기록 안 했을 때만
+    if(!G.dg[dg.id].door)for(const tp of dg.tips)if(P.y<tp.y&&hintT<=6&&!(tp.noMon&&G.rec.some(t=>t!=='crate'))&&!(tp.noRec&&G.rec.includes(tp.noRec))&&!tp.done?.())hint(tp.key+'_'+dg.id,tp.html); // noMon: 몬스터를 하나도 기록 안 했을 때만, noRec: 그 그림자를 기록 안 했을 때만, done: 이미 끝낸 일이면 건너뜀(문을 연 던전은 퍼즐 힌트 모두 생략)
     if(!G.dg[dg.id].prize){const pd=Math.hypot(dg.prize.x+.5-P.x,dg.prize.y+.5-P.y);if(pd<5&&hintT<=6)hint('dgprize_'+dg.id,dg.tipPrize);if(pd<.8)eatPrize(G.under)}
   }
   {const pzs=curPuzzles();for(let i=0;i<pzs.length;i++){const[a,b,c,d]=pzs[i].inside;if(P.x>=a&&P.x<=c+1&&P.y>=b&&P.y<=d+1&&!G.locked[i]){G.locked[i]=true;if(dg&&i===0){G.dg[dg.id].door=true;saveGame()}}}}

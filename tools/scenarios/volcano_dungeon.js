@@ -26,6 +26,11 @@
  ck('B_reflected',refl);ck('B_reflectLightsMid',lit(5,12));
  gp(8,12.5);up();
 
+ // C) 도착 자리에 20초 가만히: 무적 없이 서 있어도 밀려 나가지 않는다
+ down();P.inv=1;P.hp=P.maxHp;const hpC=P.hp;for(let i=0;i<1000&&G.under===3;i++)T.update(.02);ck('C_stand20s',G.under===3);R.C_dmg=hpC-P.hp;
+ // 계단 위로 밀려 올라간 경우: 가만히·북쪽 입력은 그대로, 남쪽으로 조금 밀면 나감
+ G.enemies=[];P.x=7.5;P.y=14.3;tick(.5);ck('C_pushedStay',G.under===3);T.joy.y=-1;T.update(.02);ck('C_northStay',G.under===3);T.joy.y=1;T.update(.02);T.joy.y=0;ck('C_southExit',G.under===-1);
+
  // 본편. 기록 없음
  G.rec=[];G.sel=0;ck('1_enter',down());R.start=[+P.x.toFixed(2),+P.y.toFixed(2)];ck('1_threeUnlit',G.braziers.length===3&&G.braziers.every(b=>!b.lit));
  // 2) 가만히 있으면 섬의 정령이 가운데 화로를 켬
