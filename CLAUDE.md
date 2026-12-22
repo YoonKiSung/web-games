@@ -48,11 +48,22 @@
 | 아트·연출팀(물결) | `artist` | 모델·조명·이펙트·UI 다듬기 |
 | 사운드팀(메아리) | `sound` | Web Audio 효과음·배경음 |
 | QA팀(반딧불) | `qa` | 자동 플레이 검증, 버그 보고 |
+| 디자인실 실장(달빛) | `art-director` | 그림 방향·스타일 기준, 최종 승인/재작업 결정 |
+| 디자인실 컨셉(먹물) | `concept-artist` | ChatGPT용 그림 프롬프트·수정 문장 작성 |
+| 디자인실 검수(매눈) | `design-reviewer` | 그림 파일 직접 열어 7개 항목 채점, 수정 지시 |
+
+모든 팀원은 각 분야 시니어 기준으로 일한다(각 에이전트 파일의 「시니어 기준」). 새 그림이 필요하면 아트·연출팀이 직접 만들지 않고 디자인실에 의뢰한다.
+
+### 디자인실 운영 (ChatGPT 그림)
+- 기준: `docs/style-guide.md`, 프롬프트 모음: `docs/character-prompts.md`.
+- 흐름: art-director가 의도·필수 특징 정리 → concept-artist가 프롬프트 작성 → ChatGPT로 생성 → design-reviewer가 PNG를 직접 열어 채점 → 기준 미달이면 수정 문장으로 다시 생성(최대 3번) → 승인되면 `shadow-lantern/art/<키>.png`(512px로 줄여서) 저장.
+- **ChatGPT는 사장님 컴퓨터의 Claude 앱 브라우저에 열린 ChatGPT로만 다룰 수 있다.** 예약 작업(클라우드)에서는 브라우저가 없으므로, 의뢰서·프롬프트까지 만들어 지시함 `design/{id}`에 `생성 대기`로 올리고, 다음에 사장님과 함께하는 대화에서 생성·검수한다. ChatGPT 무료 요금제는 하루 이미지 수 제한이 있다.
+- `design/{id}` 문서: `name`(무엇), `key`(파일 키), `intent`(의도 한 줄), `prompt`, `status`(의뢰 준비·생성 대기·검수 중·재작업·승인·보류), `attempts`(배열: `{n, score, verdict, note}`), `owner`(팀 키), `updatedAt`.
 
 ### 지시함 (아티팩트 데이터베이스)
 아티팩트 slug: `f808a449-cb42-42a9-bc54-a7ccb6d497de` — `db_query`/`db_list`/`db_write` 도구로 읽고 쓴다(쓰기마다 `ifVersion` 필요, 한 번에 하나씩).
 - `orders/{id}`: `text`, `target`(director·planner·programmer·artist·sound·qa), `priority`(보통·급함), `status`(접수·진행·보류·검토 대기·완료), `createdAt`, `updatedAt`, 디렉터가 쓰는 `assignees`(팀 키 배열)·`note`(사장님께 하는 말)·`plan`·`pr`(https URL)·`report`, 사장님이 쓰는 `feedback`·`feedbackAt`
-- `members/{팀 키}`(director 포함): `status`(대기·작업 중), `current`, `lastReport`, `updatedAt`
+- `members/{팀 키}`(director, art-director, concept-artist, design-reviewer 포함): `status`(대기·작업 중), `current`(지금 하는 일), `task`(관련 지시 id), `lastReport`, `updatedAt` — 담당자 현황 탭에 그대로 보이므로 일을 시작할 때와 끝낼 때 반드시 갱신한다
 - `log/{id}`: `at`(ms), `who`(팀 키), `text` — 200개가 넘으면 오래된 것부터 지운다
 - `meta/dept`: `nextRun`, `lastRun`(ms), `lastSummary`
 
