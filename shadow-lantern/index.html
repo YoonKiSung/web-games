@@ -595,6 +595,9 @@ const SFX={
   fire:t=>tone(520,t,.14,{type:'triangle',to:240,vol:.07}),
   deny:t=>tone(196,t,.09,{type:'square',vol:.05}),
   tick:t=>tone(1400,t,.04,{vol:.07}),
+  bub:t=>{const f=760*(1+(Math.random()-.5)*.08);tone(f,t,.07,{to:f*.72,vol:.05,a:.004});tone(f*2,t,.03,{vol:.012})}, // 말풍선 '톡': 약 0.07초, 줄마다 높이를 살짝 달리해 반복해도 덜 거슬리게
+  quest:t=>{[392,494,587].forEach((f,i)=>tone(f,t+i*.04,.42,{type:'triangle',vol:.065,a:.02}));tone(784,t+.12,.36,{vol:.035,a:.03,echo:true})}, // 부탁 완료: 낮은 G장조 따뜻한 화음(약 0.5초). lvup보다 낮은 음역·작은 소리라 겹치면 lvup이 위로 들린다
+  hop:t=>{tone(659,t,.09,{type:'triangle',to:740,vol:.07});tone(988,t+.1,.12,{type:'triangle',to:1047,vol:.06})}, // 보리 출발: 통통 튀는 두 음(약 0.22초)
   die:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.16,.4,{type:'triangle',vol:.14})),
 };
 function sfx(name){AU.log.push(name);if(AU.log.length>300)AU.log.shift();if(!SFX[name])return; // 없는 이름은 조용히 넘어감
@@ -794,13 +797,13 @@ function talkLines(n){const V=G.vil;
   return[{s:V.shown.length>=Object.keys(NAME).length?VTXT.all:'다른 그림자가 생기면 또 보여 줘요.'}]}
 function startSay(n,lines,o={}){n.say={lines,i:0,t:0,...o};sayLine(n)}
 // 줄이 시작될 때 한 번: 소리 + 사건(ev)
-function sayLine(n){const L=n.say.lines[n.say.i];sfx('tick');if(L.ev)vilEvent(n,L.ev)}
+function sayLine(n){const L=n.say.lines[n.say.i];sfx('bub');if(L.ev)vilEvent(n,L.ev)}
 function nextLine(n){const s=n.say;if(!s||s.i>=s.lines.length-1)return;s.i++;s.t=0;sayLine(n)}
 function vilEvent(n,ev){const V=G.vil;
   if((ev==='q1'||ev==='q1auto')&&V.q1===0){V.q1=1;toast('새 부탁: 보리 찾기');sfx('pin');if(ev==='q1')hint('vq1',VTXT.hint.vq1);else G.seen.vq1=1;saveGame()}
   else if(ev==='q2'&&V.q2===0){V.q2=1;toast('새 부탁: 그림자 무대');sfx('pin');hint('vstage',VTXT.hint.vstage);saveGame()}
   else if(ev==='kidGo'&&V.q1<2)n.go=true;
-  else if(ev==='r1'&&V.q1===2){V.q1=3;toast('부탁 완료: 보리 찾기'+xpTag(VQ.xp1));sfx('lvup');saveGame();gainXp(VQ.xp1);P.hp=P.maxHp}}
+  else if(ev==='r1'&&V.q1===2){V.q1=3;toast('부탁 완료: 보리 찾기'+xpTag(VQ.xp1));sfx('quest');saveGame();gainXp(VQ.xp1);P.hp=P.maxHp}}
 // 보리 칸 → 집 칸 4방향 BFS(출발할 때 한 번). 칸 글자와 닫힌 문만 막힘(상자 그림자·적은 무시). 길이 없으면 null
 function kidPath(k){const h=kidHomePos(),sx=Math.floor(k.x),sy=Math.floor(k.y),tx=Math.floor(h.x),ty=Math.floor(h.y),s=sy*W+sx,g=ty*W+tx;
   const bad=(x,y)=>{const c=tile(x,y);return KID_BLOCK.includes(c)||(c==='D'&&!doorOpen(G.doors.find(d=>d.x===x&&d.y===y)))};
@@ -810,7 +813,7 @@ function kidPath(k){const h=kidHomePos(),sx=Math.floor(k.x),sy=Math.floor(k.y),t
   if(prev[g]===-1)return null;const path=[];for(let c=g;c!==s;c=prev[c])path.push({x:c%W+.5,y:((c/W)|0)+.5});path.reverse();
   if(path.length)path[path.length-1]={x:h.x,y:h.y};else path.push({x:h.x,y:h.y});return path}
 function kidGo(k){G.vil.q1=2;k.go=false;if(k.say?.fear)k.say=null;const p=kidPath(k),h=kidHomePos();
-  if(p)k.path=p;else{k.x=h.x;k.y=h.y}toast('보리가 집으로 걸어가요');sfx('heart');saveGame()}
+  if(p)k.path=p;else{k.x=h.x;k.y=h.y}toast('보리가 집으로 걸어가요');sfx('hop');saveGame()}
 // 충돌 없이 칸 중심을 따라 KID_SPD로
 function kidWalk(k,dt){let step=KID_SPD*dt;const ox=k.x,oy=k.y;
   while(step>0&&k.path.length){const p=k.path[0],dx=p.x-k.x,dy=p.y-k.y,d=len(dx,dy);if(d<=step){k.x=p.x;k.y=p.y;step-=d;k.path.shift()}else{k.x+=dx/d*step;k.y+=dy/d*step;step=0}}
@@ -822,9 +825,9 @@ function showStage(type){const V=G.vil,pup=npcOf('puppeteer'),all=Object.keys(NA
   if(V.shown.includes(type)){startSay(pup,[{s:VTXT.seen}],{keep:true});return}
   V.shown.push(type);const n=V.shown.length,lines=[{s:VTXT.stage[type]}];sfx('record');
   if(V.q2===1){fx(sx,sy,`그림자 무대 ${Math.min(n,VQ.need2)}/${VQ.need2}`,'#c9bfff',true);
-    if(n>=VQ.need2){V.q2=2;lines.push({s:VTXT.done2});toast('부탁 완료: 그림자 무대'+xpTag(VQ.xp2));sfx('lvup');saveGame();gainXp(VQ.xp2)}else saveGame()}
+    if(n>=VQ.need2){V.q2=2;lines.push({s:VTXT.done2});toast('부탁 완료: 그림자 무대'+xpTag(VQ.xp2));sfx('quest');saveGame();gainXp(VQ.xp2)}else saveGame()}
   else{fx(sx,sy,`그림자 무대 ${n}/${all}`,'#c9bfff',true);if(n>=all)lines.push({s:VTXT.all});toast(`그림자 무대 ${n}/${all}`+xpTag(VQ.xpMore));saveGame();gainXp(VQ.xpMore)}
-  pup.say={lines,i:0,t:0,keep:true}} // 새 종류 소리는 record로 냈으므로 tick은 생략
+  pup.say={lines,i:0,t:0,keep:true}} // 새 종류 소리는 record로 냈으므로 bub은 생략
 function villageTick(dt){const V=G.vil,kid=npcOf('kid'),lost=V.q1<2&&!kid.path;
   if(hintT<=0&&Math.hypot(P.x-VILLAGE.c.x,P.y-VILLAGE.c.y)<5)hint('village',VTXT.hint.village);
   if(lost){if(hintT<=0&&dist(kid,P)<9)hint('vcall',VTXT.hint.vcall);
