@@ -1093,7 +1093,7 @@ const GATE_DISK=new THREE.MeshBasicMaterial({map:glowTex,color:'#8f7cff',transpa
 const RUNE_MAT=mat('#c9bfff',{e:'#8f7cff',ei:2.2,r:.4});
 // 마을 이슬골 모형(점광원 없음, 재질은 한 번만 만들어 재사용): 집 2채·그림자 무대·종이 등롱
 const VIL_WALL=mat('#c9b48a',{r:.9}),VIL_WOOD=mat('#6b4a2b',{r:.85}),VIL_ROOF=[mat('#a8553a',{r:.8}),mat('#5f7f45',{r:.9})],VIL_DOOR=mat('#4e3420',{r:.9}),VIL_STONE=mat('#8a7a6a',{r:.9});
-const VIL_WIN=mat('#ffb84d',{e:'#ffb84d',ei:1.2}),VIL_BOARD=mat('#8a6238',{r:.85}),VIL_CLOTH=mat('#f2ead8',{r:1,e:'#ffcf80',ei:.35}),VIL_PAPER=mat('#ffcf80',{e:'#ffcf80',ei:1.4,r:.6});
+const VIL_WIN=mat('#ffb84d',{e:'#ffb84d',ei:1.2}),VIL_BOARD=mat('#8a6238',{r:.85}),VIL_CLOTH=mat('#e9d9b6',{r:1,e:'#ffb84d',ei:.12}),VIL_VALANCE=mat('#4b3f8f',{r:.9,e:'#8f7cff',ei:.15}),VIL_PAPER=mat('#ffcf80',{e:'#ffcf80',ei:1.4,r:.6});
 const VIL_GLOW=new THREE.SpriteMaterial({map:glowTex,color:'#ffb84d',transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending});
 // 박공지붕: 꼭짓점이 위인 삼각기둥(길이 x, 밑변 y=-.25, 꼭대기 y=.5, 폭 .866), 면마다 평평한 음영
 const ROOF_GEO=(()=>{let g=new THREE.CylinderGeometry(.5,.5,1,3,1);g.rotateZ(Math.PI/2);g.rotateX(-Math.PI/2);g=g.toNonIndexed();g.computeVertexNormals();return g})();
@@ -1108,7 +1108,9 @@ function houseModel(hx,hy,k){const g=new THREE.Group();g.position.set(hx+1,0,hy+
 function villageModels(){const out=[];VILLAGE.houses.forEach(([hx,hy],k)=>out.push(houseModel(hx,hy,k)));
   const st=VILLAGE.stage,s=new THREE.Group();s.position.set(st.x+.5,0,st.y+.5); // 그림자 무대: 낮은 단 + 북쪽 가장자리 기둥·흰 막 + 막 뒤 호박색 빛무리(충돌 없음)
   s.add(mk(BOX,VIL_BOARD,0,.06,0,.9,.12,.9));for(const x of[-.43,.43])s.add(mk(CYL,VIL_WOOD,x,.5,-.4,.035,.8,.035));s.add(mk(BOX,VIL_WOOD,0,.9,-.4,.96,.05,.05));
-  const cl=mk(BOX,VIL_CLOTH,0,.52,-.4,.84,.7,.02);cl.castShadow=false;s.add(cl);const sg=new THREE.Sprite(VIL_GLOW);sg.position.set(0,.55,-.5);sg.scale.set(1.3,1.1,1);s.add(sg);out.push(s);
+  // 막: 가로대에 매달린 주름 천 5폭(가운데가 조금 더 길게 드리움) + 위쪽 보라 띠. 빛을 내는 상자처럼 보이지 않게 색·발광을 낮춤
+  [[-.336,.5,.36],[-.168,-.5,.33],[0,.5,.31],[.168,-.5,.33],[.336,.5,.36]].forEach(([x,ry,y0],i)=>{const h=.86-y0,f=mk(BOX,VIL_CLOTH,x,y0+h/2,-.4+(i%2?.012:-.012),.18,h,.012);f.rotation.y=ry*.35;f.castShadow=false;s.add(f)});
+  {const v=mk(BOX,VIL_VALANCE,0,.83,-.385,.9,.09,.03);v.castShadow=false;s.add(v)}const sg=new THREE.Sprite(VIL_GLOW);sg.position.set(0,.55,-.5);sg.scale.set(1.3,1.1,1);s.add(sg);out.push(s);
   for(const[x,y]of VILLAGE.lamps){const l=new THREE.Group();l.position.set(x+.5,0,y+.5); // 마을 등롱(장식, G.lamps 아님)
     const pp=mk(SPH,VIL_PAPER,.2,.66,0,.09,.12,.09);pp.castShadow=false;const lg=new THREE.Sprite(VIL_GLOW);lg.position.set(.2,.66,0);lg.scale.set(.7,.7,1);
     l.add(mk(CYL,VIL_WOOD,0,.4,0,.035,.8,.035),mk(BOX,VIL_WOOD,.1,.79,0,.26,.03,.03),pp,lg);out.push(l)}
@@ -1686,7 +1688,7 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
     c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS);
     if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+19;
       c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeText(s,cx*BS,y);c.fillStyle='#ffe27a';c.fillText(s,cx*BS,y)}});
-  {const vx=VILLAGE.c.x*BS,vy=(VILLAGE.c.y+3)*BS;c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeStyle='#05060c';c.strokeText(VILLAGE.n,vx,vy);c.fillStyle='#ffffff';c.fillText(VILLAGE.n,vx,vy)} // 마을 이름 (4.5,57.5)
+  {const vx=VILLAGE.c.x*BS,vy=(VILLAGE.houses[0][1]-1.2)*BS;c.font='400 16px Jua,sans-serif';c.lineWidth=3.5;c.strokeStyle='#05060c';c.strokeText(VILLAGE.n,vx,vy);c.fillStyle='#ffd9a0';c.fillText(VILLAGE.n,vx,vy)} // 마을 이름: 집 지붕 바로 위(지역 이름·금빛 열매 줄과 떨어지게)
   if(G.vil.q1===1){const k=kidHomePos().lost,x=k.x*BS,y=k.y*BS;c.fillStyle='#ff8fd0';c.strokeStyle='#05060c';c.lineWidth=2.5;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();c.fillStyle='#05060c';c.font='bold 11px system-ui,sans-serif';c.fillText('!',x,y+1)}
   for(const g of GOLD)if(goldShown(g)){c.fillStyle='#ffd27a';c.strokeStyle='#05060c';c.lineWidth=2;c.beginPath();c.arc((g.x+.5)*BS,(g.y+.5)*BS,5,0,7);c.fill();c.stroke()}
   for(const q of DUNGEONS)if(G.visited[q.reg]){c.fillStyle='#8f7cff';c.strokeStyle=G.dg[q.id].prize?'#ffd27a':'#05060c';c.lineWidth=2.5;c.beginPath();c.arc((q.gate.x+.5)*BS,(q.gate.y+.5)*BS,6,0,7);c.fill();c.stroke()}
