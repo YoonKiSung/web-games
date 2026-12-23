@@ -242,7 +242,7 @@ const VTXT={
     scorpion:'꼬리가 멋져요. 사막 이야기를 지어야지.',wolf:'달밤 장면에 어울리겠어요.',spirit:'무대가 환해졌어요! 불씨 정령이라니.'},
   hint:{village:'작은 마을 <b>이슬골</b>이에요. 사람 곁에 가면 말을 걸어요. 받은 <b>부탁</b>은 미니맵을 눌러 큰 지도에서 볼 수 있어요.',
     vq1:'<b>부탁: 보리 찾기</b> — 강을 건너 <b>서쪽 덤불숲</b>으로 가 보세요. 지도에 <b>분홍 표시</b>로 보여요.',
-    vstage:'<b>부탁: 그림자 무대</b> — 나무 무대를 바라보고 <b>꺼내기</b>. 서로 다른 그림자 <b>두 가지</b>를 보여 주세요.',
+    vstage:'<b>부탁: 그림자 무대</b> — 나무 무대를 바라보고 <b>꺼내기</b>. 서로 다른 그림자 <b>두 가지</b>를 보여 주세요. 다시 꺼내면 앞의 그림자는 물러나요.',
     vcall:'서쪽 덤불숲에서 누군가 부르는 소리가 들려요.',
     vstream:'개울 너머에 <b>보리</b>가 있어요. 개울을 바라보고 <b>상자 그림자</b>를 꺼내 메우면 길이 생겨요.',
     vfear:'보리가 <b>딱정벌레</b>를 무서워해요. 물리치거나, <b>몬스터 그림자</b>를 꺼내 멀리 끌어내 보세요. 딱정벌레는 <b>패링</b>하면 뒤집혀요.'}};
@@ -700,7 +700,7 @@ function die(){
   const d=curD(),at=d?d.start:P.cp; // 지하에서 쓰러지면 그 던전의 내려온 계단 앞에서
   toast('쓰러졌다… 다시 일어선다');P.hp=P.maxHp;P.x=at.x;P.y=at.y;P.vx=P.vy=0;P.inv=2;G.allies=[];G.proj=[];G.crates=G.crates.filter(c=>!c.shadow);unstick(P);
   for(const e of G.enemies)if(e.boss){e.hp=e.maxHp;e.called=false;e.x=e.hx;e.y=e.hy;e.tele=0;e.dash=0}
-  kidHome();
+  kidHome();const k=npcOf('kid');if(k&&!k.path){k.go=false;k.say=null} // 겁먹고 기다리던 보리: 다시 곁에 오면 출발 판정부터
 }
 function record(){
   if(G.won)return;const fp={x:P.x+P.face.x*.8,y:P.y+P.face.y*.8};let best=null,bd=1.1;
@@ -716,18 +716,25 @@ function record(){
 }
 function activeShadows(){return[...G.crates.filter(c=>c.shadow),...G.allies].sort((a,b)=>a.born-b.born)}
 function trimShadows(){const a=activeShadows();while(a.length>=MAXSH){const o=a.shift();G.crates=G.crates.filter(c=>c!==o);G.allies=G.allies.filter(c=>c!==o);burst(o.x??o.tx+.5,o.y??o.ty+.5,'#8f7cff',8)}}
+// 무대에서 이미 판정이 끝난(vSeen) 그림자: 새 그림자를 같은 자리에 꺼낼 때 물러나게 한다(지상만)
+function stageDone(){if(G.under>=0)return[];const st=VILLAGE.stage,cx=st.x+.5,cy=st.y+.5;
+  return[...G.crates.filter(c=>c.shadow&&c.vSeen&&c.tx===st.x&&c.ty===st.y),...G.allies.filter(a=>a.vSeen&&Math.hypot(a.x-cx,a.y-cy)<STAGE_R)]}
+// test()가 막히면 무대의 끝난 그림자를 치워 보고, 그래도 막히면 되돌린다. 치웠으면 true
+function clearStageFor(test){const old=stageDone();if(!old.length)return false;const kc=G.crates,ka=G.allies;
+  G.crates=kc.filter(c=>!old.includes(c));G.allies=ka.filter(a=>!old.includes(a));
+  if(test()){G.crates=kc;G.allies=ka;return false}for(const o of old)burst(o.x??o.tx+.5,o.y??o.ty+.5,'#8f7cff',8);return true}
 function place(){
   if(G.won)return;const type=G.rec[G.sel];if(!type){fx(P.x,P.y,'먼저 무언가를 기록하세요','#a8b0cc');sfx('deny');return}
   const f=face4();
   if(type==='crate'){
     const tx=Math.floor(P.x+f.x*.9),ty=Math.floor(P.y+f.y*.9),c=tile(tx,ty);
     if(c==='P'||c==='W'||c==='V'){G.map[ty][tx]='F';curFill().push(ty*W+tx);sfx(c==='P'?'thud':c==='W'?'splash':'lava');vib(20);G.fx.push({x:tx+.5,y:ty+.5,ring:.8,life:.5});fx(tx+.5,ty+.5,c==='P'?'쿵!':'풍덩!','#ffb84d');G.shake=.15;burst(tx+.5,ty+.5,c==='W'?'#9fd0ff':c==='V'?'#ff8a3a':'#c9a06a',10);drawMiniBase();saveGame();return}
-    const over=[P,...G.allies,...G.enemies,...(G.under<0?G.npcs:[])].some(e=>Math.abs(e.x-tx-.5)<.5+e.r&&Math.abs(e.y-ty-.5)<.5+e.r);
-    if(solid(tx,ty)||over){fx(P.x,P.y,'여기엔 놓을 수 없어요','#a8b0cc');sfx('deny');return}
+    const over=()=>[P,...G.allies,...G.enemies,...(G.under<0?G.npcs:[])].some(e=>Math.abs(e.x-tx-.5)<.5+e.r&&Math.abs(e.y-ty-.5)<.5+e.r);
+    const bad=()=>solid(tx,ty)||over();if(bad()&&!clearStageFor(bad)){fx(P.x,P.y,'여기엔 놓을 수 없어요','#a8b0cc');sfx('deny');return}
     trimShadows();G.crates.push({tx,ty,shadow:true,life:1,born:G.time,spawn:0});
   }else{
     const b=T[type],x=P.x+f.x*(.6+b.r),y=P.y+f.y*(.6+b.r);
-    if(blocked(x,y,b.r)){fx(P.x,P.y,'공간이 부족해요','#a8b0cc');sfx('deny');return}
+    if(blocked(x,y,b.r)&&!clearStageFor(()=>blocked(x,y,b.r))){fx(P.x,P.y,'공간이 부족해요','#a8b0cc');sfx('deny');return}
     trimShadows();G.allies.push({kind:'a',type,x,y,r:b.r,hp:b.hp+1,maxHp:b.hp+1,cd:.3,hop:0,dir:{...P.face},life:1,born:G.time,hit:0,kbx:0,kby:0,spawn:0,shootT:.5,ccd:0,charge:0});
   }
   G.fx.push({x:P.x+f.x,y:P.y+f.y,ring:.7,life:.4});sfx('place');
@@ -1640,16 +1647,21 @@ function overlay(){
 const npcMark=n=>{const V=G.vil;if(n.say)return null;if(n.id==='elder')return V.q1===0||V.q1===2?'#ffb84d':null;if(n.id==='puppeteer')return V.q2===0?'#ffb84d':null;return V.q1<2&&!n.path?'#ff8fd0':null};
 function wrapTxt(c,s,maxW,maxL){const out=[];let cur='';for(const ch of s){if(!cur&&ch===' ')continue;if(cur&&c.measureText(cur+ch).width>maxW){out.push(cur);cur=ch===' '?'':ch}else cur+=ch}if(cur)out.push(cur);
   if(out.length>maxL){out.length=maxL;let l=out[maxL-1];while(l.length&&c.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[maxL-1]=l+'…'}return out}
-function bubble(c,x,y,name,text){const pad=8,maxW=200-pad*2;c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const lines=wrapTxt(c,text,maxW,3);
+// 말풍선 위쪽 한계: 힌트 상자가 보이면 그 아래(같은 부모 안이라 ov 좌표와 같다)
+let bubDn=false;function bubbleTop(){const h=$('hint');return hintT>0&&h.innerHTML?h.offsetTop+h.offsetHeight+6:8}
+// y=머리 위, yb=발밑. 위에 둘 자리가 없으면(top 한계) 발밑 아래에 꼬리를 위로 해서 그린다
+function bubble(c,x,y,name,text,top=8,yb=y){const pad=8,maxW=200-pad*2;c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const lines=wrapTxt(c,text,maxW,3);
   let w=Math.max(...lines.map(l=>c.measureText(l).width));c.font='400 12px Jua,system-ui,sans-serif';w=Math.ceil(Math.max(w,c.measureText(name).width))+pad*2;
-  const h=pad*2+15+lines.length*19,tail=9;let bx=Math.max(8,Math.min(cssW-8-w,x-w/2)),by=Math.max(8,y-h-tail);const tx=Math.max(bx+12,Math.min(bx+w-12,x)),rr=10;
-  c.beginPath();c.moveTo(bx+rr,by);c.arcTo(bx+w,by,bx+w,by+h,rr);c.arcTo(bx+w,by+h,bx,by+h,rr);c.lineTo(tx+6,by+h);c.lineTo(tx,by+h+tail);c.lineTo(tx-6,by+h);c.arcTo(bx,by+h,bx,by,rr);c.arcTo(bx,by,bx+w,by,rr);c.closePath();
+  const h=pad*2+15+lines.length*19,tail=9;let bx=Math.max(8,Math.min(cssW-8-w,x-w/2)),by=y-h-tail,dn=false;
+  if(by<top){if(yb+tail+h<=cssH-8){by=yb+tail;dn=true}else by=Math.max(top,8)}
+  const tx=Math.max(bx+12,Math.min(bx+w-12,x)),rr=10;bubDn=dn; // 테스트 훅용
+  c.beginPath();c.moveTo(bx+rr,by);if(dn){c.lineTo(tx-6,by);c.lineTo(tx,by-tail);c.lineTo(tx+6,by)}c.arcTo(bx+w,by,bx+w,by+h,rr);c.arcTo(bx+w,by+h,bx,by+h,rr);if(!dn){c.lineTo(tx+6,by+h);c.lineTo(tx,by+h+tail);c.lineTo(tx-6,by+h)}c.arcTo(bx,by+h,bx,by,rr);c.arcTo(bx,by,bx+w,by,rr);c.closePath();
   c.fillStyle='#05060ce0';c.fill();c.lineWidth=1.5;c.strokeStyle='#ffb84d80';c.stroke();
   c.textAlign='left';c.textBaseline='top';c.fillStyle='#ffb84d';c.fillText(name,bx+pad,by+pad);
   c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';c.fillStyle='#eef0f8';lines.forEach((l,i)=>c.fillText(l,bx+pad,by+pad+16+i*19));c.textAlign='center';c.textBaseline='alphabetic'}
-function villageOverlay(c){const list=G.npcs.filter(n=>Math.abs(n.x-P.x)<16&&Math.abs(n.y-P.y)<16).sort((a,b)=>dist(b,P)-dist(a,P));
+function villageOverlay(c){const list=G.npcs.filter(n=>Math.abs(n.x-P.x)<16&&Math.abs(n.y-P.y)<16).sort((a,b)=>dist(b,P)-dist(a,P));let top=null;
   for(const n of list){const pr=meshes.get(n),s=pr?.paper?toScr(n.x,(pr.h*Math.cos(TILT)+.22)*pr.g.scale.y+pr.g.position.y,n.y-pr.h*Math.sin(TILT)*pr.g.scale.y):toScr(n.x,1.25*SZ,n.y);if(!s.ok)continue;
-    if(n.say){bubble(c,s.x,s.y,n.n,n.say.lines[n.say.i].s);continue}
+    if(n.say){if(top===null)top=bubbleTop();const f=toScr(n.x,0,n.y);bubble(c,s.x,s.y,n.n,n.say.lines[n.say.i].s,top,f.ok?f.y+4:s.y);continue}
     const mk_=npcMark(n);if(!mk_)continue;const yy=s.y-6+Math.sin(G.time*4)*3;c.font='bold 20px system-ui,sans-serif';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('!',s.x,yy);c.fillStyle=mk_;c.fillText('!',s.x,yy)}}
 
 // =================== 미니맵 ===================
@@ -1691,7 +1703,8 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
     c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS);
     if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+19;
       c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeText(s,cx*BS,y);c.fillStyle='#ffe27a';c.fillText(s,cx*BS,y)}});
-  {const vx=VILLAGE.c.x*BS,vy=(VILLAGE.houses[0][1]-1.2)*BS;c.font='400 16px Jua,sans-serif';c.lineWidth=3.5;c.strokeStyle='#05060c';c.strokeText(VILLAGE.n,vx,vy);c.fillStyle='#ffd9a0';c.fillText(VILLAGE.n,vx,vy)} // 마을 이름: 집 지붕 바로 위(지역 이름·금빛 열매 줄과 떨어지게)
+  {c.font='400 16px Jua,sans-serif';const hw=c.measureText(VILLAGE.n).width/2,vx=Math.max(VILLAGE.c.x*BS,BS*2+hw),vy=(VILLAGE.houses[0][1]-3.4)*BS; // 마을 이름: 강(50~51줄) 바로 북쪽 둑, 왼쪽 테두리에서 한 칸 띄움(지역 이름·금빛 열매 줄과 떨어지게)
+    c.lineWidth=3.5;c.strokeStyle='#05060c';c.strokeText(VILLAGE.n,vx,vy);c.fillStyle='#ffd9a0';c.fillText(VILLAGE.n,vx,vy)}
   if(G.vil.q1===1){const k=kidHomePos().lost,x=k.x*BS,y=k.y*BS;c.fillStyle='#ff8fd0';c.strokeStyle='#05060c';c.lineWidth=2.5;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();c.fillStyle='#05060c';c.font='bold 11px system-ui,sans-serif';c.fillText('!',x,y+1)}
   for(const g of GOLD)if(goldShown(g)){c.fillStyle='#ffd27a';c.strokeStyle='#05060c';c.lineWidth=2;c.beginPath();c.arc((g.x+.5)*BS,(g.y+.5)*BS,5,0,7);c.fill();c.stroke()}
   for(const q of DUNGEONS)if(G.visited[q.reg]){c.fillStyle='#8f7cff';c.strokeStyle=G.dg[q.id].prize?'#ffd27a':'#05060c';c.lineWidth=2.5;c.beginPath();c.arc((q.gate.x+.5)*BS,(q.gate.y+.5)*BS,6,0,7);c.fill();c.stroke()}
@@ -1821,7 +1834,7 @@ window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,pla
   look:()=>({mode:look,art:Object.fromEntries(ART_TYPES.map(k=>[k,ART[k]?'art':ART[k]===null?'none':'loading']))}),setLook,
   paperOf:o=>{const r=meshes.get(o);return r?.paper?{paper:true,fs:r.fs}:{paper:false}},
   // 마을 이슬골
-  village:()=>({vil:JSON.parse(JSON.stringify(G.vil)),npcs:G.npcs.map(n=>({id:n.id,x:n.x,y:n.y,walk:!!n.path,say:n.say?.lines[n.say.i]?.s||null}))}),VILLAGE,questHtml,
+  village:()=>({vil:JSON.parse(JSON.stringify(G.vil)),npcs:G.npcs.map(n=>({id:n.id,x:n.x,y:n.y,walk:!!n.path,go:!!n.go,say:n.say?.lines[n.say.i]?.s||null}))}),VILLAGE,questHtml,die,bubble:()=>({dn:bubDn,top:bubbleTop()}),
   reload:()=>{closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();init(false);camT.set(P.x,0,P.y-.6)}}; // 테스트 전용: 새로고침처럼 저장에서 다시 시작
 </script>
 </body>
