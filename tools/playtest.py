@@ -36,14 +36,16 @@ window.flood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math
   // 열매나무 16그루의 서는 칸
   [13,57],[5,47],[21,44],[27,36],[34,48],[53,50],[55,53],[42,60],[43,28],[41,18],[48,22],[53,19],[8,15],[18,17],[26,6],[19,29],
   // 땅속 입구
-  [29,39],[62,41],[50,25],[24,5]];
+  [29,39],[62,41],[50,25],[24,5],
+  // 마을: NPC 자리·무대·개울 앞·보리(덤불숲, 물을 통과로 보므로 닿음)
+  [3,54],[4,54],[6,55],[5,55],[3,46],[2,43]];
  return chk.filter(([x,y])=>!seen[y*W+x])};
 // 지하 도달 검사: enterDungeon(i) 뒤에 dflood(i)로 부른다. 물·구덩이·문은 통과로 보고 DUNGEONS[i].check(발판·보상·출구 계단) 도달 확인
 window.dflood=(i=0)=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
  for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THLB'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
  return __T.DUNGEONS[i].check.filter(([x,y])=>!seen[y*W+x])};
 '''
-SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow'), (24.5, 7.5, 'dungeon_gate_volcano')]
+SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow'), (24.5, 7.5, 'dungeon_gate_volcano'), (5.5, 57.0, 'village'), (3.5, 46.8, 'village_stream')]
 # 던전 번호별 지하 스크린샷
 DUNGEON_SHOTS = {0: [(7.5, 12.5, 'dungeon_room1'), (7.5, 6.5, 'dungeon_room2')],
                  1: [(4.5, 11.5, 'dungeon_desert_room1'), (8.5, 7.5, 'dungeon_desert_room2'), (7.5, 3.5, 'dungeon_desert_prize')],
