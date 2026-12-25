@@ -29,7 +29,7 @@
  G().enemies=G().enemies.filter(e=>Math.hypot(e.x-2.5,e.y-43.4)>9);const bt=T.spawn('beetle',3.5,42.0);bt.stun=999;
  gp(2.5,44.6);tick(6);{const k=kid();ck('fear',!k.walk&&String(k.say).includes('딱정벌레가 무서워요')&&V().vil.q1===1,{kid:k,seenHint:!!G().seen.vfear})}
  // 7) 딱정벌레를 치우면 출발
- G().enemies=G().enemies.filter(e=>e!==bt);tick(4);{const k=kid();ck('go',k.walk&&V().vil.q1===2&&saved()?.vil?.q1===2,{kid:k})}
+ G().enemies=G().enemies.filter(e=>e!==bt);tick(4);{const k=kid();ck('go',k.walk&&V().vil.q1===2&&saved()?.vil?.dew?.q1===2,{kid:k})}
  // 8) 혼자 걸어서 집으로(최대 25초) → 할머니 보답
  {let s=0;while(kid().walk&&s<25){tick(.5);s+=.5}const k=kid();ck('home',!k.walk&&near(k,4.6,54.4,.3),{sec:s,kid:[k.x,k.y]})}
  {const x0=total();P().hp=1;gp(3.5,55.6);tick(10);const v=V().vil;ck('reward1',v.q1===3&&total()-x0===25&&P().hp===P().maxHp,{q1:v.q1,xp:total()-x0,hp:[P().hp,P().maxHp]})}
