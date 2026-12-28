@@ -661,10 +661,11 @@ const SFX={
   thorn:t=>{hiss(t,.09,{f:3200,q:1.4,vol:.22});hiss(t+.05,.16,{f:1700,to:600,q:.9,vol:.16});tone(420,t,.05,{type:'triangle',to:240,vol:.12})}, // 마른 가시덤불 '바삭-톡'(약 0.2초): 건조한 고역 노이즈 두 겹 + 짧은 톡, thud보다 가볍고 높다
   drink:t=>{[[1175,0],[1568,.09],[1319,.19]].forEach(([f,d])=>tone(f*(1+(Math.random()-.5)*.03),t+d,.12,{to:f*1.35,vol:.1,a:.003}));tone(2349,t+.28,.3,{vol:.035,a:.01,echo:true})}, // 우물 물: 위로 튀는 물방울 세 개 + 맑은 여운(약 0.5초), 체력 회복 heart와 구분
   yip:t=>{tone(1250,t,.1,{type:'triangle',to:1700,vol:.07,a:.004});tone(1700,t+.06,.09,{type:'triangle',to:1100,vol:.05})}, // 콩이 '캥!': 올라갔다 꺾이는 짧은 울음(약 0.15초)
-  // 서리울(임시 소리 — 사운드팀이 다듬을 자리)
-  sniff:t=>{hiss(t,.06,{f:1600,q:2,vol:.06});hiss(t+.09,.06,{f:1400,q:2,vol:.05})}, // 늑대 그림자 '킁킁': 짧은 숨 노이즈 두 번, 아주 작게
-  dig:t=>{hiss(t,.15,{ft:'lowpass',f:900,vol:.25});tone(220,t+.1,.12,{type:'triangle',to:120,vol:.18});tone(1175,t+.24,.25,{vol:.04,a:.01,echo:true})}, // 김장독 '사박-툭' + 작은 반짝
-  bleat:t=>{tone(440,t,.16,{to:400,vol:.07,a:.02});tone(392,t+.15,.18,{to:349,vol:.06,a:.02})}, // 몽글이 '뿌우': 부드러운 사인파 두 음, 아래로 흐름(약 0.3초)
+  // 서리울: 킁킁(작게·자주) < 파박(작게) < 사박-툭(독 하나) < quest(마을 부탁 완료). 호출마다 높이를 살짝 달리해 반복해도 덜 거슬리게
+  sniff:t=>{const j=1+(Math.random()-.5)*.12;hiss(t,.07,{f:1250*j,to:1850*j,q:2.2,vol:.06,a:.02});hiss(t+.11,.06,{f:1400*j,to:2050*j,q:2.2,vol:.045,a:.018})}, // 늑대 그림자 '킁킁': 들이쉬듯 위로 쓸리는 숨 노이즈 두 번(약 0.17초), 부드러운 시작
+  scuff:t=>{const j=1+(Math.random()-.5)*.15;hiss(t,.07,{f:2300*j,to:900,q:.8,vol:.09,a:.004});hiss(t+.08,.06,{f:2000*j,to:800,q:.8,vol:.065,a:.004})}, // 파는 중 '파박': 눈 긁는 짧은 노이즈 두 번(약 0.14초), 톤 없음이라 귀에 안 남는다
+  dig:t=>{const j=1+(Math.random()-.5)*.06;hiss(t,.12,{ft:'lowpass',f:1300,to:500,vol:.2,a:.006});tone(250*j,t+.11,.1,{type:'triangle',to:140*j,vol:.17});hiss(t+.11,.06,{ft:'lowpass',f:500,vol:.12});tone(1175*j,t+.24,.28,{vol:.035,a:.012,echo:true})}, // 김장독 '사박-툭'(약 0.5초): 눈 헤치는 노이즈 → 둔한 옹기 톡(thud보다 가볍고 짧게) → 작은 반짝 한 음
+  bleat:t=>{const j=1+(Math.random()-.5)*.05;hiss(t,.035,{ft:'lowpass',f:700,vol:.04,a:.003});tone(330*j,t,.09,{type:'triangle',to:392*j,vol:.07,a:.012});tone(392*j,t+.08,.26,{to:311*j,vol:.065,a:.03});tone(784*j,t+.08,.16,{to:622*j,vol:.01,a:.03})}, // 몽글이 '뿌우'(약 0.34초): 입술 톡 + '뿌'(살짝 오름) + '우'(둥글게 내려감), 미~솔 음역이라 높거나 날카롭지 않다
   die:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.16,.4,{type:'triangle',vol:.14})),
 };
 function sfx(name){AU.log.push(name);if(AU.log.length>300)AU.log.shift();if(!SFX[name])return; // 없는 이름은 조용히 넘어감
@@ -1179,7 +1180,7 @@ function digTick(a,b,dt){let best=null,bd=DIG_SEE;a.skip=a.skip||{};
   const cx=best.x+.5,cy=best.y+.5;
   if(Math.hypot(cx-a.x,cy-a.y)<.3){const t0=a.digT;a.digT+=dt;a.dig=true;
     for(const k of[0,.4])if(t0<=k&&a.digT>k){fx(cx,cy,'킁킁','#c9bfff');sfx('sniff')} // 0초·0.4초 킁킁, 0.8초 파박!
-    if(t0<.8&&a.digT>=.8)fx(cx,cy,'파박!','#ffffff');
+    if(t0<.8&&a.digT>=.8){fx(cx,cy,'파박!','#ffffff');sfx('scuff')}
     if(a.digT>=DIG_T){a.dk=null;a.dig=false;digUp(best.v,best.i)}return true}
   a.dig=false;let gx=cx,gy=cy;
   if(a.route?.length){if(Math.hypot(a.route[0].x-a.x,a.route[0].y-a.y)<.12)a.route.shift();if(a.route.length){gx=a.route[0].x;gy=a.route[0].y}}
