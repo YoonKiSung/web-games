@@ -150,7 +150,7 @@ kbd{background:var(--panel);border:1px solid var(--line);border-radius:5px;paddi
       <p id="lvInfo" style="color:var(--amber)"></p>
       <p><b>열매</b> · 열매 달린 나무를 바라보고 <b>휘두르기</b>로 흔들면 체력이 차요. 숨은 <b>금빛 열매</b>는 닿기만 하면 먹고, 3개마다 최대 체력이 하트 하나 늘어나요. 그림자로 길을 만들어야 닿는 곳도 있어요.</p>
       <p><b>땅속</b> · 곳곳에 땅속 굴이 있어요. 계단에 올라서면 내려가고, 내려온 계단으로 나와요. 안은 어두워 그림자가 빨리 사라지니 등잔 곁을 잘 쓰세요. 꺼진 화로는 불덩이로 켤 수 있어요.</p>
-      <p><b>마을</b> · 숲의 이슬골, 사막의 모래샘 사람들 곁에 가면 말을 걸어요. 마을 안에선 몬스터가 쫓아오지 않아요. 받은 부탁은 큰 지도 아래와 여기에서 볼 수 있어요.</p>
+      <p><b>마을</b> · 숲의 이슬골, 사막의 모래샘, 설원의 서리울 사람들 곁에 가면 말을 걸어요. 마을 안에선 몬스터가 쫓아오지 않아요. 받은 부탁은 큰 지도 아래와 여기에서 볼 수 있어요.</p>
       <p id="questInfo" style="color:var(--amber)"></p>
       <div class="row"><button id="bHelpClose">닫기</button><button id="bReset">처음부터 다시</button></div>
     </div></div>
@@ -226,7 +226,7 @@ const GOLD=[
   {id:'g3a',x:28,y:14,tip:GOLD_WALK},
   {id:'g3b',x:30,y:24,tip:'용암 사이 바위턱에 금빛 열매가 있어요. 상자 그림자는 <b>용암도 메울</b> 수 있어요.'},
   {id:'g3c',x:23,y:2,tip:'등대 동쪽 용암 너머, 재의 빈터에 금빛이 반짝여요.'}];
-const NOSPAWN=[[7,33,25,43],[49,33,61,43],[43,2,61,17],[3,1,17,12],[2,52,14,62],[53,49,62,56]];
+const NOSPAWN=[[7,33,25,43],[49,33,61,43],[43,2,61,17],[3,1,17,12],[2,52,14,62],[53,49,62,56],[43,18,53,23]];
 // 마을들: 집 칸(2×2)·우물 칸은 buildWorld()에서 '#', open은 '.'(원래 선인장)로 바꾼다. 모두 난수 소비 없음
 // 숲 이슬골: 집 칸은 NOSPAWN [2,52,14,62] 안. stream=서쪽 덤불숲 개울(원래 나무 1칸)
 // 사막 모래샘: 사원 앞 광장 남쪽. 바뀌는 칸 10개는 원래 적 자리가 아니라 적 배치 난수가 그대로다(NOSPAWN [53,49,62,56]은 안전장치)
@@ -243,10 +243,23 @@ const VILLAGES=[
   npcs:[{id:'keeper',art:'village2-keeper',n:'석이 할아버지',x:57.5,y:52.3},
         {id:'danbi',art:'village2-kid',n:'단비',x:60.4,y:52.6},
         {id:'trader',art:'village2-trader',n:'해람',x:54.6,y:52.6},
-        {id:'fox',art:'village2-fox',n:'콩이',x:60.9,y:53.3,lost:{x:50.5,y:60.6},noRec:'동물 친구는 기록할 수 없어요'}]}];   // q2<2면 lost 자리
+        {id:'fox',art:'village2-fox',n:'콩이',x:60.9,y:53.3,lost:{x:50.5,y:60.6},noRec:'동물 친구는 기록할 수 없어요'}]},   // q2<2면 lost 자리
+ // 설원 서리울: 호숫가 눈 마당(x43~53, y18~21). 집 칸은 buildWorld()에서 '#'(설원 carve 뒤에 칠해야 함). 원래 적 자리가 아니라 적 배치 난수가 그대로다(NOSPAWN [43,18,53,23]은 안전장치)
+ // digs = 묻힌 김장독(보이지 않음, 막힘 아님): 늑대 그림자가 파낸다. 번호는 저장(G.vil.snow.dug)에 쓰므로 순서를 바꾸지 말 것
+ {id:'snow',n:'서리울',reg:2,c:{x:49.0,y:20.5},safe:3.5,label:{x:49.0,y:16.4},look:'snow',
+  houses:[[46,18],[50,18]],lamps:[[45,21],[53,20]],
+  digs:[[46,21],[49,21],[51,20]],          // 0=할머니 집 앞 · 1=서리 딸기 나무 앞 · 2=헛간 앞
+  pots:[[45.3,19.4],[45.55,19.3],[45.8,19.4]],   // 장독대(장식) 독 자리, digs 번호와 짝
+  npcs:[{id:'grandma',art:'village3-grandma',n:'봉순 할머니',x:46.6,y:20.6},
+        {id:'herder',art:'village3-herder',n:'한결',x:50.6,y:20.6},
+        {id:'fisher',art:'village3-fisher',n:'너울',x:48.9,y:19.4},
+        {id:'calf',art:'village3-calf',n:'몽글이',x:52.4,y:20.5,lost:{x:34.5,y:24.5},noRec:'동물 친구는 기록할 수 없어요'}]}];   // q2<2면 lost 자리
 const VILLAGE=VILLAGES[0];   // 이슬골 전용 코드 호환
 const SQ={xp1:20,xp2:30,wellThorns:[1,2,3],foxThorn:0};
 const THORN_SEE=4,SNIP_T=1.0,FOX_SPD=3.0,WELL_R=1.3,WELL_CD=90,THORN_STUCK=1.2,THORN_SKIP=3;
+const WQ={xp1:25,xp2:30};
+// 설원: DIG_SEE 늑대 그림자가 묻힌 독을 찾는 거리 · DIG_T 파는 시간 · CALF_SAFE 몽글이가 겁먹는 적 거리 · CALF_SPD 걷기(얼음 위 CALF_ICE) · ICE_GRIP 털 덧신 얼음 수치(ICE_BASE가 원래)
+const DIG_SEE=7,DIG_T=1.2,CALF_SAFE=3.0,CALF_SPD=2.6,CALF_ICE=1.8,ICE_BASE={acc:7,damp:.55},ICE_GRIP={acc:10,damp:2.2};
 const VQ={xp1:25,xp2:15,xpMore:5,need2:2};
 const TALK_R=2,CALL_R=6.5,KID_SPD=2.4,KID_SAFE=2.5,STAGE_R=.9,STAGE_SEE=8,NPC_PUSH=.55,KID_BLOCK='#TWVPHLBG';
 // 마을 문구(대사는 줄마다 말풍선 하나)
@@ -270,6 +283,16 @@ const VTXT2={
     sq2:'<b>부탁: 콩이 찾기</b> — 마을 남쪽 <b>선인장 숲</b>으로 가 보세요. 지도에 <b>분홍 표시</b>로 보여요.',
     scall:'선인장 사이에서 작은 여우 울음이 들려요.',
     swell:'우물이 다시 맑아졌어요! <b>우물가에 서면</b> 체력이 가득 차요. 한 번 마시면 잠시 쉬었다가 다시 돼요.'}};
+// 설원 마을 서리울 문구
+const VTXT3={
+  fear:'(늑대가 무서워 웅크려요)',
+  hint:{village:'설원 마을 <b>서리울</b>이에요. 사람 곁에 가면 말을 걸어요. <b>마을 안</b>에선 몬스터가 쫓아오지 않아요.',
+    wq1:'<b>부탁: 김장독 찾기</b> — 그림자 칸에서 <b>늑대</b>를 고르고 <b>마당 한가운데</b>에서 꺼내기. 늑대 그림자가 냄새로 찾아 파내요.',
+    wq1no:'<b>부탁: 김장독 찾기</b> — 눈 속 독은 <b>늑대 코</b>로만 찾아요. 서쪽 얼음판의 <b>눈늑대</b>를 물리치고 남은 <b>보랏빛 불씨</b>를 기록하세요.',
+    wboots:'<b>털 덧신</b>을 받았어요! 이제 <b>얼음 위</b>에서 덜 미끄러지고 금방 멈춰요.',
+    wq2:'<b>부탁: 몽글이 데려오기</b> — 마을 서쪽 <b>얼음판</b>으로 가 보세요. 지도에 <b>분홍 표시</b>로 보여요.',
+    wcall:'얼음판 쪽에서 아기 순록 울음이 들려요.',
+    wfear:'몽글이가 <b>몬스터</b>를 무서워해요. 물리치거나, 멀리서 <b>몬스터 그림자</b>를 꺼내 끌어내 보세요. 얼음 위에선 <b>방패</b>로 버티며 싸워요.'}};
 function buildWorld(){
   const R=mulberry(20261202),m=[],n1=noise(W,H,5,R),n2=noise(W,H,2,R);
   for(let y=0;y<H;y++){const row=[];for(let x=0;x<W;x++){let c='.';
@@ -289,11 +312,12 @@ function buildWorld(){
   // 사막
   carve(33,46,36,46);carve(39,46,55,45);carve(39,46,40,34);rect(34,44,36,52,'.');set(35,50,'C');rect(37,33,38,62,'P');
   rect(49,33,61,43,'.');box(49,33,61,43,'#');set(55,43,'D');rect(48,45,62,49,'.');set(51,47,'p');set(59,47,'p');set(51,35,'L');set(59,35,'L');
-  // 마을: 집 2×2·우물은 '#', open은 '.', 개울은 'W'(set·rect는 난수를 쓰지 않음. 뒤의 설원·화산·등대·관문 코드는 이 칸을 건드리지 않는다)
-  for(const v of VILLAGES){for(const[hx,hy]of v.houses)rect(hx,hy,hx+1,hy+1,'#');if(v.well)set(v.well.x,v.well.y,'#');for(const[x,y]of v.open||[])set(x,y,'.');if(v.stream)set(v.stream.x,v.stream.y,'W')}
   // 설원
   carve(40,30,40,20);carve(40,20,52,19);carve(40,20,34,15);conv(34,19,42,27,['.'],'i');
   rect(43,2,61,17,'W');rect(48,5,57,13,'.');set(49,6,'L');set(56,6,'L');
+  // 마을: 집 2×2·우물은 '#', open은 '.', 개울은 'W'(set·rect는 난수를 쓰지 않음). 설원 carve가 서리울 집 칸을 '.'로 깎으므로 반드시 설원 블록 뒤에 둔다
+  // (carve의 R() 소비는 지도 내용과 무관해서 순서를 옮겨도 난수가 같다. 뒤의 화산·등대·관문 코드는 이 칸을 건드리지 않는다)
+  for(const v of VILLAGES){for(const[hx,hy]of v.houses)rect(hx,hy,hx+1,hy+1,'#');if(v.well)set(v.well.x,v.well.y,'#');for(const[x,y]of v.open||[])set(x,y,'.');if(v.stream)set(v.stream.x,v.stream.y,'W')}
   // 화산
   carve(30,15,22,15);carve(22,15,10,14);conv(12,13,29,19,['.','V'],'d');set(24,18,'L');set(16,18,'L');
   rect(3,1,17,12,'V');rect(5,1,15,10,'.');set(6,2,'L');set(14,2,'L');
@@ -476,10 +500,12 @@ const SPAWNS=[[['slime',9],['beetle',2]],[['scorpion',8],['slime',2],['beetle',2
 // 저장된 마을 진행(마을별): 없거나 깨졌으면 기본값. PR #13의 평평한 형식({q1,q2,shown})은 dew로 옮긴다(다음 저장부터 새 형식)
 // dew: q1 0 모름·1 받음·2 보리 귀가·3 완료 / q2 0 모름·1 받음·2 완료 / shown 무대에 보여 준 종류
 // sand: q1 0 모름·1 받음·2 완료(우물 덤불) / q2 0 모름·1 받음·2 콩이 귀가·3 완료 / cut 자른 덤불 번호
+// snow: q1 0 모름·1 받음·2 완료(김장독, 털 덧신) / q2 0 모름·1 받음·2 몽글이 귀가·3 완료 / dug 파낸 독 번호. PR #14 형식({dew,sand})이면 snow는 기본값
 function loadVil(v){const o=v&&typeof v==='object'&&!Array.isArray(v)?v:{},int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max?n:0,obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-  const d=!o.dew&&('q1'in o||'q2'in o||'shown'in o)?o:obj(o.dew),s=obj(o.sand),nTh=VILLAGES[1].thorns.length;
+  const d=!o.dew&&('q1'in o||'q2'in o||'shown'in o)?o:obj(o.dew),s=obj(o.sand),nTh=VILLAGES[1].thorns.length,w=obj(o.snow),nDig=VILLAGES[2].digs.length;
   return{dew:{q1:int(d.q1,3),q2:int(d.q2,2),shown:Array.isArray(d.shown)?d.shown.filter((t,i,a)=>t in NAME&&a.indexOf(t)===i):[]},
-         sand:{q1:int(s.q1,2),q2:int(s.q2,3),cut:Array.isArray(s.cut)?s.cut.filter((i,k,a)=>Number.isInteger(i)&&i>=0&&i<nTh&&a.indexOf(i)===k):[]}}}
+         sand:{q1:int(s.q1,2),q2:int(s.q2,3),cut:Array.isArray(s.cut)?s.cut.filter((i,k,a)=>Number.isInteger(i)&&i>=0&&i<nTh&&a.indexOf(i)===k):[]},
+         snow:{q1:int(w.q1,2),q2:int(w.q2,3),dug:Array.isArray(w.dug)?w.dug.filter((i,k,a)=>Number.isInteger(i)&&i>=0&&i<nDig&&a.indexOf(i)===k):[]}}}
 const len=(x,y)=>Math.hypot(x,y),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),rnd=(a,b)=>a+Math.random()*(b-a);
 const store={get(){try{return JSON.parse(localStorage.getItem(SAVEKEY)||'null')}catch(e){return null}},set(v){try{localStorage.setItem(SAVEKEY,JSON.stringify(v))}catch(e){}},del(){try{localStorage.removeItem(SAVEKEY)}catch(e){}}};
 
@@ -635,6 +661,10 @@ const SFX={
   thorn:t=>{hiss(t,.09,{f:3200,q:1.4,vol:.22});hiss(t+.05,.16,{f:1700,to:600,q:.9,vol:.16});tone(420,t,.05,{type:'triangle',to:240,vol:.12})}, // 마른 가시덤불 '바삭-톡'(약 0.2초): 건조한 고역 노이즈 두 겹 + 짧은 톡, thud보다 가볍고 높다
   drink:t=>{[[1175,0],[1568,.09],[1319,.19]].forEach(([f,d])=>tone(f*(1+(Math.random()-.5)*.03),t+d,.12,{to:f*1.35,vol:.1,a:.003}));tone(2349,t+.28,.3,{vol:.035,a:.01,echo:true})}, // 우물 물: 위로 튀는 물방울 세 개 + 맑은 여운(약 0.5초), 체력 회복 heart와 구분
   yip:t=>{tone(1250,t,.1,{type:'triangle',to:1700,vol:.07,a:.004});tone(1700,t+.06,.09,{type:'triangle',to:1100,vol:.05})}, // 콩이 '캥!': 올라갔다 꺾이는 짧은 울음(약 0.15초)
+  // 서리울(임시 소리 — 사운드팀이 다듬을 자리)
+  sniff:t=>{hiss(t,.06,{f:1600,q:2,vol:.06});hiss(t+.09,.06,{f:1400,q:2,vol:.05})}, // 늑대 그림자 '킁킁': 짧은 숨 노이즈 두 번, 아주 작게
+  dig:t=>{hiss(t,.15,{ft:'lowpass',f:900,vol:.25});tone(220,t+.1,.12,{type:'triangle',to:120,vol:.18});tone(1175,t+.24,.25,{vol:.04,a:.01,echo:true})}, // 김장독 '사박-툭' + 작은 반짝
+  bleat:t=>{tone(440,t,.16,{to:400,vol:.07,a:.02});tone(392,t+.15,.18,{to:349,vol:.06,a:.02})}, // 몽글이 '뿌우': 부드러운 사인파 두 음, 아래로 흐름(약 0.3초)
   die:t=>[392,330,262,196].forEach((f,i)=>tone(f,t+i*.16,.4,{type:'triangle',vol:.14})),
 };
 function sfx(name){AU.log.push(name);if(AU.log.length>300)AU.log.shift();if(!SFX[name])return; // 없는 이름은 조용히 넘어감
@@ -740,7 +770,7 @@ function die(){
   const d=curD(),at=d?d.start:P.cp; // 지하에서 쓰러지면 그 던전의 내려온 계단 앞에서
   toast('쓰러졌다… 다시 일어선다');P.hp=P.maxHp;P.x=at.x;P.y=at.y;P.vx=P.vy=0;P.inv=2;G.allies=[];G.proj=[];G.crates=G.crates.filter(c=>!c.shadow);unstick(P);
   for(const e of G.enemies)if(e.boss){e.hp=e.maxHp;e.called=false;e.x=e.hx;e.y=e.hy;e.tele=0;e.dash=0}
-  npcHomeAll();const k=npcOf('kid');if(k&&!k.path){k.go=false;k.say=null} // 걷던 보리·콩이는 집으로, 겁먹고 기다리던 보리는 다시 곁에 오면 출발 판정부터
+  npcHomeAll();for(const id of['kid','calf']){const k=npcOf(id);if(k&&!k.path){k.go=false;k.say=null}} // 걷던 보리·콩이·몽글이는 집으로, 겁먹고 기다리던 보리·몽글이는 다시 곁에 오면 출발 판정부터
 }
 function record(){
   if(G.won)return;const fp={x:P.x+P.face.x*.8,y:P.y+P.face.y*.8};let best=null,bd=1.1;
@@ -784,7 +814,7 @@ function lightBeacon(r){
   G.lit[r]=true;sfx('beacon');impact(.15,{slow:.8,vib:[30,60,30]});P.maxHp=calcMaxHp();P.hp=P.maxHp;const b=BEACON[r];P.cp={x:b.x+.5,y:b.y+1.6};G.shake=.3;burst(b.x+.5,b.y+.5,'#ffd27a',40);
   if(r<3){toast('등대에 불이 붙었다! 관문이 열렸다');hint('gate'+r,`<b>${REG[r+1].n}</b>으로 가는 관문이 열렸어요. 미니맵의 초록 점을 찾아가세요. 최대 체력도 늘었어요!<br><b>미니맵을 누르면</b> 큰 지도가 열리고, 불 밝힌 등대로 순간이동할 수 있어요.`)}
   saveGame();drawMiniBase();
-  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`레벨 ${G.lv} · 기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 땅속 보물 ${DUNGEONS.filter(d=>G.dg[d.id].prize).length}/${DUNGEONS.length} · 플레이 시간 ${Math.floor(G.time/60)}분 · 마을 부탁 ${(G.vil.dew.q1===3)+(G.vil.dew.q2===2)+(G.vil.sand.q1===2)+(G.vil.sand.q2===3)}/4`;$('end').classList.add('on')},2200)}
+  if(r===3){G.won=true;toast('마지막 등대가 타올랐다!');setTimeout(()=>{$('endTxt').textContent=`레벨 ${G.lv} · 기록한 그림자 ${G.rec.length}종 · 금빛 열매 ${G.gold.length}/${GOLD.length} · 땅속 보물 ${DUNGEONS.filter(d=>G.dg[d.id].prize).length}/${DUNGEONS.length} · 플레이 시간 ${Math.floor(G.time/60)}분 · 마을 부탁 ${(G.vil.dew.q1===3)+(G.vil.dew.q2===2)+(G.vil.sand.q1===2)+(G.vil.sand.q2===3)+(G.vil.snow.q1===2)+(G.vil.snow.q2===3)}/6`;$('end').classList.add('on')},2200)}
 }
 function eatGold(g){
   if(G.won||G.gold.includes(g.id))return;G.gold.push(g.id);G.seen['g_'+g.id]=1;const n=G.gold.length;
@@ -816,24 +846,25 @@ function eatPrize(i){const d=DUNGEONS[i],s=G.dg[d.id];if(s.prize)return;s.prize=
   P.maxHp=calcMaxHp();P.hp=P.maxHp;toast((d.prizeN||'뿌리 열매')+'! 최대 체력 +1'+xpTag(XPPRIZE));impact(.12,{slow:.6,vib:[20,40,60]});sfx(SFX.grow?'grow':'beacon');
   burst(d.prize.x+.5,d.prize.y+.5,'#ffd27a',30);saveGame();gainXp(XPPRIZE)}
 
-// =================== 마을 (이슬골·모래샘: 대화·부탁) ===================
+// =================== 마을 (이슬골·모래샘·서리울: 대화·부탁) ===================
 // 로직만: 말풍선 그리기는 overlay(), 모형은 buildLevel()·render(). 대화·걷기·무대·우물 판정은 지상(G.under<0)에서만
 // NPC 상태: say={lines:[{s,ev?}],i,t,…}(지금 보이는 대사), path=걷는 중인 칸 중심 목록(보리·콩이), go=출발 준비(보리)
 // vid=마을 id, home=집 자리, type=모형·그림 키, noRec=기록하려 할 때 문구. NPC id는 마을끼리 겹치지 않는다
-const lostNow=id=>id==='kid'?G.vil.dew.q1<2:id==='fox'?G.vil.sand.q2<2:false;
+const lostNow=id=>id==='kid'?G.vil.dew.q1<2:id==='fox'?G.vil.sand.q2<2:id==='calf'?G.vil.snow.q2<2:false;
 function makeNpcs(){const out=[];for(const v of VILLAGES)for(const d of v.npcs){const p=d.lost&&lostNow(d.id)?d.lost:d;
   out.push({id:d.id,vid:v.id,n:d.n,type:d.art||d.id,noRec:d.noRec||null,home:{x:d.x,y:d.y},x:p.x,y:p.y,hx:p.x,r:.3,dir:{x:0,y:1},moved:false,say:null,path:null,go:false,alt:false})}return out}
 const npcOf=id=>G.npcs.find(n=>n.id===id);
 const kidHomePos=()=>VILLAGE.npcs.find(d=>d.id==='kid');
 const foxHomePos=()=>VILLAGES[1].npcs.find(d=>d.id==='fox');
+const calfHomePos=()=>VILLAGES[2].npcs.find(d=>d.id==='calf');
 // 길 잃은 채 제자리에 있는 NPC(보리·콩이): CALL_R에서 먼저 부른다
 const isLost=n=>!n.path&&lostNow(n.id);
-const walkerOf=n=>npcOf(n.vid==='sand'?'fox':'kid');
+const walkerOf=n=>npcOf(n.vid==='sand'?'fox':n.vid==='snow'?'calf':'kid');
 const lineDur=s=>Math.max(2.6,Math.min(5,1.4+.08*s.length));
 // 걷던 NPC(보리·콩이)를 집 자리로(땅속 들어가기·쓰러짐)
 function npcHomeAll(){for(const n of G.npcs){if(!n.path)continue;n.path=null;n.x=n.home.x;n.y=n.home.y;n.moved=false;n.say=null}}
 // 지금 상태(G.vil·개울·기록)에 맞는 대사 줄 목록
-function talkLines(n){if(n.vid==='sand')return sandLines(n);const V=G.vil.dew;
+function talkLines(n){if(n.vid==='sand')return sandLines(n);if(n.vid==='snow')return snowLines(n);const V=G.vil.dew;
   if(n.id==='elder'){
     if(V.q1===0)return[{s:'어서 와요, 이슬골에.'},{s:'손녀 보리가 산딸기를 따러 강 건너 숲에 갔는데, 아직 안 와요.'},{s:'서쪽 덤불숲 쪽이었어요. 혹시 보면 데려와 줄래요?',ev:'q1'}];
     if(V.q1===1)return[{s:'보리는 강 건너 서쪽 덤불숲에 있을 거예요. 지도에 분홍 표시를 해 두었어요.'}];
@@ -872,6 +903,29 @@ function sandLines(n){const S=G.vil.sand,sc=G.rec.includes('scorpion');
   if(S.q2===1)return[{s:'남쪽 선인장 숲, 금빛이 반짝이던 근처에서 여우 울음을 들었어요.'}];
   if(!templeOpen())return[{s:'사원 앞 발판 두 개는 그림자 두 개로 함께 눌러야 문이 열린대요.'}];
   return[{s:'덤불도 걷히고 여우도 돌아오고, 장사가 잘되겠어요!'}]}
+function snowLines(n){const S=G.vil.snow,wf=G.rec.includes('wolf');
+  if(n.id==='grandma'){
+    if(S.q1===0)return[{s:'어이구, 눈길에 잘 왔네.'},{s:'마당에 김장독 셋을 묻었는데, 눈이 덮여서 자리를 잊었지 뭐야.'},
+      wf?{s:'늑대 코라면 냄새로 찾을 텐데… 그림자 늑대, 불러 줄 수 있겠나?',ev:'wq1'}:{s:'늑대 코라면 찾을 텐데. 얼음판의 눈늑대를 물리치고 불씨를 기록해 오렴.',ev:'wq1'}];
+    if(S.q1===1)return[{s:wf?'마당 한가운데서 늑대 그림자를 꺼내 보렴. 코가 알아서 찾아갈 게야.':'눈늑대는 서쪽 얼음판에 살아. 물리치면 보랏빛 불씨가 남는단다.'}];
+    n.alt=!n.alt;return[{s:n.alt?'덧신 따뜻하지? 얼음판도 이제 겁나지 않을 게다.':G.lit[2]?'등대가 켜지니 밤눈이 포근하게 내리네.':'호수 섬 등대가 꺼진 뒤로 눈보라가 잦아.'}]}
+  if(n.id==='herder'){
+    if(S.q2===0)return[{s:'혹시 아기 순록 못 봤어요? 이름은 몽글이예요.'},{s:'눈보라에 놀라서 서쪽 얼음판으로 달아났어요.'},{s:'늑대가 무서워 꼼짝 못 하고 있을 거예요. 데려와 주세요!',ev:'wq2'}];
+    if(S.q2===1)return[{s:'서쪽 얼음판이요! 지도에 분홍 표시를 해 뒀어요.'}];
+    if(S.q2===2)return npcOf('calf').path?[{s:'저기 방울 소리! 몽글이예요!',wait:true}]:[{s:'몽글아! 춥지 않았어?'},{s:'정말 고마워요. 이건 고마움의 표시예요.',ev:'wr2'}];
+    n.alt=!n.alt;return[{s:n.alt?'몽글이가 그림자 늑대는 하나도 안 무섭대요.':'봄이 오면 몽글이 뿔도 자랄 거예요.'}]}
+  if(n.id==='calf'){
+    if(S.q2<2){if(n.go)return[{s:VTXT3.fear}];
+      if(dist(n,P)<TALK_R)return[{s:'뿌? (코를 킁킁거려요)'},{s:'(용기를 내 마을 쪽으로 걸어가요)',ev:'calfGo'}];
+      return[{s:'뿌우… 뿌우…'}]}
+    n.alt=!n.alt;return[{s:n.alt?'(한결 곁에서 방울을 딸랑여요)':'뿌우!'}]}
+  // 너울: 부탁 없는 길잡이. 처음 뒤에는 맞는 줄 하나만
+  if(!G.seen.v3fisher)return[{s:'어서 와요. 얼음낚시꾼 너울이에요.',ev:'v3f'},{s:'설원에선 늑대 코가 제일이래요. 그림자라도요!'}];
+  if(!wf)return[{s:'눈늑대는 물리치면 보랏빛 불씨를 남겨요. 바라보고 기록해 두세요.'}];
+  if(S.q2===1)return[{s:'몽글이 울음이 서쪽 얼음판에서 들렸어요. 미끄러우니 조심해요.'}];
+  if(!G.lit[2])return[{s:'등대 섬엔 물가에서 상자 그림자로 물을 메우며 건너가요. 네 칸이면 닿아요.'}];
+  if(!G.dg.snow?.prize)return[{s:'서리 딸기 나무 뒤 숲 틈에서 보랏빛이 새어 나와요.'}];
+  return[{s:'김장독도 찾고 몽글이도 오고, 오늘은 고기도 잘 낚이겠어요.'}]}
 function startSay(n,lines,o={}){n.say={lines,i:0,t:0,...o};sayLine(n)}
 // 줄이 시작될 때 한 번: 소리 + 사건(ev)
 function sayLine(n){const L=n.say.lines[n.say.i];sfx('bub');if(L.ev)vilEvent(n,L.ev)}
@@ -886,7 +940,15 @@ function vilEvent(n,ev){const V=G.vil.dew,S=G.vil.sand;
   else if((ev==='sq2'||ev==='sq2auto')&&S.q2===0){S.q2=1;toast('새 부탁: 콩이 찾기');sfx('pin');if(ev==='sq2')hint('sq2',VTXT2.hint.sq2);else G.seen.sq2=1;saveGame()}
   else if(ev==='foxGo'&&S.q2<2&&S.cut.includes(SQ.foxThorn))foxGo(n);
   else if(ev==='sr2'&&S.q2===2&&!npcOf('fox').path){S.q2=3;toast('부탁 완료: 콩이 찾기'+xpTag(SQ.xp2));sfx('quest');saveGame();gainXp(SQ.xp2);P.hp=P.maxHp}
-  else if(ev==='v2t'&&!G.seen.v2trader){G.seen.v2trader=1;saveGame()}}
+  else if(ev==='v2t'&&!G.seen.v2trader){G.seen.v2trader=1;saveGame()}
+  else snowEvent(n,ev)}
+// 서리울 사건
+function snowEvent(n,ev){const W_=G.vil.snow;
+  if((ev==='wq1'||ev==='wq1auto')&&W_.q1===0){W_.q1=1;toast('새 부탁: 김장독 찾기');sfx('pin');if(ev==='wq1'){const wf=G.rec.includes('wolf');hint(wf?'wq1':'wq1no',wf?VTXT3.hint.wq1:VTXT3.hint.wq1no)}else G.seen.wq1=1;saveGame()}
+  else if((ev==='wq2'||ev==='wq2auto')&&W_.q2===0){W_.q2=1;toast('새 부탁: 몽글이 데려오기');sfx('pin');if(ev==='wq2')hint('wq2',VTXT3.hint.wq2);else G.seen.wq2=1;saveGame()}
+  else if(ev==='calfGo'&&W_.q2<2)n.go=true;
+  else if(ev==='wr2'&&W_.q2===2&&!npcOf('calf').path){W_.q2=3;toast('부탁 완료: 몽글이 데려오기'+xpTag(WQ.xp2));sfx('quest');saveGame();gainXp(WQ.xp2);P.hp=P.maxHp}
+  else if(ev==='v3f'&&!G.seen.v3fisher){G.seen.v3fisher=1;saveGame()}}
 // NPC 칸 → 집 칸 4방향 BFS(출발할 때 한 번). 칸 글자·닫힌 문·자르지 않은 덤불만 막힘(상자 그림자·적은 무시). 길이 없으면 null
 function npcPath(n,h){const sx=Math.floor(n.x),sy=Math.floor(n.y),tx=Math.floor(h.x),ty=Math.floor(h.y),s=sy*W+sx,g=ty*W+tx;
   const bad=(x,y)=>{const c=tile(x,y);return KID_BLOCK.includes(c)||(c==='D'&&!doorOpen(G.doors.find(d=>d.x===x&&d.y===y)))||thornAt(x,y)};
@@ -900,6 +962,9 @@ function kidGo(k){G.vil.dew.q1=2;k.go=false;if(k.say?.fear)k.say=null;const p=np
 // 콩이 출발: 적 겁먹음 판정 없음(여우는 빠르고 적은 NPC를 노리지 않음)
 function foxGo(f){G.vil.sand.q2=2;const p=npcPath(f,f.home);
   if(p)f.path=p;else{f.x=f.home.x;f.y=f.home.y}toast('콩이가 집으로 달려가요');sfx('yip');saveGame()}
+// 몽글이 출발: 둘레 CALF_SAFE 안에 적이 없을 때(snowTick이 판정)
+function calfGo(c){G.vil.snow.q2=2;c.go=false;if(c.say?.fear)c.say=null;const p=npcPath(c,c.home);
+  if(p)c.path=p;else{c.x=c.home.x;c.y=c.home.y}toast('몽글이가 집으로 걸어가요');sfx('bleat');saveGame()}
 // 충돌 없이 칸 중심을 따라 spd로
 function npcWalk(k,dt,spd){let step=spd*dt;const ox=k.x,oy=k.y;
   while(step>0&&k.path.length){const p=k.path[0],dx=p.x-k.x,dy=p.y-k.y,d=len(dx,dy);if(d<=step){k.x=p.x;k.y=p.y;step-=d;k.path.shift()}else{k.x+=dx/d*step;k.y+=dy/d*step;step=0}}
@@ -943,9 +1008,25 @@ function cutThorn(v,i){const S=G.vil[v.id];if(S.cut.includes(i))return;S.cut.pus
 // 우물 덤불을 모두 걷은 순간(대화 없이): 받기 전이어도 바로 완료
 function wellDone(){const S=G.vil.sand,k=npcOf('keeper');S.q1=2;toast('부탁 완료: 우물 덤불 걷기'+xpTag(SQ.xp1));sfx('quest');hint('swell',VTXT2.hint.swell);
   if(k&&dist(k,P)<8)startSay(k,[{s:'허허, 덤불이 다 걷혔구먼!'},{s:'목마르면 언제든 우물가에 서 있게나.'}],{keep:true});saveGame();gainXp(SQ.xp1)}
-function villageTick(dt){dewTick(dt);sandTick(dt);
+// 서리울만의 일: 힌트·몽글이 겁먹음·출발·걷기(얼음 위는 느리게)
+function snowTick(dt){const S=G.vil.snow,v=VILLAGES[2],calf=npcOf('calf'),lost=S.q2<2&&!calf.path;
+  if(calf.path){const ice=tile(Math.floor(calf.x),Math.floor(calf.y))==='i';npcWalk(calf,dt,ice?CALF_ICE:CALF_SPD);calf.ice=ice&&!!calf.path}else{calf.moved=false;calf.ice=false}
+  if(Math.abs(P.x-v.c.x)>18||Math.abs(P.y-v.c.y)>18)return; // 몽글이 길 잃은 자리(34.5,24.5)까지 들어가게 조금 넓게
+  if(hintT<=0&&Math.hypot(P.x-v.c.x,P.y-v.c.y)<5)hint('village_snow',VTXT3.hint.village);
+  if(lost&&hintT<=0&&dist(calf,P)<9)hint('wcall',VTXT3.hint.wcall);
+  // 몽글이 출발: 「용기를 내…」가 시작된 뒤, 둘레 CALF_SAFE 안에 적이 없을 때
+  if(calf.go&&lost){if(G.enemies.some(e=>dist(e,calf)<CALF_SAFE)){if(!calf.say?.fear&&dist(calf,P)<CALL_R)startSay(calf,[{s:VTXT3.fear}],{fear:true});if(dist(calf,P)<CALL_R)hint('wfear',VTXT3.hint.wfear)}else calfGo(calf)}}
+// 김장독 파냄(늑대 그림자만): 저장되어 다시 묻히지 않는다. 지도·solid()는 바뀌지 않음
+function digUp(v,i){const S=G.vil[v.id];if(S.dug.includes(i))return;S.dug.push(i);
+  const[x,y]=v.digs[i],n=S.dug.length;burst(x+.5,y+.5,'#f4f8ff',14);sfx('dig');fx(x+.5,y+.5,`김장독 ${n}/${v.digs.length}`,'#ffb84d',true);
+  if(n>=v.digs.length&&S.q1<2)potsDone();else if(S.q1===0)vilEvent(npcOf('grandma'),'wq1auto');
+  saveGame()}
+// 김장독을 모두 찾은 순간(대화 없이): 받기 전이어도 바로 완료, 털 덧신
+function potsDone(){const S=G.vil.snow,g=npcOf('grandma');S.q1=2;toast('부탁 완료: 김장독 찾기'+xpTag(WQ.xp1));sfx('quest');hint('wboots',VTXT3.hint.wboots);
+  if(g&&dist(g,P)<8)startSay(g,[{s:'어머나, 셋 다 찾았구나!'},{s:'내가 뜬 털 덧신이야. 얼음 위에서 덜 미끄러질 게다.'}],{keep:true});saveGame();gainXp(WQ.xp1)}
+function villageTick(dt){dewTick(dt);sandTick(dt);snowTick(dt);
   for(const n of G.npcs){
-    if(Math.abs(n.x-P.x)>16||Math.abs(n.y-P.y)>16){n.say=null;continue} // 다른 마을 사람은 건너뜀(두 마을은 55칸 떨어져 있음)
+    if(Math.abs(n.x-P.x)>16||Math.abs(n.y-P.y)>16){n.say=null;continue} // 다른 마을 사람은 건너뜀(마을끼리는 30칸 넘게 떨어져 있음)
     const d=dist(n,P),far=isLost(n),r=far?CALL_R:TALK_R;
     if(!n.path&&d<4&&d>1e-3)n.dir={x:(P.x-n.x)/d,y:(P.y-n.y)/d};
     if(!n.path&&d<NPC_PUSH&&d>1e-4){const nx=n.x+(P.x-n.x)/d*NPC_PUSH,ny=n.y+(P.y-n.y)/d*NPC_PUSH;if(!blocked(nx,ny,P.r)){P.x=nx;P.y=ny}} // 겹치면 플레이어만 밀어냄
@@ -954,16 +1035,19 @@ function villageTick(dt){dewTick(dt);sandTick(dt);
       // 콩이: 곁에서 울던 중에 덤불이 잘리면 다 운 뒤 새 줄(출발)로
       const stale=n.id==='fox'&&far&&done&&d<TALK_R&&G.vil.sand.cut.includes(SQ.foxThorn)&&!s.lines.some(l=>l.ev);
       if((d>r+.8&&(!s.keep||done))||(far&&s.far&&d<TALK_R)||(s.wait&&!walkerOf(n).path)||(n.path&&done)||stale)n.say=null}
-    if(!n.say&&d<r&&!n.path){if(far)vilEvent(n,n.id==='fox'?'sq2auto':'q1auto');const lines=talkLines(n);startSay(n,lines,{far:far&&d>=TALK_R,wait:!!lines[0].wait,fear:far&&n.go})}}
+    if(!n.say&&d<r&&!n.path){if(far)vilEvent(n,n.id==='fox'?'sq2auto':n.id==='calf'?'wq2auto':'q1auto');const lines=talkLines(n);startSay(n,lines,{far:far&&d>=TALK_R,wait:!!lines[0].wait,fear:far&&n.go})}}
   stageTick()}
 // 큰 지도·도움말 부탁 칸(이슬골 줄 다음에 모래샘 줄)
-function questHtml(){const V=G.vil.dew,S=G.vil.sand,r=[];
+function questHtml(){const V=G.vil.dew,S=G.vil.sand,Wn=G.vil.snow,r=[];
   if(V.q1===1)r.push('부탁 · <b>보리 찾기</b>: 강 건너 서쪽 덤불숲(분홍 표시)');else if(V.q1===2)r.push('부탁 · <b>보리 찾기</b>: 보리가 돌아왔어요. 다솜 할머니께 가 보세요');else if(V.q1===3)r.push('보리 찾기 · 완료');
   if(V.q2===1)r.push(`부탁 · <b>그림자 무대</b>: 서로 다른 그림자 ${Math.min(V.shown.length,VQ.need2)}/${VQ.need2}`);else if(V.q2===2)r.push(`그림자 무대 · 완료 (보여 준 그림자 ${V.shown.length}/${Object.keys(NAME).length})`);
   const wn=SQ.wellThorns.filter(k=>S.cut.includes(k)).length;
   if(S.q1===1)r.push(`부탁 · <b>우물 덤불 걷기</b>: 모래샘 우물 둘레 덤불 ${wn}/${SQ.wellThorns.length} (전갈 그림자)`);else if(S.q1===2)r.push('우물 덤불 걷기 · 완료');
   if(S.q2===1)r.push('부탁 · <b>콩이 찾기</b>: 모래샘 남쪽 선인장 숲(분홍 표시)');else if(S.q2===2)r.push('부탁 · <b>콩이 찾기</b>: 콩이가 돌아왔어요. 단비에게 가 보세요');else if(S.q2===3)r.push('콩이 찾기 · 완료');
   if(G.visited[1]&&!S.q1&&!S.q2)r.push('사막 광장 남쪽 마을 <b>모래샘</b>에도 들러 보세요.');
+  if(Wn.q1===1)r.push(`부탁 · <b>김장독 찾기</b>: 서리울 마당에 묻힌 독 ${Wn.dug.length}/${VILLAGES[2].digs.length} (늑대 그림자)`);else if(Wn.q1===2)r.push('김장독 찾기 · 완료 (털 덧신)');
+  if(Wn.q2===1)r.push('부탁 · <b>몽글이 데려오기</b>: 서리울 서쪽 얼음판(분홍 표시)');else if(Wn.q2===2)r.push('부탁 · <b>몽글이 데려오기</b>: 몽글이가 돌아왔어요. 한결에게 가 보세요');else if(Wn.q2===3)r.push('몽글이 데려오기 · 완료');
+  if(G.visited[2]&&!Wn.q1&&!Wn.q2)r.push('설원 호숫가 마을 <b>서리울</b>에도 들러 보세요.');
   return r.length?r.join('<br>'):'부탁 · 아직 없어요. 시작한 빈터 북쪽 마을 <b>이슬골</b>에 들러 보세요.'}
 
 // =================== 갱신 ===================
@@ -977,7 +1061,8 @@ function update(dt){
   const m=len(mx,my),moving=m>.15&&!G.won&&isFinite(m);if(moving){mx/=Math.max(1,m);my/=Math.max(1,m)}else{mx=my=0}
   if(moving){const l=len(mx,my)||1;P.face={x:mx/l,y:my/l}}
   const spd=3.6*(P.block?.45:1),onIce=tile(Math.floor(P.x),Math.floor(P.y))==='i';
-  if(onIce){P.vx+=mx*7*dt;P.vy+=my*7*dt;const v=len(P.vx,P.vy);if(v>4.5){P.vx*=4.5/v;P.vy*=4.5/v}P.vx*=1-.55*dt;P.vy*=1-.55*dt}else{P.vx=mx*spd;P.vy=my*spd}
+  const ig=G.under<0&&G.vil.snow.q1===2?ICE_GRIP:ICE_BASE; // 털 덧신(서리울 부탁 ① 보상): 지상 얼음에서 덜 미끄러짐
+  if(onIce){P.vx+=mx*ig.acc*dt;P.vy+=my*ig.acc*dt;const v=len(P.vx,P.vy);if(v>4.5){P.vx*=4.5/v;P.vy*=4.5/v}P.vx*=1-ig.damp*dt;P.vy*=1-ig.damp*dt}else{P.vx=mx*spd;P.vy=my*spd}
   const ox_=Math.floor(P.x),oy_=Math.floor(P.y); // 이번 이동 전의 칸(계단에 걸어 들어왔는지 판정)
   P.moving=len(P.vx,P.vy)>.2;if(len(P.vx,P.vy)>.01)moveEnt(P,P.vx*dt,P.vy*dt);
   // 땅속 계단: 발 칸이 계단 칸이면 층을 바꾼다. 도착 직후엔 stairLock으로 막고, 계단 칸을 벗어나면 풀린다.
@@ -1078,19 +1163,36 @@ function thornTick(a,b,dt){let best=null,bd=THORN_SEE;a.skip=a.skip||{};
   const dx=gx-a.x,dy=gy-a.y,d=len(dx,dy)||1,st=Math.min(b.spd*1.6*dt,d);moveEnt(a,dx/d*st,dy/d*st);a.dir={x:dx/d,y:dy/d};
   if(Math.hypot(a.x-a.stX,a.y-a.stY)>.1){a.stT=0;a.stX=a.x;a.stY=a.y}else if((a.stT+=dt)>THORN_STUCK){a.skip[best.key]=G.time+THORN_SKIP;a.tk=null}
   return true}
-// 전갈 그림자 칸 → 덤불 (tx,ty)의 4방향 옆 칸까지 BFS(둘레 7칸 안). 이미 옆 칸이면 [], 길이 없으면 null
-function thornRoute(a,tx,ty){const sx=Math.floor(a.x),sy=Math.floor(a.y),goal=(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)===1;if(goal(sx,sy))return[];
+// 그림자 칸 → 목표 칸 (tx,ty) BFS(둘레 7칸 안). onCell=false면 4방향 옆 칸까지(덤불), true면 그 칸까지(묻힌 독). 이미 닿았으면 [], 길이 없으면 null
+function thornRoute(a,tx,ty,onCell=false){const sx=Math.floor(a.x),sy=Math.floor(a.y),goal=onCell?(x,y)=>x===tx&&y===ty:(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)===1;if(goal(sx,sy))return[];
   const R=7,N=2*R+1,id=(x,y)=>(y-sy+R)*N+(x-sx+R),s0=id(sx,sy),prev=new Int16Array(N*N).fill(-1),q=[[sx,sy]];prev[s0]=s0;
   for(let i=0;i<q.length;i++){const[cx,cy]=q[i];
     if(goal(cx,cy)){const path=[];for(let k=id(cx,cy);k!==s0;k=prev[k])path.push({x:k%N+sx-R+.5,y:((k/N)|0)+sy-R+.5});path.push({x:sx+.5,y:sy+.5});return path.reverse()}
     for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=cx+dx,ny=cy+dy;if(Math.abs(nx-sx)>R||Math.abs(ny-sy)>R)continue;const ni=id(nx,ny);if(prev[ni]!==-1||solid(nx,ny))continue;prev[ni]=id(cx,cy);q.push([nx,ny])}}
   return null}
+// 늑대 그림자의 특기 「킁킁 파기」: DIG_SEE칸 안의 파내지 않은 묻힌 독을 찾아가 그 칸 중심에서 DIG_T초 동안 판다(지상만). 할 일이 있으면 true
+// 길은 thornRoute(onCell)로 목표가 바뀔 때 한 번. THORN_STUCK초 동안 0.1칸도 못 움직이면 그 자리는 THORN_SKIP초 건너뜀(덤불과 같은 상수)
+function digTick(a,b,dt){let best=null,bd=DIG_SEE;a.skip=a.skip||{};
+  for(const v of VILLAGES)(v.digs||[]).forEach(([x,y],i)=>{const key='dig'+v.id+i;if(G.vil[v.id].dug.includes(i)||(a.skip[key]||0)>G.time)return;const d=Math.hypot(x+.5-a.x,y+.5-a.y);if(d<bd){bd=d;best={v,i,x,y,key}}});
+  if(!best){a.dk=null;a.dig=false;return false}
+  if(a.dk!==best.key){a.dk=best.key;a.digT=0;a.dig=false;a.stT=0;a.stX=a.x;a.stY=a.y;a.route=thornRoute(a,best.x,best.y,true)}
+  const cx=best.x+.5,cy=best.y+.5;
+  if(Math.hypot(cx-a.x,cy-a.y)<.3){const t0=a.digT;a.digT+=dt;a.dig=true;
+    for(const k of[0,.4])if(t0<=k&&a.digT>k){fx(cx,cy,'킁킁','#c9bfff');sfx('sniff')} // 0초·0.4초 킁킁, 0.8초 파박!
+    if(t0<.8&&a.digT>=.8)fx(cx,cy,'파박!','#ffffff');
+    if(a.digT>=DIG_T){a.dk=null;a.dig=false;digUp(best.v,best.i)}return true}
+  a.dig=false;let gx=cx,gy=cy;
+  if(a.route?.length){if(Math.hypot(a.route[0].x-a.x,a.route[0].y-a.y)<.12)a.route.shift();if(a.route.length){gx=a.route[0].x;gy=a.route[0].y}}
+  const dx=gx-a.x,dy=gy-a.y,d=len(dx,dy)||1,st=Math.min(b.spd*1.15*dt,d);moveEnt(a,dx/d*st,dy/d*st);a.dir={x:dx/d,y:dy/d};
+  if(Math.hypot(a.x-a.stX,a.y-a.stY)>.1){a.stT=0;a.stX=a.x;a.stY=a.y}else if((a.stT+=dt)>THORN_STUCK){a.skip[best.key]=G.time+THORN_SKIP;a.dk=null}
+  return true}
 function allyAI(a,dt){
   knock(a,dt);a.moved=false;a.cd-=dt;a.spawn=Math.min(1,(a.spawn||0)+dt*4);a.life-=dt*(isDark(a.x,a.y)?1/6:1/20);
   if(a.life<=0){G.allies=G.allies.filter(o=>o!==a);burst(a.x,a.y,'#8f7cff',10);return}
   // 8칸 안 가장 가까운 적에게 다가감(얼음 우리 동굴 미끼 퍼즐이 이 규칙을 씀)
   const b=T[a.type];let t=null,td=8;for(const e of G.enemies){const d=dist(a,e);if(d<td){td=d;t=e}}
   if(a.type==='scorpion'&&G.under<0&&thornTick(a,b,dt))return; // 전갈 그림자: 가시덤불이 적보다 먼저
+  if(a.type==='wolf'&&G.under<0&&digTick(a,b,dt))return; // 늑대 그림자: 묻힌 김장독이 적보다 먼저
   if(a.type==='spirit'){
     // 꺼진 화로가 남은 던전: 7칸 안에 막힘 없이 보이는 화로를 적보다 먼저 제자리에서 쏜다. 벽 너머 적은 무시
     const un=G.braziers.filter(b=>!b.lit);
@@ -1223,6 +1325,35 @@ function buildChar(type){
       mk(SPH,eye,-.05,.41,.3,.02),mk(SPH,eye,.05,.41,.3,.02));
     for(const sx of[-1,1]){const e=mk(CONE,fur,sx*.08,.56,.18,.06,.22,.03);e.rotation.z=-sx*.35;const ei=mk(CONE,pink,sx*.08,.55,.195,.035,.16,.01);ei.rotation.z=-sx*.35;body.add(e,ei)}
     const tl=mk(CONE,fur,0,.3,-.3,.07,.26,.07);tl.rotation.x=-2.1;const tt=mk(SPH,M('#5a4030',{r:.9}),0,.36,-.42,.05);body.add(tl,tt);
+  }else if(type==='village3-grandma'){ // 봉순 할머니(서리울): 둥근 몸, 진분홍 털 숄, 남색 치마, 방울 달린 흰 털모자, 호박색 털실 뭉치
+    const skin=M('#f0c9a0',{r:.6}),wh=M('#f4f8ff',{r:.95}),eye=M('#141824');
+    body.add(mk(CONE,M('#3e4a7a',{r:.85}),0,.3,0,.3,.6,.3),mk(SPH,M('#c0506a',{r:.95}),0,.55,0,.27,.18,.25),mk(SPH,skin,0,.76,.04,.16),
+      mk(SPH,wh,0,.83,0,.17,.12,.17),mk(CYL,wh,0,.8,0,.175,.05,.175),mk(SPH,wh,0,.97,0,.06),
+      mk(SPH,eye,-.055,.76,.185,.022,.03,.02),mk(SPH,eye,.055,.76,.185,.022,.03,.02),mk(SPH,M('#ff9a9a'),-.09,.71,.16,.028,.016,.01),mk(SPH,M('#ff9a9a'),.09,.71,.16,.028,.016,.01),
+      mk(SPH,M('#ffb84d',{r:.9}),.13,.45,.2,.07));
+  }else if(type==='village3-herder'){ // 한결(순록지기 소년): 하늘색 누빔 외투, 크림색 털 테 두른 갈색 귀덮개 모자, 호박색 목도리, 작은 방울 줄
+    const skin=M('#f5cfa3',{r:.6}),brown=M('#8a5f3c',{r:.85}),dark=M('#3b3048'),eye=M('#141824'),coat=M('#5f8fc8',{r:.8});
+    parts.legL=mk(CYL,dark,-.07,.1,0,.05,.2,.05);parts.legR=mk(CYL,dark,.07,.1,0,.05,.2,.05);
+    body.add(parts.legL,parts.legR,mk(CYL,coat,0,.32,0,.17,.26,.15),mk(CYL,M('#4a78b0',{r:.8}),0,.27,0,.175,.02,.155),mk(CYL,M('#4a78b0',{r:.8}),0,.37,0,.175,.02,.155),
+      mk(CYL,M('#ffb84d',{r:.9}),0,.46,0,.15,.05,.13),mk(SPH,skin,0,.58,0,.16),mk(SPH,brown,0,.64,-.01,.17,.12,.17),mk(CYL,M('#e8e0d0',{r:1}),0,.62,0,.175,.035,.175),
+      mk(SPH,brown,-.15,.54,0,.04,.07,.05),mk(SPH,brown,.15,.54,0,.04,.07,.05),
+      mk(SPH,eye,-.055,.57,.15,.022,.03,.02),mk(SPH,eye,.055,.57,.15,.022,.03,.02),mk(SPH,M('#ff9a9a'),-.09,.52,.13,.028,.016,.01),mk(SPH,M('#ff9a9a'),.09,.52,.13,.028,.016,.01),
+      mk(CYL,brown,.2,.28,.08,.008,.16,.008),mk(SPH,M('#ffb84d',{e:'#ffb84d',ei:.3,r:.4}),.2,.19,.08,.03));
+  }else if(type==='village3-fisher'){ // 너울(얼음낚시꾼): 짙은 초록 두꺼운 외투, 회색 털 목도리, 보라 찌 달린 짧은 낚싯대, 허리에 작은 나무 통
+    const skin=M('#f2cba4',{r:.6}),eye=M('#141824'),wood=M('#6b4a2b',{r:.8});
+    body.add(mk(CONE,M('#3f6a55',{r:.9}),0,.36,0,.27,.72,.27),mk(CYL,M('#a8b0bc',{r:1}),0,.63,0,.16,.07,.16),mk(SPH,skin,0,.75,0,.14),mk(SPH,M('#4a3a30',{r:.9}),0,.8,-.02,.145,.1,.145),
+      mk(SPH,eye,-.05,.74,.13,.02,.028,.02),mk(SPH,eye,.05,.74,.13,.02,.028,.02),mk(CYL,M('#8a6238',{r:.85}),-.2,.3,.08,.07,.1,.07));
+    const rod=mk(CYL,wood,.27,.55,.12,.012,.5,.012);rod.rotation.z=-.5;const fl=mk(SPH,M('#8f7cff',{e:'#8f7cff',ei:.5,r:.4}),.39,.78,.12,.03);body.add(rod,fl);
+  }else if(type==='village3-calf'){ // 몽글이(아기 순록): 연갈색 낮은 타원 몸, 크림색 배·엉덩이, 등에 흰 점, 가지 없는 뿔 혹, 까만 코, 호박색 방울 목걸이
+    const fur=M('#b08a64',{r:.9}),cr=M('#f0e2c8',{r:.9}),wh=M('#ffffff',{r:.9}),eye=M('#141824'),horn=M('#e8d8b8',{r:.7});
+    parts.legL=mk(CYL,fur,-.08,.11,.14,.035,.22,.035);parts.legR=mk(CYL,fur,.08,.11,.14,.035,.22,.035);
+    body.add(parts.legL,parts.legR,mk(CYL,fur,-.08,.11,-.14,.035,.22,.035),mk(CYL,fur,.08,.11,-.14,.035,.22,.035),
+      mk(SPH,fur,0,.32,0,.15,.13,.25),mk(SPH,cr,0,.27,.02,.11,.07,.19),mk(SPH,cr,0,.34,-.22,.08),
+      mk(SPH,wh,-.06,.44,.04,.025),mk(SPH,wh,.05,.44,-.05,.025),mk(SPH,wh,-.03,.43,-.12,.022),mk(SPH,wh,.06,.43,.1,.02),
+      mk(SPH,fur,0,.5,.25,.11),mk(SPH,cr,0,.46,.34,.065,.05,.06),mk(SPH,eye,0,.47,.39,.025),mk(SPH,eye,-.05,.53,.33,.02),mk(SPH,eye,.05,.53,.33,.02),
+      mk(CYL,horn,-.04,.63,.23,.02,.07,.02),mk(CYL,horn,.04,.63,.23,.02,.07,.02),
+      mk(CYL,M('#8a5f3c',{r:.8}),0,.41,.24,.08,.025,.08),mk(SPH,M('#ffb84d',{e:'#ffb84d',ei:.3,r:.4}),0,.37,.32,.03));
+    for(const sx of[-1,1]){const e=mk(CONE,fur,sx*.1,.56,.22,.03,.08,.02);e.rotation.z=-sx*1.2;body.add(e)}
   }else if(type==='crate'){const m=new THREE.MeshStandardMaterial({map:crateTex,roughness:.85});mats.push(m);body.add(mk(BOX,m,0,.46,0,.92))}
   else if(type==='heart'){const s=new THREE.Shape();s.moveTo(0,-.5);s.bezierCurveTo(-.9,.1,-.4,.7,0,.3);s.bezierCurveTo(.4,.7,.9,.1,0,-.5);const geo=new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});geo.center();
     body.add(mk(geo,M('#ff5d6c',{e:'#ff2040',ei:.6,r:.3}),0,.45,0,.4))}
@@ -1268,6 +1399,9 @@ const SAND_WALL=mat('#d9b27c',{r:.95}),SAND_ROOF=mat('#c49a64',{r:.95}),SAND_RIM
 const TENT_CLOTH=mat('#e9d9b6',{r:1}),TENT_RED=mat('#c0563a',{r:.9}),WELL_STONE=mat('#a89a86',{r:.95}),WELL_DRY=mat('#5a4a3a',{r:1}),WELL_WET=mat('#5fa8d8',{r:.2,e:'#5fa8d8',ei:.3});
 const THORN_MAT=[mat('#7a5a32',{r:.9}),mat('#5e4426',{r:.9})],THORN_TIP=mat('#c9a06a',{r:.7});
 const WELL_GLOW=new THREE.SpriteMaterial({map:glowTex,color:'#9fd0ff',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending});
+// 설원 마을 서리울 모형 재질(점광원 없음)
+const SNOW_LOG=mat('#8a5f3c',{r:.9}),SNOW_BOARD=mat('#9a6a4a',{r:.9}),SNOW_ROOF=mat('#f4f8ff',{r:.95}),SNOW_ICE=mat('#cfe8ff',{r:.15,m:.1,e:'#3a5a7a',ei:.35}),SNOW_DARK=mat('#2a2230',{r:1});
+const SNOW_HAY=mat('#d8b860',{r:1}),SNOW_BELL=mat('#ffb84d',{e:'#ffb84d',ei:.4,r:.4}),POT_MAT=mat('#4a2e22',{r:.4}),POT_LID=mat('#3a241a',{r:.6}),HOLE_SNOW=mat('#9fb4d0',{r:1});
 // 박공지붕: 꼭짓점이 위인 삼각기둥(길이 x, 밑변 y=-.25, 꼭대기 y=.5, 폭 .866), 면마다 평평한 음영
 const ROOF_GEO=(()=>{let g=new THREE.CylinderGeometry(.5,.5,1,3,1);g.rotateZ(Math.PI/2);g.rotateX(-Math.PI/2);g=g.toNonIndexed();g.computeVertexNormals();return g})();
 function houseModel(hx,hy,k){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);const nos=o=>{o.castShadow=false;return o};
@@ -1296,6 +1430,30 @@ function tentModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);
   const fl=mk(CYL,TENT_CLOTH,0,.86,.68,.07,1.5,.07);fl.rotation.z=Math.PI/2;g.add(fl); // 걷어 올린 앞 천
   const rf=mk(CONE,TENT_CLOTH,0,1.18,0,1.15,.56,1.05);g.add(rf,nos(mk(CYL,TENT_RED,0,.92,0,1.08,.04,.98)));
   const ig=new THREE.Sprite(VIL_GLOW);ig.position.set(0,.45,.1);ig.scale.set(1.1,1.1,1);g.add(ig);return g}
+// 통나무집(봉순 할머니네): 통나무 결 3줄·눈 덮인 박공지붕·고드름·돌 굴뚝·등불빛 창(높이 약 1.56)
+function cabinModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);const nos=o=>{o.castShadow=false;return o};
+  g.add(mk(BOX,SNOW_LOG,0,.5,0,1.7,1,1.4));for(const y of[.22,.47,.8])g.add(nos(mk(BOX,VIL_WOOD,0,y,.71,1.72,.04,.03)));
+  g.add(mk(BOX,VIL_WOOD,0,.97,.71,1.8,.07,.06),mk(ROOF_GEO,SNOW_ROOF,0,1+.25*.75,0,2,.75,1.9));
+  for(const x of[-.7,-.25,.2,.65]){const ic=nos(mk(CONE,SNOW_ICE,x,.9,.84,.035,.14+hash(hx*5+x*10,hy)*.08,.035));ic.rotation.x=Math.PI;g.add(ic)}
+  g.add(mk(BOX,VIL_DOOR,-.4,.32,.71,.34,.62,.04),nos(mk(BOX,VIL_WIN,.42,.58,.71,.34,.26,.03)),nos(mk(BOX,VIL_WOOD,.42,.58,.735,.03,.28,.02)),nos(mk(BOX,VIL_WOOD,.42,.58,.735,.36,.03,.02)));
+  const wg=new THREE.Sprite(VIL_GLOW);wg.position.set(.42,.58,.85);wg.scale.set(.8,.8,1);g.add(wg);
+  g.add(mk(BOX,VIL_STONE,.5,1.42,-.25,.2,.5,.2));return g}
+// 순록 헛간(한결네): 판자 벽·낮고 넓은 눈 지붕(높이 약 1.3)·반쪽 문(아래만 막힘)·건초 더미·문 위 호박색 방울
+function barnModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);const nos=o=>{o.castShadow=false;return o};
+  g.add(mk(BOX,SNOW_BOARD,0,.425,0,1.7,.85,1.4));for(const[x,z]of[[-.85,-.7],[.85,-.7],[-.85,.7],[.85,.7]])g.add(mk(BOX,VIL_WOOD,x,.425,z,.08,.85,.08));
+  g.add(mk(BOX,VIL_WOOD,0,.83,.71,1.8,.06,.06),mk(ROOF_GEO,SNOW_ROOF,0,.85+.25*.6,0,2.05,.6,1.9));
+  g.add(nos(mk(BOX,SNOW_DARK,0,.52,.71,.72,.3,.03)),mk(BOX,VIL_WOOD,0,.2,.72,.72,.4,.05),nos(mk(SPH,SNOW_BELL,0,.75,.75,.05)));
+  g.add(mk(SPH,SNOW_HAY,.62,.17,.86,.2,.17,.16));return g}
+// 장독대(장식): 낮은 돌단 + 독 3개(파낸 번호만 보임, render()가 튀어 오르게)
+function potStand(v){const g=new THREE.Group(),S=G.vil.snow;dyn.pots=new Map();
+  g.add(mk(BOX,VIL_STONE,45.55,.05,19.35,.8,.1,.5));
+  v.pots.forEach(([x,y],i)=>{const p=new THREE.Group();p.position.set(x,.1,y);
+    p.add(mk(CYL,POT_MAT,0,.14,0,.14,.28,.14),mk(CYL,POT_LID,0,.3,0,.15,.04,.15));const sn=mk(CYL,SNOW_ROOF,0,.33,0,.12,.02,.12);sn.castShadow=false;p.add(sn);
+    p.visible=S.dug.includes(i);p.userData.k=1;dyn.pots.set(i,p);g.add(p)});
+  return g}
+// 파낸 자리: 옅은 파랑 원판 + 흰 눈 덩이 3개(파낸 번호만 보임)
+function holeModel(x,y){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);const d=mk(DISK_GEO,HOLE_SNOW,0,.012,0,.3);d.castShadow=false;g.add(d);
+  for(let k=0;k<3;k++){const a=k/3*6.283+.5,b=mk(SPH,SNOW_ROOF,Math.cos(a)*.36,.03,Math.sin(a)*.36,.07,.05,.07);b.castShadow=false;g.add(b)}return g}
 // 돌우물(물 원판은 render()가 부탁 ①에 맞춰 메마른 흙색/물빛으로)
 function wellModel(w){const g=new THREE.Group();g.position.set(w.x+.5,0,w.y+.5);
   g.add(mk(CYL,WELL_STONE,0,.25,0,.42,.5,.42));const water=mk(CYL,WELL_DRY,0,.5,0,.35,.02,.35);water.castShadow=false;g.add(water);
@@ -1307,7 +1465,7 @@ function thornModel(x,y,i){const g=new THREE.Group();g.position.set(x+.5,0,y+.5)
     br.add(mk(CONE,THORN_MAT[k%2],0,h/2,0,.07,h,.07));const tp=mk(CONE,THORN_TIP,0,h+.04,0,.025,.1,.025);tp.castShadow=false;br.add(tp);
     const sp=mk(CONE,THORN_TIP,.05,h*.55,0,.018,.09,.018);sp.rotation.z=-1;sp.castShadow=false;br.add(sp);g.add(br)}
   const d=new THREE.Mesh(DISK_GEO,BLOB_MAT);d.scale.setScalar(.45);d.position.y=.015;g.add(d);g.userData.k=1;return g}
-function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;
+function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;dyn.pots=null;dyn.holes=null;
   for(const v of VILLAGES){
     if(v.look==='wood'){v.houses.forEach(([hx,hy],k)=>out.push(houseModel(hx,hy,k)));
       const st=v.stage,s=new THREE.Group();s.position.set(st.x+.5,0,st.y+.5); // 그림자 무대: 낮은 단 + 북쪽 가장자리 기둥·흰 막 + 막 뒤 호박색 빛무리(충돌 없음)
@@ -1315,6 +1473,8 @@ function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;
       // 막: 가로대에 매달린 주름 천 5폭(가운데가 조금 더 길게 드리움) + 위쪽 보라 띠. 빛을 내는 상자처럼 보이지 않게 색·발광을 낮춤
       [[-.336,.5,.36],[-.168,-.5,.33],[0,.5,.31],[.168,-.5,.33],[.336,.5,.36]].forEach(([x,ry,y0],i)=>{const h=.86-y0,f=mk(BOX,VIL_CLOTH,x,y0+h/2,-.4+(i%2?.012:-.012),.18,h,.012);f.rotation.y=ry*.35;f.castShadow=false;s.add(f)});
       {const vv=mk(BOX,VIL_VALANCE,0,.83,-.385,.9,.09,.03);vv.castShadow=false;s.add(vv)}const sg=new THREE.Sprite(VIL_GLOW);sg.position.set(0,.55,-.5);sg.scale.set(1.3,1.1,1);s.add(sg);out.push(s)}
+    else if(v.look==='snow'){v.houses.forEach(([hx,hy],k)=>out.push(k===0?cabinModel(hx,hy):barnModel(hx,hy)));out.push(potStand(v));
+      dyn.holes=new Map();(v.digs||[]).forEach(([x,y],i)=>{const h=holeModel(x,y);h.visible=G.vil.snow.dug.includes(i);dyn.holes.set(i,h);out.push(h)})}
     else{v.houses.forEach(([hx,hy],k)=>out.push(k===0?tentModel(hx,hy):adobeModel(hx,hy)));if(v.well)out.push(wellModel(v.well));
       (v.thorns||[]).forEach(([x,y],i)=>{const g=thornModel(x,y,i);dyn.thorns.set(i,g);out.push(g)})}
     for(const[x,y]of v.lamps||[])out.push(lampModel(x,y))}
@@ -1596,7 +1756,7 @@ const lvPillar=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.5*SZ,14,1,tru
 function burst(x,y,col,n){if(OPT.low)n=Math.max(3,Math.round(n*.4));const m=new THREE.MeshBasicMaterial({color:col,transparent:true});for(let i=0;i<n;i++){const b=new THREE.Mesh(bitGeo,m);b.position.set(x,.4,y);b.userData={v:new THREE.Vector3(rnd(-2,2),rnd(1.5,4),rnd(-2,2)),t:rnd(.5,.9)};scene.add(b);bits.push(b)}}
 
 const meshes=new Map();let frameId=0;
-const CS=Object.fromEntries(Object.entries({player:1.35,slime:1.3,beetle:1.3,scorpion:1.3,wolf:1.35,spirit:1.25,bear:1.1,scorpKing:1,giant:1.15,ashKing:1.1,heart:1,elder:1.25,kid:1,puppeteer:1.35,'village2-keeper':1.25,'village2-kid':1,'village2-trader':1.35,'village2-fox':1}).map(([k,v])=>[k,v*SZ]));CS.crate=SZB;
+const CS=Object.fromEntries(Object.entries({player:1.35,slime:1.3,beetle:1.3,scorpion:1.3,wolf:1.35,spirit:1.25,bear:1.1,scorpKing:1,giant:1.15,ashKing:1.1,heart:1,elder:1.25,kid:1,puppeteer:1.35,'village2-keeper':1.25,'village2-kid':1,'village2-trader':1.35,'village2-fox':1,'village3-grandma':1.2,'village3-herder':1.05,'village3-fisher':1.3,'village3-calf':1}).map(([k,v])=>[k,v*SZ]));CS.crate=SZB;
 function sync(obj,type,shadow){let r=meshes.get(obj);if(!r){const paper=look==='art'&&!!ART[type];
     if(paper){r=buildPaper(type,!!shadow);r.base=1}else{r=buildChar(type);if(shadow)makeShadow(r);r.base=CS[type]||1;
       if(!shadow&&ART_TYPES.includes(type)){const d=r.lowDisk=new THREE.Mesh(DISK_GEO,BLOB_MAT);d.scale.setScalar((T[type]?.r??.3)*1.5/r.base);d.position.y=.02/r.base;d.visible=OPT.low;r.g.add(d)}} // 저사양: 햇빛 그림자 대신 발밑 둥근 그림자
@@ -1609,10 +1769,10 @@ function flash(r,h){const k=h>.08?2:h>0?1:0;if(r.fk===k)return;r.fk=k;for(const 
 // =================== 그림 캐릭터(종이 인형) ===================
 // art/<타입>.png 이 있으면 3D 모델 대신 그 그림을 세계 안의 종이 인형으로 세운다. 없으면 3D 그대로.
 // 렌더링 전용: 좌표·충돌·update는 건드리지 않는다. 상자·하트는 항상 3D.
-const ART_TYPES=['player','slime','beetle','scorpion','wolf','spirit','bear','scorpKing','giant','ashKing','elder','kid','puppeteer','village2-keeper','village2-kid','village2-trader','village2-fox'];
+const ART_TYPES=['player','slime','beetle','scorpion','wolf','spirit','bear','scorpKing','giant','ashKing','elder','kid','puppeteer','village2-keeper','village2-kid','village2-trader','village2-fox','village3-grandma','village3-herder','village3-fisher','village3-calf'];
 const ARTFACE={beetle:-1}; // 그림이 보는 방향(기본 +1=오른쪽). 왼쪽을 보는 그림만 -1로 적는다
 // 타입별 그림 높이(SZ 적용 전). 3D 키 × 정면 보정 1.1 — 아트팀이 이 값만 조정
-const PAPER_H={player:1.5,slime:.78,beetle:.85,scorpion:1,wolf:1,spirit:1.25,bear:2.25,scorpKing:2.15,giant:2.85,ashKing:2.8,elder:1.3,kid:1.05,puppeteer:1.55,'village2-keeper':1.3,'village2-kid':1.05,'village2-trader':1.55,'village2-fox':.6};
+const PAPER_H={player:1.5,slime:.78,beetle:.85,scorpion:1,wolf:1,spirit:1.25,bear:2.25,scorpKing:2.15,giant:2.85,ashKing:2.8,elder:1.3,kid:1.05,puppeteer:1.55,'village2-keeper':1.3,'village2-kid':1.05,'village2-trader':1.55,'village2-fox':.6,'village3-grandma':1.25,'village3-herder':1.1,'village3-fisher':1.5,'village3-calf':.75};
 // 카메라 쪽으로 눕히는 각(약 35°). CAMDIR(0,.84,.55)이 바뀌면 다시 정한다
 const TILT=.6;
 const LOOKKEY='shadowlantern_look';let look='art';
@@ -1653,7 +1813,9 @@ const WALK={player:{legH:.22,stride:.06,lift:.05,sway:0,lean:.04,spd:9},slime:{l
   giant:{legH:.3,stride:.05,lift:.045,sway:0,lean:.02,spd:5},ashKing:{legH:.001,stride:0,lift:0,sway:.022,lean:.025,spd:5},
   elder:{legH:.18,stride:.03,lift:.02,sway:.006,lean:.03,spd:6},kid:{legH:.24,stride:.07,lift:.06,sway:0,lean:.04,spd:11},puppeteer:{legH:.2,stride:.04,lift:.03,sway:.01,lean:.02,spd:7},
   'village2-keeper':{legH:.18,stride:.03,lift:.02,sway:.006,lean:.03,spd:6},'village2-kid':{legH:.24,stride:.07,lift:.06,sway:0,lean:.04,spd:11},
-  'village2-trader':{legH:.2,stride:.04,lift:.03,sway:.01,lean:.02,spd:7},'village2-fox':{legH:.2,stride:.06,lift:.05,sway:0,lean:.03,spd:13}};
+  'village2-trader':{legH:.2,stride:.04,lift:.03,sway:.01,lean:.02,spd:7},'village2-fox':{legH:.2,stride:.06,lift:.05,sway:0,lean:.03,spd:13},
+  'village3-grandma':{legH:.18,stride:.03,lift:.02,sway:.006,lean:.03,spd:6},'village3-herder':{legH:.24,stride:.07,lift:.06,sway:0,lean:.04,spd:11},
+  'village3-fisher':{legH:.2,stride:.04,lift:.03,sway:.01,lean:.02,spd:7},'village3-calf':{legH:.22,stride:.06,lift:.05,sway:0,lean:.03,spd:11}};
 function addWalk(m,type){const W=WALK[type]||WALK.player;
   const u={uPh:{value:0},uAmp:{value:0},uLegH:{value:W.legH},uStride:{value:W.stride},uLift:{value:W.lift},uSway:{value:W.sway},uLean:{value:0},uH:{value:1},uT:{value:0}};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
@@ -1765,6 +1927,10 @@ function render(dt){
   for(const g of dyn.filled.values())if(g.userData.fall){g.position.y=Math.max(g.userData.to,g.position.y-dt*9);if(g.position.y<=g.userData.to)g.userData.fall=false}
   // 가시덤불: 잘리면 0.3초 동안 작아지다 숨김(층을 새로 지었으면 바로 숨김) · 우물 물: 부탁 ① 완료면 물빛
   if(!ug&&dyn.thorns){const cut=G.vil.sand.cut,snap=G.time<.2||dyn.snap;for(const[i,g]of dyn.thorns){if(!g.visible||!cut.includes(i))continue;g.userData.k=snap?0:g.userData.k-dt/.3;if(g.userData.k<=0)g.visible=false;else g.scale.setScalar(g.userData.k)}}
+  // 김장독: 파낸 순간 0.3초 동안 커지며 보임(층을 새로 지었으면 바로) · 구멍: 파낸 자리만
+  if(!ug&&dyn.pots){const dug=G.vil.snow.dug,snap=G.time<.2||dyn.snap;for(const[i,g]of dyn.pots){if(!dug.includes(i))continue;
+    if(!g.visible){g.visible=true;g.userData.k=snap?1:0}if(g.userData.k<1){g.userData.k=Math.min(1,g.userData.k+dt/.3);const k=g.userData.k;g.scale.setScalar(k);g.position.y=.1+Math.sin(k*Math.PI)*.25}}
+    for(const[i,h]of dyn.holes)h.visible=dug.includes(i)}
   if(!ug&&dyn.well){const on=G.vil.sand.q1===2;dyn.well.water.material=on?WELL_WET:WELL_DRY;dyn.well.glow.visible=on;if(on)dyn.well.glow.material.opacity=.4+.1*Math.sin(t*2)}
   if(G.time<.2||dyn.snap){dyn.snap=false;for(const g of dyn.filled.values()){g.position.y=g.userData.to;g.userData.fall=false}} // 층을 새로 지으면 이미 메운 칸은 떨어지는 연출 없이
   // 캐릭터 (화면 근처만)
@@ -1787,11 +1953,12 @@ function render(dt){
   for(const e of G.enemies){if(!near(e))continue;const r=sync(e,e.type);r.g.position.set(e.x,e.type==='spirit'?(.15+Math.sin(t*3+e.hx)*.1)*SZ:0,e.y);if(!r.paper)setRot(r,e.dir.x,e.dir.y,dt);flash(r,e.hit);{const h=Math.max(0,e.hit),pop=1+(h>.08?(.15-h)*2.2:h*1.9);r.g.scale.set(r.base*pop,r.base*(2-pop),r.base*pop)}if(r.lowDisk)r.lowDisk.position.y=(.02-r.g.position.y)/r.g.scale.y;
     if(r.paper){paperFace(r,e.dir.x,dt);paperAnim(r,e,t,dt)}else anim(r,e,t)}
   if(!ug)for(const n of G.npcs){if(!near(n))continue;const r=sync(n,n.type);r.g.position.set(n.x,0,n.y); // 마을 사람(화면 근처만)
-    if(r.paper){paperFace(r,n.dir.x,dt);paperAnim(r,n,t,dt)}else{setRot(r,n.dir.x,n.dir.y,dt);r.parts.body.position.y=n.moved?Math.abs(Math.sin(t*12))*.04:Math.sin(t*2+n.hx)*.02;
+    if(r.paper){paperFace(r,n.dir.x,dt);paperAnim(r,n,t,dt);if(n.ice)r.card.rotation.z=Math.sin(t*8)*.1}else{setRot(r,n.dir.x,n.dir.y,dt);r.parts.body.position.y=n.moved?Math.abs(Math.sin(t*12))*.04:Math.sin(t*2+n.hx)*.02;r.parts.body.rotation.z=n.ice?Math.sin(t*8)*.12:0; // 몽글이: 얼음 위에선 몸을 좌우로 흔들며 조심조심
       if(r.parts.legL){const w=n.moved?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7}if(r.parts.puppet)r.parts.puppet.rotation.z=Math.sin(t*1.7)*.15}}
   for(const a of G.allies){const r=sync(a,a.type,true);r.g.position.set(a.x,a.type==='spirit'?(.15+Math.sin(t*3)*.1)*SZ:0,a.y);
     r.smat.opacity=(r.paper?.45+.45*Math.min(1,a.life*4):.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn));
-    if(r.paper){paperFace(r,a.dir.x,dt);paperAnim(r,a,t,dt)}else{setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t)}}
+    if(r.paper){paperFace(r,a.dir.x,dt);paperAnim(r,a,t,dt);if(a.dig){r.card.rotation.z=-r.side*.22;r.card.position.y=Math.abs(Math.sin(t*18))*.03}}
+    else{setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t);if(a.type==='wolf'){r.parts.body.rotation.x+=((a.dig?.4:0)-r.parts.body.rotation.x)*Math.min(1,dt*10)}}} // 늑대 그림자가 파는 중이면 코를 박고 숙임
   for(const c of G.crates){if(!near({x:c.tx,y:c.ty}))continue;const r=sync(c,'crate',c.shadow);r.g.position.set(c.tx+.5,0,c.ty+.5);
     if(c.shadow){r.smat.opacity=(.35+.45*Math.min(1,c.life*4))*(c.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*c.spawn))}}
   for(const w of G.wisps){const r=sync(w,w.type,true);r.g.position.set(w.x,(.15+Math.sin(t*3)*.08)*SZ,w.y);r.smat.opacity=.25+.2*Math.sin(t*6);
@@ -1846,6 +2013,8 @@ function overlay(){
 const npcMark=n=>{if(n.say)return null;
   if(n.vid==='sand'){const S=G.vil.sand;if(n.id==='keeper')return S.q1===0?'#ffb84d':null;if(n.id==='danbi')return S.q2===0||(S.q2===2&&!npcOf('fox').path)?'#ffb84d':null;
     if(n.id==='trader')return G.visited[1]&&!G.seen.v2trader?'#ffb84d':null;return S.q2<2&&!n.path?'#ff8fd0':null}
+  if(n.vid==='snow'){const S=G.vil.snow;if(n.id==='grandma')return S.q1===0?'#ffb84d':null;if(n.id==='herder')return S.q2===0||(S.q2===2&&!npcOf('calf').path)?'#ffb84d':null;
+    if(n.id==='fisher')return G.visited[2]&&!G.seen.v3fisher?'#ffb84d':null;return S.q2<2&&!n.path?'#ff8fd0':null}
   const V=G.vil.dew;if(n.id==='elder')return V.q1===0||V.q1===2?'#ffb84d':null;if(n.id==='puppeteer')return V.q2===0?'#ffb84d':null;return V.q1<2&&!n.path?'#ff8fd0':null};
 function wrapTxt(c,s,maxW,maxL){const out=[];let cur='';for(const ch of s){if(!cur&&ch===' ')continue;if(cur&&c.measureText(cur+ch).width>maxW){out.push(cur);cur=ch===' '?'':ch}else cur+=ch}if(cur)out.push(cur);
   if(out.length>maxL){out.length=maxL;let l=out[maxL-1];while(l.length&&c.measureText(l+'…').width>maxW)l=l.slice(0,-1);out[maxL-1]=l+'…'}return out}
@@ -1895,6 +2064,7 @@ function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);const bl
   if(G.pin){mctx.fillStyle='#c9bcff';mctx.fillRect(G.pin.x-1,G.pin.y,3,1);mctx.fillRect(G.pin.x,G.pin.y-1,1,3)}
   if(G.vil.dew.q1===1&&blink){const k=kidHomePos().lost;mctx.fillStyle='#ff8fd0';mctx.fillRect(Math.floor(k.x),Math.floor(k.y),2,2)} // 보리 찾기
   if(G.vil.sand.q2===1&&blink){const k=foxHomePos().lost;mctx.fillStyle='#ff8fd0';mctx.fillRect(Math.floor(k.x),Math.floor(k.y),2,2)} // 콩이 찾기
+  if(G.vil.snow.q2===1&&blink){const k=calfHomePos().lost;mctx.fillStyle='#ff8fd0';mctx.fillRect(Math.floor(k.x),Math.floor(k.y),2,2)} // 몽글이 데려오기
   if(Math.floor(G.time*4)%2){mctx.fillStyle='#ffe27a';for(const g of GOLD)if(goldShown(g))mctx.fillRect(g.x,g.y,1,1)}
   mctx.fillStyle=Math.floor(G.time*4)%2?'#ffffff':'#ffb84d';mctx.fillRect(Math.floor(P.x)-1,Math.floor(P.y)-1,3,3)}
 
@@ -1918,6 +2088,7 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
   const pinkAt=k=>{const x=k.x*BS,y=k.y*BS;c.fillStyle='#ff8fd0';c.strokeStyle='#05060c';c.lineWidth=2.5;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();c.fillStyle='#05060c';c.font='bold 11px system-ui,sans-serif';c.fillText('!',x,y+1)};
   if(G.vil.dew.q1===1)pinkAt(kidHomePos().lost);
   if(G.vil.sand.q2===1)pinkAt(foxHomePos().lost);
+  if(G.vil.snow.q2===1)pinkAt(calfHomePos().lost);
   for(const g of GOLD)if(goldShown(g)){c.fillStyle='#ffd27a';c.strokeStyle='#05060c';c.lineWidth=2;c.beginPath();c.arc((g.x+.5)*BS,(g.y+.5)*BS,5,0,7);c.fill();c.stroke()}
   for(const q of DUNGEONS)if(G.visited[q.reg]){c.fillStyle='#8f7cff';c.strokeStyle=G.dg[q.id].prize?'#ffd27a':'#05060c';c.lineWidth=2.5;c.beginPath();c.arc((q.gate.x+.5)*BS,(q.gate.y+.5)*BS,6,0,7);c.fill();c.stroke()}
   for(const e of G.enemies)if(e.boss&&G.visited[e.reg]){c.fillStyle='#ff3b4e';c.beginPath();c.arc(e.x*BS,e.y*BS,7,0,7);c.fill()}
@@ -2046,7 +2217,9 @@ window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,pla
   look:()=>({mode:look,art:Object.fromEntries(ART_TYPES.map(k=>[k,ART[k]?'art':ART[k]===null?'none':'loading']))}),setLook,
   paperOf:o=>{const r=meshes.get(o);return r?.paper?{paper:true,fs:r.fs}:{paper:false}},
   // 마을 이슬골
-  village:()=>({vil:JSON.parse(JSON.stringify(G.vil.dew)),all:JSON.parse(JSON.stringify(G.vil)),npcs:G.npcs.map(n=>({id:n.id,vid:n.vid,x:n.x,y:n.y,walk:!!n.path,go:!!n.go,say:n.say?.lines[n.say.i]?.s||null}))}),VILLAGE,VILLAGES,questHtml,die,thorns:()=>VILLAGES[1].thorns.map(([x,y],i)=>({i,x,y,cut:G.vil.sand.cut.includes(i)})),inVillage,vilSolidAt,thornAt,loadVil,render:dt=>render(dt),bubble:()=>({dn:bubDn,top:bubbleTop(),rect:bubR,avoid:bubbleAvoid()}),
+  village:()=>({vil:JSON.parse(JSON.stringify(G.vil.dew)),all:JSON.parse(JSON.stringify(G.vil)),npcs:G.npcs.map(n=>({id:n.id,vid:n.vid,x:n.x,y:n.y,walk:!!n.path,go:!!n.go,say:n.say?.lines[n.say.i]?.s||null}))}),VILLAGE,VILLAGES,questHtml,die,thorns:()=>VILLAGES[1].thorns.map(([x,y],i)=>({i,x,y,cut:G.vil.sand.cut.includes(i)})),
+  digs:()=>VILLAGES[2].digs.map(([x,y],i)=>({i,x,y,dug:G.vil.snow.dug.includes(i)})),iceGrip:()=>G.under<0&&G.vil.snow.q1===2,
+  pots:()=>dyn.pots?[...dyn.pots].map(([i,g])=>({i,visible:g.visible})):null,inVillage,vilSolidAt,thornAt,loadVil,render:dt=>render(dt),bubble:()=>({dn:bubDn,top:bubbleTop(),rect:bubR,avoid:bubbleAvoid()}),
   reload:()=>{closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();init(false);camT.set(P.x,0,P.y-.6)}}; // 테스트 전용: 새로고침처럼 저장에서 다시 시작
 </script>
 </body>
