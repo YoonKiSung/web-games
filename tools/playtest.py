@@ -42,14 +42,16 @@ window.flood=()=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math
   // 사막 마을: 세 사람·콩이 집·우물 북쪽·덤불 0 앞·콩이 틈(덤불은 물건이라 통과로 보임)
   [57,52],[60,52],[54,52],[60,53],[58,52],[52,60],[50,60],
   // 설원 마을: 세 사람·몽글이 집·묻힌 자리 셋·몽글이 길 잃은 자리·물가 다리 자리
-  [46,20],[50,20],[48,19],[52,20],[46,21],[49,21],[51,20],[34,24],[48,18],[52,18]];
+  [46,20],[50,20],[48,19],[52,20],[46,21],[49,21],[51,20],[34,24],[48,18],[52,18],
+  // 화산 마을: 세 사람·호롱이·알 셋·섬 앞·섬(메울 수 있는 칸 너머)·열매나무 흔드는 자리
+  [18,27],[22,27],[19,25],[20,26],[17,28],[21,26],[23,28],[5,22],[5,20],[20,28]];
  return chk.filter(([x,y])=>!seen[y*W+x])};
 // 지하 도달 검사: enterDungeon(i) 뒤에 dflood(i)로 부른다. 물·구덩이·문은 통과로 보고 DUNGEONS[i].check(발판·보상·출구 계단) 도달 확인
 window.dflood=(i=0)=>{const G=__T.G(),W=64,seen=new Uint8Array(W*W),P=__T.P(),s=Math.floor(P.y)*W+Math.floor(P.x),q=[s];seen[s]=1;
  for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=ny*W+nx;if(nx<0||ny<0||nx>=W||ny>=W||seen[n])continue;if('#THLB'.includes(G.map[ny][nx]))continue;seen[n]=1;q.push(n)}}
  return __T.DUNGEONS[i].check.filter(([x,y])=>!seen[y*W+x])};
 '''
-SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow'), (24.5, 7.5, 'dungeon_gate_volcano'), (5.5, 57.0, 'village'), (3.5, 46.8, 'village_stream'), (58.5, 55.8, 'village_desert'), (53.5, 61.5, 'village_desert_fox'), (49.0, 22.8, 'village_snow'), (37.0, 25.5, 'village_snow_calf')]
+SHOTS = [(8.5, 58.5, 'forest_start'), (16.5, 40.5, 'forest_boss'), (40.5, 46.5, 'desert'), (52.5, 19.5, 'snow'), (22.5, 15.5, 'volcano_cave'), (10.5, 8.5, 'volcano_boss'), (29.5, 41.5, 'dungeon_gate'), (62.5, 43.5, 'dungeon_gate_desert'), (50.5, 23.5, 'dungeon_gate_snow'), (24.5, 7.5, 'dungeon_gate_volcano'), (5.5, 57.0, 'village'), (3.5, 46.8, 'village_stream'), (58.5, 55.8, 'village_desert'), (53.5, 61.5, 'village_desert_fox'), (49.0, 22.8, 'village_snow'), (37.0, 25.5, 'village_snow_calf'), (20.5, 29.0, 'village_ash'), (5.5, 23.0, 'village_ash_bud')]
 # 던전 번호별 지하 스크린샷
 DUNGEON_SHOTS = {0: [(7.5, 12.5, 'dungeon_room1'), (7.5, 6.5, 'dungeon_room2')],
                  1: [(4.5, 11.5, 'dungeon_desert_room1'), (8.5, 7.5, 'dungeon_desert_room2'), (7.5, 3.5, 'dungeon_desert_prize')],
