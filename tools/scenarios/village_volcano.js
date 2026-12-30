@@ -1,7 +1,7 @@
 // 화산 마을 「잉걸터」 부탁 시나리오 (python3 tools/playtest.py --js tools/scenarios/village_volcano.js)
 // 세계 불변(지형 10칸·적 47마리 그대로) → 곱단 할머니 부탁 ① → 상자·늑대 그림자로는 안 깨짐 → 정령 그림자로 알 셋(12초 안)
 // → 솔빛 부탁 ② → 섬 앞 늑대는 거절 · 정령은 용암 위로 나와 꽃 피움(4초 안) → 보답 → 새로고침 복원 → 옛 저장 ⓐ~ⓔ
-// → 적을 둔 채 바로 꺼내기 10번 → 땅속(꺼진 화로 굴)에선 정령이 용암을 못 건넘
+// → 적을 둔 채 바로 꺼내기 10번 → 땅속(꺼진 화로 굴)에선 정령이 용암을 못 건넘 → 재의 왕 해자 용암엔 정령 못 꺼냄 → 할머니·호롱이 말풍선 안 겹침
 // 결과의 ok가 false면 playtest.py가 실패로 끝난다(fail에 이유)
 (()=>{const T=__T,R={},fail=[],ck=(k,v,info)=>{R[k]=info===undefined?v:{ok:!!v,...info};if(!v)fail.push(k);return v};
  const G=()=>T.G(),P=()=>T.P(),A=()=>T.village().all,S=()=>A().ash,eg=()=>T.eggs();
@@ -74,4 +74,15 @@
  {fresh();pick('spirit');const inn=T.enterDungeon(3);tp(11.4,8.5);fc(1,0);T.place();const east=spirits().length;
   fc(0,-1);T.place();const a=spirits()[0];let maxX=a?a.x:0;for(let i=0;i<300;i++){P().inv=9;P().x=11.4;P().y=8.5;T.update(.02);if(a&&G().allies.includes(a))maxX=Math.max(maxX,a.x)}
   ck('dungeon',inn&&east===0&&!!a&&maxX<12&&G().map[5][14]==='B',{entered:inn,eastPlaced:east,maxX:+maxX.toFixed(2),brazier:G().map[5][14]});T.exitDungeon()}
+ // 12) (새 게임) 재의 왕 해자 용암을 보고는 정령 그림자를 못 꺼냄((10.5,13.5) 북쪽 · 해자 동쪽 둑 (5.5,6.5) 서쪽) · 꽃이 핀 뒤엔 섬 앞 용암도 거절
+ {fresh();pick('spirit');const tries=[[10.5,13.5,0,-1],[5.5,6.5,-1,0]].map(([x,y,dx,dy])=>{G().allies=[];G().fx=[];tp(x,y);fc(dx,dy);T.place();
+   return{at:[x,y],placed:spirits().length,deny:G().fx.some(f=>f.text==='공간이 부족해요'),flyOk:T.budFlyOk(P().x+dx*.9,P().y+dy*.9)}});
+  G().allies=[];G().vil.ash.q2=2;G().fx=[];tp(5.5,22.5);fc(0,-1);T.place();const after=spirits().length;G().vil.ash.q2=0;G().allies=[];
+  ck('moat',tries.every(t=>t.placed===0&&t.deny&&!t.flyOk)&&after===0&&T.budFlyOk(5.5,21.5),{tries,afterBloom:after})}
+ // 13) (새 게임) 부탁 ①을 받고 (20.5,27.4)로 가면 할머니 말풍선이 보이고, 호롱이 말풍선과 겹치지 않음
+ {fresh();tp(19,27.4);for(let k=0;k<200&&S().q1===0;k++)tick(.05);tp(20.5,27.4);
+  const npc=id=>G().npcs.find(n=>n.id===id),ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;let bad=null,gs=0,hs=0;
+  for(let k=0;k<60;k++){tick(.05);T.render(.05);const b=T.bubble(),g=b.all.find(q=>q.id==='gopdan'),h=b.all.find(q=>q.id==='hen');if(npc('gopdan').say&&g)gs++;if(npc('hen').say&&(h||b.hid.includes('hen')))hs++;
+   for(let i=0;i<b.all.length;i++)for(let j=i+1;j<b.all.length;j++)if(ov(b.all[i],b.all[j]))bad={a:b.all[i],b:b.all[j]}}
+  ck('henBubble',S().q1===1&&gs>0&&hs>0&&!bad,{q1:S().q1,gopdanShown:gs,henTalking:hs,overlap:bad,last:T.bubble().all})}
  R.ok=fail.length===0;R.fail=fail;return JSON.stringify(R)})()

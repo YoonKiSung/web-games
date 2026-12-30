@@ -276,6 +276,9 @@ const VQ={xp1:25,xp2:15,xpMore:5,need2:2};
 // 화산: WARM_SEE 정령 그림자가 식은 알·꽃봉오리를 찾는 거리 · WARM_T 알 품는 시간 · BUD_T 꽃 품는 시간 · WARM_SPD 품으러 날아가는 속도(칸/초) · WARM_HOT 「따끈!」 뜨는 때(알, 꽃)
 const AQ={xp1:25,xp2:35};
 const WARM_SEE=6,WARM_T=1.5,BUD_T=2.0,WARM_SPD=2.4,WARM_HOT=[1.0,1.4];
+// BUD_FLY: 정령 그림자를 용암 위에 꺼내도 되는 잉걸꽃 봉오리 둘레(꺼낼 자리~봉오리 칸 중심, 칸). 그 밖(재의 왕 해자 등)의 용암은 「공간이 부족해요」
+const BUD_FLY=WARM_SEE;
+const budFlyOk=(x,y)=>{if(G.under>=0||G.vil.ash.q2>=2)return false;const b=VILLAGES[3].bud;return Math.hypot(x-b.x-.5,y-b.y-.5)<=BUD_FLY};
 const TALK_R=2,CALL_R=6.5,KID_SPD=2.4,KID_SAFE=2.5,STAGE_R=.9,STAGE_SEE=8,NPC_PUSH=.55,KID_BLOCK='#TWVPHLBG';
 // 마을 문구(대사는 줄마다 말풍선 하나)
 const VTXT={
@@ -843,7 +846,7 @@ function place(){
     trimShadows();G.crates.push({tx,ty,shadow:true,life:1,born:G.time,spawn:0});
   }else{
     const b=T[type],x=P.x+f.x*(.6+b.r),y=P.y+f.y*(.6+b.r);
-    const bl=type==='spirit'&&G.under<0?blockedFly:blocked; // 지상의 정령 그림자는 용암 위에도 꺼낼 수 있다
+    const bl=type==='spirit'&&budFlyOk(x,y)?blockedFly:blocked; // 정령 그림자는 피지 않은 잉걸꽃 곁(BUD_FLY칸 안)에서만 용암 위에 꺼낼 수 있다
     if(bl(x,y,b.r)&&!clearStageFor(()=>bl(x,y,b.r))){fx(P.x,P.y,'공간이 부족해요','#a8b0cc');sfx('deny');return}
     trimShadows();G.allies.push({kind:'a',type,x,y,r:b.r,hp:b.hp+1,maxHp:b.hp+1,cd:.3,hop:0,dir:{...P.face},life:1,born:G.time,hit:0,kbx:0,kby:0,spawn:0,shootT:.5,ccd:0,charge:0});
   }
@@ -2262,20 +2265,26 @@ function bubbleAvoid(){const o=ov.getBoundingClientRect(),out=[];for(const el of
 let bubR=null; // 테스트 훅용: 마지막 말풍선 사각형
 let bubDn=false;function bubbleTop(){const h=$('hint');return hintT>0&&h.innerHTML?h.offsetTop+h.offsetHeight+6:8}
 // y=머리 위, yb=발밑. 위에 둘 자리가 없으면(top 한계) 발밑 아래에 꼬리를 위로 해서 그린다
-function bubble(c,x,y,name,text,top=8,yb=y,avoid=[]){const pad=8,maxW=200-pad*2;c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const lines=wrapTxt(c,text,maxW,3);
+// 말풍선을 양보하는 NPC: 다른 말풍선과 겹치면 그 프레임엔 그리지 않는다(사람 대사가 먼저). 동물 친구처럼 짧은 소리만 내는 쪽
+const BUB_YIELD={hen:1};
+// skip=이미 그린 말풍선 사각형들: 하나라도 겹치면 그리지 않고 null. 그렸으면 사각형을 돌려준다
+function bubble(c,x,y,name,text,top=8,yb=y,avoid=[],skip=null){const pad=8,maxW=200-pad*2;c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const lines=wrapTxt(c,text,maxW,3);
   let w=Math.max(...lines.map(l=>c.measureText(l).width));c.font='400 12px Jua,system-ui,sans-serif';w=Math.ceil(Math.max(w,c.measureText(name).width))+pad*2;
   const h=pad*2+15+lines.length*19,tail=9;let bx=Math.max(8,Math.min(cssW-8-w,x-w/2)),by=y-h-tail,dn=false;
   if(by<top){if(yb+tail+h<=cssH-8){by=yb+tail;dn=true}else by=Math.max(top,8)}
   // 버튼·미니맵과 겹치면 왼쪽으로 비켜 놓고, 왼쪽에 자리가 없으면 그 아래로
   for(const r of avoid){if(bx<r.r&&bx+w>r.l&&by<r.b&&by+h>r.t){if(r.l-w>=8)bx=r.l-w;else by=Math.min(cssH-8-h,r.b)}}
+  if(skip&&skip.some(q=>bx<q.x+q.w&&bx+w>q.x&&by<q.y+q.h&&by+h>q.y))return null;
   const tx=Math.max(bx+12,Math.min(bx+w-12,x)),rr=10;bubDn=dn;bubR={x:bx,y:by,w,h}; // 테스트 훅용
   c.beginPath();c.moveTo(bx+rr,by);if(dn){c.lineTo(tx-6,by);c.lineTo(tx,by-tail);c.lineTo(tx+6,by)}c.arcTo(bx+w,by,bx+w,by+h,rr);c.arcTo(bx+w,by+h,bx,by+h,rr);if(!dn){c.lineTo(tx+6,by+h);c.lineTo(tx,by+h+tail);c.lineTo(tx-6,by+h)}c.arcTo(bx,by+h,bx,by,rr);c.arcTo(bx,by,bx+w,by,rr);c.closePath();
   c.fillStyle='#05060ce0';c.fill();c.lineWidth=1.5;c.strokeStyle='#ffb84d80';c.stroke();
   c.textAlign='left';c.textBaseline='top';c.fillStyle='#ffb84d';c.fillText(name,bx+pad,by+pad);
-  c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';c.fillStyle='#eef0f8';lines.forEach((l,i)=>c.fillText(l,bx+pad,by+pad+16+i*19));c.textAlign='center';c.textBaseline='alphabetic'}
-function villageOverlay(c){const list=G.npcs.filter(n=>Math.abs(n.x-P.x)<16&&Math.abs(n.y-P.y)<16).sort((a,b)=>dist(b,P)-dist(a,P));let top=null,avoid=null;
+  c.font='14px system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';c.fillStyle='#eef0f8';lines.forEach((l,i)=>c.fillText(l,bx+pad,by+pad+16+i*19));c.textAlign='center';c.textBaseline='alphabetic';return bubR}
+let bubAll=[]; // 테스트 훅용: 이번 프레임에 그린 말풍선 {id,x,y,w,h} · 양보해서 숨긴 NPC id는 bubHid
+let bubHid=[];
+function villageOverlay(c){const list=G.npcs.filter(n=>Math.abs(n.x-P.x)<16&&Math.abs(n.y-P.y)<16).sort((a,b)=>(BUB_YIELD[a.id]||0)-(BUB_YIELD[b.id]||0)||dist(b,P)-dist(a,P));let top=null,avoid=null;bubAll=[];bubHid=[]; // 양보하는 NPC는 맨 나중에(다른 말풍선 사각형을 알고 나서)
   for(const n of list){const pr=meshes.get(n),s=pr?.paper?toScr(n.x,(pr.h*Math.cos(TILT)+.22)*pr.g.scale.y+pr.g.position.y,n.y-pr.h*Math.sin(TILT)*pr.g.scale.y):toScr(n.x,1.25*SZ,n.y);if(!s.ok)continue;
-    if(n.say){if(top===null){top=bubbleTop();avoid=bubbleAvoid()}const f=toScr(n.x,0,n.y);bubble(c,s.x,s.y,n.n,n.say.lines[n.say.i].s,top,f.ok?f.y+4:s.y,avoid);continue}
+    if(n.say){if(top===null){top=bubbleTop();avoid=bubbleAvoid()}const f=toScr(n.x,0,n.y);const q=bubble(c,s.x,s.y,n.n,n.say.lines[n.say.i].s,top,f.ok?f.y+4:s.y,avoid,BUB_YIELD[n.id]?bubAll:null);if(q)bubAll.push({id:n.id,...q});else bubHid.push(n.id);continue}
     const mk_=npcMark(n);if(!mk_)continue;const yy=s.y-6+Math.sin(G.time*4)*3;c.font='bold 20px system-ui,sans-serif';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('!',s.x,yy);c.fillStyle=mk_;c.fillText('!',s.x,yy)}}
 
 // =================== 미니맵 ===================
@@ -2460,7 +2469,7 @@ window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,pla
   eggs:()=>VILLAGES[3].eggs.map(([x,y],i)=>({i,x,y,warm:G.vil.ash.warm.includes(i)})),bud:()=>({...VILLAGES[3].bud,bloom:G.vil.ash.q2>=2}),solidFly,
   nests:()=>dyn.eggs?[...dyn.eggs].map(([i,m])=>({i,egg:m.egg.visible,chick:m.chick.visible})):null,bloomShown:()=>dyn.bud?dyn.bud.bloom.visible:null,
   digs:()=>VILLAGES[2].digs.map(([x,y],i)=>({i,x,y,dug:G.vil.snow.dug.includes(i)})),iceGrip:()=>G.under<0&&G.vil.snow.q1===2,
-  pots:()=>dyn.pots?[...dyn.pots].map(([i,g])=>({i,visible:g.visible})):null,inVillage,vilSolidAt,thornAt,loadVil,render:dt=>render(dt),bubble:()=>({dn:bubDn,top:bubbleTop(),rect:bubR,avoid:bubbleAvoid()}),
+  pots:()=>dyn.pots?[...dyn.pots].map(([i,g])=>({i,visible:g.visible})):null,inVillage,vilSolidAt,thornAt,loadVil,render:dt=>render(dt),bubble:()=>({dn:bubDn,top:bubbleTop(),rect:bubR,avoid:bubbleAvoid(),all:bubAll,hid:bubHid}),budFlyOk,
   reload:()=>{closeMap();for(const[,r]of meshes)scene.remove(r.g);meshes.clear();init(false);camT.set(P.x,0,P.y-.6)}}; // 테스트 전용: 새로고침처럼 저장에서 다시 시작
 </script>
 </body>
