@@ -1548,6 +1548,16 @@ const BUD_BASE=mat('#4a3a3e',{r:.95}),BUD_MAT=mat('#7a2a2a',{r:.7,e:'#8f7cff',ei
 const BLOOM_GLOW=new THREE.SpriteMaterial({map:glowTex,color:'#ffb84d',transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending});
 const EMBER_MAT=new THREE.SpriteMaterial({map:glowTex,color:'#ff9a4a',transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending});
 const HEMI_GEO=new THREE.SphereGeometry(1,12,8,0,Math.PI*2,0,Math.PI/2); // 깬 알 껍질 반쪽
+// 현무암 돌집 지붕: 붉은 기와는 위에서 보면 용암·수호자 색과 겹쳐 보여, 차분한 청회색 돌기와 + 밝은 잿빛 용마루·기와 줄로 바꿈(따뜻한 땅과 대비되는 「지붕」)
+const ASH_ROOF=mat('#5c6680',{r:.85}),ASH_RIDGE=mat('#e2d6bf',{r:.9}),ASH_TILE=mat('#3e4660',{r:.9});
+const SMOKE_MAT=[0,1].map(()=>new THREE.SpriteMaterial({map:glowTex,color:'#c8c0cc',transparent:true,opacity:.3,depthWrite:false})); // 굴뚝 연기 두 덩이(가산 아님)
+// 품기 표시: 식은 알·봉오리 밑 보랏빛 바닥 무리(품는 동안 호박색으로 바뀜) · 깨는/피는 순간 퍼지는 빛 고리(점광원 없음)
+const RING_GEO=new THREE.RingGeometry(.78,1,32);RING_GEO.rotateX(-Math.PI/2);
+const markMat=()=>new THREE.MeshBasicMaterial({map:glowTex,color:'#8f7cff',transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending});
+const ringMat=()=>new THREE.MeshBasicMaterial({color:'#ffcf6a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+const WARM_PURPLE=new THREE.Color('#8f7cff'),WARM_AMBER=new THREE.Color('#ffb84d');const SPIRIT_EM=new THREE.Color('#4630c8'),SPIRIT_COL=new THREE.Color('#6a55e8');
+function warmMarks(g,r,y=.015,norm=false){const mark=new THREE.Mesh(DISK_GEO,markMat());if(norm){mark.material.blending=THREE.NormalBlending;mark.userData.o=.3}mark.position.y=y;mark.userData.r=r;mark.scale.setScalar(r);mark.renderOrder=1;
+  const ring=new THREE.Mesh(RING_GEO,ringMat());ring.position.y=.03;ring.visible=false;g.add(mark,ring);return{mark,ring}}
 // 박공지붕: 꼭짓점이 위인 삼각기둥(길이 x, 밑변 y=-.25, 꼭대기 y=.5, 폭 .866), 면마다 평평한 음영
 const ROOF_GEO=(()=>{let g=new THREE.CylinderGeometry(.5,.5,1,3,1);g.rotateZ(Math.PI/2);g.rotateX(-Math.PI/2);g=g.toNonIndexed();g.computeVertexNormals();return g})();
 function houseModel(hx,hy,k){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);const nos=o=>{o.castShadow=false;return o};
@@ -1594,7 +1604,13 @@ function barnModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);
 function basaltModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);const nos=o=>{o.castShadow=false;return o};
   g.add(mk(BOX,ASH_WALL,0,.5,0,1.7,1,1.4));
   for(let k=0;k<7;k++){const x=-.75+k*.25,y=.18+hash(hx*3+k,hy)*.7;if(Math.abs(x+.4)<.22&&y<.66||Math.abs(x-.42)<.22&&Math.abs(y-.58)<.18)continue;g.add(nos(mk(SPH,ASH_DOT,x,y,.7,.05,.04,.02)))}
-  g.add(mk(BOX,VIL_DOOR,0,.97,.71,1.8,.07,.06),mk(ROOF_GEO,VIL_ROOF[0],0,1+.25*.75,0,2,.75,1.9));
+  g.add(mk(BOX,VIL_DOOR,0,.97,.71,1.8,.07,.06),mk(ROOF_GEO,ASH_ROOF,0,1+.25*.75,0,2,.75,1.9));
+  { // 지붕 꾸밈: 용마루(밝은 잿빛)·비탈마다 기와 줄 2줄·처마 끝 띠. 비탈 기울기 θ, 용마루 y 1.5625, 처마 z ±.823
+    const th=Math.atan2(.5625,.823);g.add(nos(mk(BOX,ASH_RIDGE,0,1.57,0,2.06,.07,.13)));
+    for(const sd of[-1,1]){for(const f of[.38,.72]){const b=nos(mk(BOX,ASH_TILE,0,1.5625-.5625*f+.012,sd*.823*f,2.02,.022,.05));b.rotation.x=sd*th;g.add(b)}
+      const e=nos(mk(BOX,ASH_RIDGE,0,1.01,sd*.84,2.04,.04,.06));e.rotation.x=sd*th;g.add(e)}}
+  g.add(mk(BOX,ASH_WALL,-.5,1.5,-.3,.2,.42,.2),nos(mk(BOX,ASH_RIDGE,-.5,1.72,-.3,.24,.04,.24))); // 돌 굴뚝 + 갓돌
+  dyn.smoke=SMOKE_MAT.map(m=>{const s=new THREE.Sprite(m);s.position.set(-.5,1.85,-.3);s.scale.set(.3,.3,1);g.add(s);return s});
   g.add(mk(BOX,VIL_DOOR,-.4,.32,.71,.34,.62,.04),nos(mk(BOX,VIL_WIN,.42,.58,.71,.34,.26,.03)),nos(mk(BOX,VIL_WOOD,.42,.58,.735,.03,.28,.02)));
   const wg=new THREE.Sprite(VIL_GLOW);wg.position.set(.42,.58,.85);wg.scale.set(.8,.8,1);g.add(wg);
   g.add(mk(BOX,VIL_WOOD,.97,.04,.2,.22,.08,.5),mk(BOX,VIL_WOOD,.97,.42,.2,.24,.04,.52)); // 닭장: 바닥·지붕
@@ -1615,13 +1631,13 @@ function herbModel(hx,hy){const g=new THREE.Group();g.position.set(hx+1,0,hy+1);
 function nestModel(x,y,i,done,hen){const g=new THREE.Group();g.position.set(x+.5,0,y+.5);const nos=o=>{o.castShadow=false;return o};
   for(let k=0;k<5;k++){const a=k/5*6.283+i;g.add(mk(SPH,NEST_STONE,Math.cos(a)*.3,.05,Math.sin(a)*.3,.08,.06,.07))}
   g.add(nos(mk(CYL,SNOW_HAY,0,.03,0,.27,.04,.27)));
-  const egg=mk(SPH,EGG_COLD,0,.2,0,.12,.16,.12),spark=new THREE.Sprite(EGG_SPARK);spark.position.set(0,.24,0);spark.scale.set(.5,.5,1);g.add(egg,spark);
+  const egg=mk(SPH,EGG_COLD,0,.2,0,.12,.16,.12),spark=new THREE.Sprite(EGG_SPARK);spark.position.set(0,.24,0);spark.scale.set(.7,.7,1);g.add(egg,spark);const wm=warmMarks(g,.62);
   const shells=new THREE.Group();for(const sx of[-1,1]){const h=nos(mk(HEMI_GEO,EGG_SHELL,sx*.12,.06,.04*sx,.1,.09,.1));h.rotation.z=sx*.6;shells.add(h)}g.add(shells);
   const chick=new THREE.Group(),body=new THREE.Group();chick.add(body);
   body.add(mk(SPH,CHICK_MAT,0,.1,0,.1),mk(SPH,CHICK_MAT,0,.2,.05,.065),nos(mk(SPH,EYE_DARK,-.03,.22,.105,.012)),nos(mk(SPH,EYE_DARK,.03,.22,.105,.012)));
   const bk=nos(mk(CONE,BEAK_MAT,0,.19,.125,.02,.05,.02));bk.rotation.x=Math.PI/2;body.add(bk);
   if(done&&hen){const a=i/3*6.283+.6;chick.position.set(hen.x-x-.5+Math.cos(a)*.4,0,hen.y-y-.5+Math.sin(a)*.4);chick.rotation.y=-a}else chick.position.set(0,.03,0);
-  g.add(chick);return{g,egg,spark,shells,chick,body,k:0}}
+  g.add(chick);return{g,egg,spark,shells,chick,body,k:0,f:0,...wm}}
 // 잉걸꽃(섬, 장식): 검붉은 돌 받침 위 닫힌 봉오리(보라 테 발광). 핀 뒤엔 꽃잎 5장(바깥 주황·안쪽 금빛)·금빛 가운데·빛무리·떠오르는 불씨 2개(점광원 없음)
 function budModel(b){const g=new THREE.Group();g.position.set(b.x+.5,0,b.y+.5);
   g.add(mk(CYL,BUD_BASE,0,.08,0,.35,.16,.35));
@@ -1631,7 +1647,7 @@ function budModel(b){const g=new THREE.Group();g.position.set(b.x+.5,0,b.y+.5);
     const po=mk(SPH,PETAL_OUT,0,0,.15,.08,.025,.15),pi=mk(SPH,PETAL_IN,0,.012,.1,.05,.02,.09);po.castShadow=pi.castShadow=false;pv.add(po,pi);bloom.add(pv);petals.push(pv)}
   const core=mk(SPH,BLOOM_CORE,0,.05,0,.07);core.castShadow=false;const glow=new THREE.Sprite(BLOOM_GLOW);glow.position.y=.1;glow.scale.set(.9,.9,1);bloom.add(core,glow);
   const embers=[0,1].map(()=>{const e=new THREE.Sprite(EMBER_MAT);e.scale.set(.1,.1,1);bloom.add(e);return e});
-  g.add(bloom);return{g,bud,bloom,petals,embers,k:0}}
+  g.add(bloom);return{g,bud,bloom,petals,embers,glow,k:0,f:0,...warmMarks(g,.68,.17,true)}} // 봉오리는 용암 섬 위라 가산 빛이 하얗게 타므로 보통 섞기로, 돌 받침 위에
 // 따끈 샘(원래 용암 칸) 남쪽 가장자리 낮은 돌 테 3조각
 function springRim(){const g=new THREE.Group();for(const[x,z,ry]of[[20.4,25.92,.1],[21.0,25.95,0],[21.6,25.92,-.1]]){const r=mk(BOX,ASH_RIM,x,.06,z,.5,.12,.14);r.rotation.y=ry;g.add(r)}return g}
 // 장독대(장식): 낮은 돌단 + 독 3개(파낸 번호만 보임, render()가 튀어 오르게)
@@ -1655,7 +1671,7 @@ function thornModel(x,y,i){const g=new THREE.Group();g.position.set(x+.5,0,y+.5)
     br.add(mk(CONE,THORN_MAT[k%2],0,h/2,0,.07,h,.07));const tp=mk(CONE,THORN_TIP,0,h+.04,0,.025,.1,.025);tp.castShadow=false;br.add(tp);
     const sp=mk(CONE,THORN_TIP,.05,h*.55,0,.018,.09,.018);sp.rotation.z=-1;sp.castShadow=false;br.add(sp);g.add(br)}
   const d=new THREE.Mesh(DISK_GEO,BLOB_MAT);d.scale.setScalar(.45);d.position.y=.015;g.add(d);g.userData.k=1;return g}
-function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;dyn.pots=null;dyn.holes=null;dyn.eggs=null;dyn.bud=null;
+function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;dyn.pots=null;dyn.holes=null;dyn.eggs=null;dyn.bud=null;dyn.smoke=null;dyn.motes=null;
   for(const v of VILLAGES){
     if(v.look==='wood'){v.houses.forEach(([hx,hy],k)=>out.push(houseModel(hx,hy,k)));
       const st=v.stage,s=new THREE.Group();s.position.set(st.x+.5,0,st.y+.5); // 그림자 무대: 낮은 단 + 북쪽 가장자리 기둥·흰 막 + 막 뒤 호박색 빛무리(충돌 없음)
@@ -1666,7 +1682,8 @@ function villageModels(){const out=[];dyn.thorns=new Map();dyn.well=null;dyn.pot
     else if(v.look==='ash'){v.houses.forEach(([hx,hy],k)=>out.push(k===0?basaltModel(hx,hy):herbModel(hx,hy)));out.push(springRim());
       const A=G.vil.ash,hen=v.npcs.find(d=>d.id==='hen');dyn.eggs=new Map();
       v.eggs.forEach(([x,y],i)=>{const m=nestModel(x,y,i,A.q1===2,hen);dyn.eggs.set(i,m);out.push(m.g)});
-      dyn.bud=budModel(v.bud);out.push(dyn.bud.g)}
+      dyn.bud=budModel(v.bud);out.push(dyn.bud.g);
+      {const mg=new THREE.Group();dyn.motes=[0,1,2,3].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:'#ffb84d',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));s.visible=false;mg.add(s);return s});out.push(mg)}}
     else if(v.look==='snow'){v.houses.forEach(([hx,hy],k)=>out.push(k===0?cabinModel(hx,hy):barnModel(hx,hy)));out.push(potStand(v));
       dyn.holes=new Map();(v.digs||[]).forEach(([x,y],i)=>{const h=holeModel(x,y);h.visible=G.vil.snow.dug.includes(i);dyn.holes.set(i,h);out.push(h)})}
     else{v.houses.forEach(([hx,hy],k)=>out.push(k===0?tentModel(hx,hy):adobeModel(hx,hy)));if(v.well)out.push(wellModel(v.well));
@@ -2129,14 +2146,25 @@ function render(dt){
     for(const[i,h]of dyn.holes)h.visible=dug.includes(i)}
   if(!ug&&dyn.well){const on=G.vil.sand.q1===2;dyn.well.water.material=on?WELL_WET:WELL_DRY;dyn.well.glow.visible=on;if(on)dyn.well.glow.material.opacity=.4+.1*Math.sin(t*2)}
   // 식은 알: 깬 순간 0.3초 흔들림 → 껍질 반쪽 둘·병아리(층을 새로 지었으면 바로). 병아리는 2초마다 콕콕 · 잉걸꽃: 핀 순간 0.5초 동안 꽃잎이 벌어짐, 불씨 2개가 떠오름
-  if(!ug&&dyn.eggs){const A=G.vil.ash,snap=G.time<.2||dyn.snap,vis=Math.abs(P.x-20.5)<16&&Math.abs(P.y-26.8)<16;EGG_SPARK.opacity=.22+.13*Math.sin(t*2);
-    for(const[i,m]of dyn.eggs){if(!A.warm.includes(i)){m.k=0;m.egg.visible=m.spark.visible=true;m.shells.visible=m.chick.visible=false;m.egg.rotation.z=0;continue}
-      if(snap)m.k=1;if(m.k<1){m.k=Math.min(1,m.k+dt/.3);m.egg.rotation.z=Math.sin(m.k*31)*.3}
-      const open=m.k>=1;m.egg.visible=m.spark.visible=!open;m.shells.visible=m.chick.visible=open;
-      if(open&&vis){const p=(t+i*.7)%2;m.body.rotation.x=p<.3?Math.sin(p/.3*Math.PI)*.6:0}}}
+  // 품는 중: 정령 그림자가 내려앉은 알·봉오리의 바닥 무리가 보라→호박으로 물들고 커지며, 불씨 알갱이 4개(저사양 2개)가 피어오름. 깨는/피는 순간엔 빛 고리가 퍼짐
+  if(!ug&&dyn.eggs){const A=G.vil.ash,snap=G.time<.2||dyn.snap,vis=Math.abs(P.x-20.5)<16&&Math.abs(P.y-26.8)<16;EGG_SPARK.opacity=.3+.15*Math.sin(t*2);
+    const wa=G.allies.find(a=>a.type==='spirit'&&a.warm&&a.wk),wk=wa&&wa.wk,wp=wa?Math.min(1,wa.warmT/(wk==='bud'?BUD_T:WARM_T)):0;
+    const tint=(m,on,p)=>{m.mark.visible=on;if(!on)return;m.mark.material.color.copy(WARM_PURPLE).lerp(WARM_AMBER,p);m.mark.scale.setScalar(m.mark.userData.r*(1+.35*p)+.04*Math.sin(t*(p?9:2)));m.mark.material.opacity=.42+.3*p+(m.mark.userData.o||0)};
+    const pop=(m,big)=>{if(m.f<=0){m.ring.visible=false;return}m.f=Math.max(0,m.f-dt/(big?.9:.6));const q=1-m.f;m.ring.visible=true;m.ring.scale.setScalar((big?.3+1.9*q:.25+1.1*q));m.ring.material.opacity=.95*m.f};
+    const squeeze=(m,on,big)=>{m.ring.visible=on;if(!on)return;const q=(t*1.4)%1;m.ring.scale.setScalar((big?.95:.85)-q*.35);m.ring.material.opacity=(.25+.6*wp)*q};
+    for(const[i,m]of dyn.eggs){const me=wk==='egg'+i;if(!A.warm.includes(i)){m.k=0;m.f=0;squeeze(m,me,false);m.egg.visible=m.spark.visible=true;m.shells.visible=m.chick.visible=false;m.egg.rotation.z=me?Math.sin(t*22)*.08*wp:0;tint(m,true,me?wp:0);continue}
+      if(snap)m.k=1;else if(m.k===0)m.f=1;if(m.k<1){m.k=Math.min(1,m.k+dt/.3);m.egg.rotation.z=Math.sin(m.k*31)*.3}
+      const open=m.k>=1;m.egg.visible=m.spark.visible=!open;m.shells.visible=m.chick.visible=open;tint(m,!open,1);pop(m,false);
+      if(open&&vis){const p=(t+i*.7)%2;m.body.rotation.x=p<.3?Math.sin(p/.3*Math.PI)*.6:0;m.body.position.y=m.f>0?Math.sin((1-m.f)*Math.PI)*.18:0}}
+    if(dyn.bud){const b=dyn.bud;if(G.vil.ash.q2<2){b.f=0;squeeze(b,wk==='bud',true);tint(b,true,wk==='bud'?wp:0);{const w=wk==='bud'?1+.08*wp*Math.sin(t*14):1;b.bud.scale.set(.12*w,.35*w,.12*w)}}else{tint(b,false,0);pop(b,true)}}
+    if(dyn.motes){const tg=wk==='bud'?[VILLAGES[3].bud.x,VILLAGES[3].bud.y]:wk&&wk.startsWith('egg')?VILLAGES[3].eggs[+wk.slice(3)]:null,n=OPT.low?2:4;
+      dyn.motes.forEach((s,j)=>{s.visible=!!tg&&j<n;if(!s.visible)return;const q=(t*.9+j/n)%1,a=j*2.4+t*1.3;s.position.set(tg[0]+.5+Math.cos(a)*.38*(1-q*.4),.12+q*1.0,tg[1]+.5+Math.sin(a)*.38*(1-q*.4));
+        s.material.color.copy(WARM_PURPLE).lerp(WARM_AMBER,Math.min(1,.3+wp*1.4));s.material.opacity=(.5+.5*wp)*Math.sin(q*Math.PI);s.scale.setScalar(.14+.1*wp)})}}
+  if(!ug&&dyn.smoke){const vis=Math.abs(P.x-17)<16&&Math.abs(P.y-26)<16;dyn.smoke.forEach((s,j)=>{s.visible=vis&&!(OPT.low&&j);if(!s.visible)return;const q=(t*.25+j*.5)%1;s.position.set(-.5+q*.15,1.8+q*.7,-.3-q*.08);s.scale.setScalar(.22+q*.35);s.material.opacity=.32*Math.sin(q*Math.PI)})}
   if(!ug&&dyn.bud){const b=dyn.bud,on=G.vil.ash.q2>=2,snap=G.time<.2||dyn.snap;b.bud.visible=!on;b.bloom.visible=on;
-    if(!on)b.k=0;else{b.k=snap?1:Math.min(1,b.k+dt/.5);const k=b.k;b.bloom.scale.setScalar(.3+.7*k);for(const pv of b.petals)pv.rotation.x=-(1.3-.78*k);
-      const vis=Math.abs(P.x-5.5)<16&&Math.abs(P.y-20.5)<16;b.embers.forEach((e,j)=>{e.visible=vis;if(!vis)return;const q=((t/1.5+j*.5)%1);e.position.set(Math.sin(j*2.3+t)*.12,.15+q*1.1,Math.cos(j*1.7)*.1);e.material.opacity=.9*(1-q)})}}
+    if(!on)b.k=0;else{if(!snap&&b.k===0)b.f=1;b.k=snap?1:Math.min(1,b.k+dt/.5);const k=b.k;b.bloom.scale.setScalar(.35+.95*k);for(const pv of b.petals)pv.rotation.x=-(1.3-.78*k);
+      b.glow.scale.setScalar(.9+1.4*b.f);b.glow.material.opacity=.6+.35*b.f; // 피는 순간 빛무리가 크게 부풀었다 가라앉음
+      const vis=Math.abs(P.x-5.5)<16&&Math.abs(P.y-20.5)<16;b.embers.forEach((e,j)=>{e.visible=vis&&!(OPT.low&&j);if(!e.visible)return;const q=((t/1.5+j*.5)%1);e.position.set(Math.sin(j*2.3+t)*.12,.15+q*1.1,Math.cos(j*1.7)*.1);e.material.opacity=.9*(1-q)})}}
   if(G.time<.2||dyn.snap){dyn.snap=false;for(const g of dyn.filled.values()){g.position.y=g.userData.to;g.userData.fall=false}} // 층을 새로 지으면 이미 메운 칸은 떨어지는 연출 없이
   // 캐릭터 (화면 근처만)
   const near=o=>Math.abs(o.x-P.x)<16&&Math.abs(o.y-P.y)<16;
@@ -2161,7 +2189,9 @@ function render(dt){
     if(r.paper){paperFace(r,n.dir.x,dt);paperAnim(r,n,t,dt);if(n.ice)r.card.rotation.z=Math.sin(t*8)*.1}else{setRot(r,n.dir.x,n.dir.y,dt);r.parts.body.position.y=n.moved?Math.abs(Math.sin(t*12))*.04:Math.sin(t*2+n.hx)*.02;r.parts.body.rotation.z=n.ice?Math.sin(t*8)*.12:0; // 몽글이: 얼음 위에선 몸을 좌우로 흔들며 조심조심
       if(r.parts.legL){const w=n.moved?Math.sin(t*14):0;r.parts.legL.rotation.x=w*.7;r.parts.legR.rotation.x=-w*.7}if(r.parts.puppet)r.parts.puppet.rotation.z=Math.sin(t*1.7)*.15}}
   for(const a of G.allies){const r=sync(a,a.type,true),fy=a.type==='spirit'?(a.warm?.05:.15+Math.sin(t*3)*.1)*SZ:0;r.fy=r.fy==null?fy:r.fy+(fy-r.fy)*Math.min(1,dt*6);r.g.position.set(a.x,r.fy,a.y); // 정령 그림자가 품는 중이면 살포시 내려앉음
-    r.smat.opacity=(r.paper?.45+.45*Math.min(1,a.life*4):.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);r.g.scale.setScalar(r.base*(.3+.7*a.spawn));
+    r.smat.opacity=(r.paper?.45+.45*Math.min(1,a.life*4):.35+.45*Math.min(1,a.life*4))*(a.life<.2?.6+.4*Math.sin(t*20):1);
+    if(a.type==='spirit'){const w=a.warm&&a.wk?Math.min(1,a.warmT/(a.wk==='bud'?BUD_T:WARM_T)):0;r.wt=(r.wt||0)+(w-(r.wt||0))*Math.min(1,dt*8);if(r.wt>.01||r.wtOn){r.wtOn=r.wt>.01;const k=Math.min(1,r.wt*1.4)*(.85+.15*Math.sin(t*10)); // 품는 중: 보랏빛 그림자가 속부터 호박빛으로 달아오름
+      if(r.paper)r.smat.color.copy(WARM_PURPLE).lerp(WARM_AMBER,k*.8);else{r.smat.emissive.copy(SPIRIT_EM).lerp(WARM_AMBER,k*.6);r.smat.color.copy(SPIRIT_COL).lerp(WARM_AMBER,k*.35)}}}r.g.scale.setScalar(r.base*(.3+.7*a.spawn));
     if(r.paper){paperFace(r,a.dir.x,dt);paperAnim(r,a,t,dt);if(a.dig){r.card.rotation.z=-r.side*.22;r.card.position.y=Math.abs(Math.sin(t*18))*.03}}
     else{setRot(r,a.dir.x,a.dir.y,dt);anim(r,a,t);if(a.type==='wolf'){r.parts.body.rotation.x+=((a.dig?.4:0)-r.parts.body.rotation.x)*Math.min(1,dt*10)}}} // 늑대 그림자가 파는 중이면 코를 박고 숙임
   for(const c of G.crates){if(!near({x:c.tx,y:c.ty}))continue;const r=sync(c,'crate',c.shadow);r.g.position.set(c.tx+.5,0,c.ty+.5);
