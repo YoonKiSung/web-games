@@ -1350,6 +1350,16 @@ const crateTex=canvasTex((c,s)=>{c.fillStyle='#8a6238';c.fillRect(0,0,s,s);c.fil
 const stoneTex=canvasTex((c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);for(let i=0;i<90;i++){const g=205+Math.random()*50|0;c.fillStyle=`rgb(${g},${g},${g})`;c.fillRect(Math.random()*s|0,Math.random()*s|0,3+Math.random()*6|0,2+Math.random()*4|0)}c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=2;c.strokeRect(1,1,s-2,s-2)});
 const rockTex=canvasTex((c,s)=>{c.fillStyle='#fff';c.fillRect(0,0,s,s);c.fillStyle='rgba(0,0,0,.22)';for(let r=0;r<4;r++){c.fillRect(0,r*16,s,2);const o=r%2?16:0;for(let k=0;k<3;k++)c.fillRect((o+k*32)%s,r*16,2,16)}for(let i=0;i<40;i++){c.fillStyle=`rgba(0,0,0,${Math.random()*.12})`;c.fillRect(Math.random()*s,Math.random()*s,4,3)}});
 const glowTex=canvasTex((c,s)=>{const g=c.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s)});glowTex.magFilter=THREE.LinearFilter;
+// 물·용암 표면 흐름: 64px 반복 텍스처를 발광 맵으로 쓰고 render에서 offset만 옮긴다(셰이더·점광원 추가 없음)
+const waterTex=canvasTex((c,s)=>{c.fillStyle='#000';c.fillRect(0,0,s,s);c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.55)';
+  [[12,0],[32,2.1],[52,4.2]].forEach(([y0,ph])=>{c.beginPath();for(let x=0;x<=s;x+=2){const y=y0+3*Math.sin(2*Math.PI*2*x/s+ph);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()});
+  c.fillStyle='rgba(255,255,255,.35)';[[6,22],[28,23],[48,21],[14,42],[38,43],[58,41]].forEach(([x,y])=>c.fillRect(x,y,5,1.5))});
+const lavaTex=canvasTex((c,s)=>{c.fillStyle='rgb(190,190,190)';c.fillRect(0,0,s,s);c.lineWidth=3;c.strokeStyle='#fff';
+  [[18,0,4],[46,1.7,5]].forEach(([y0,ph,a])=>{c.beginPath();for(let x=0;x<=s;x+=2){const y=y0+a*Math.sin(2*Math.PI*x/s+ph)+1.5*Math.sin(2*Math.PI*3*x/s);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()});
+  c.fillStyle='rgb(110,110,110)';[[12,30,5],[34,10,4],[40,32,7],[54,56,5],[22,52,6]].forEach(([x,y,r])=>{c.beginPath();c.ellipse(x,y,r,r*.7,.4,0,7);c.fill()})});
+for(const t of[waterTex,lavaTex]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter}
+const WATER_MAT=new THREE.MeshStandardMaterial({roughness:.08,metalness:.1,transparent:true,opacity:.85,emissiveMap:waterTex,emissive:'#cfe8ff',emissiveIntensity:.28});
+const LAVA_MAT=new THREE.MeshStandardMaterial({emissive:'#ff4a0a',emissiveMap:lavaTex,emissiveIntensity:1.6,roughness:.6});
 const shadowMat=()=>new THREE.MeshStandardMaterial({color:'#6a55e8',emissive:'#4630c8',emissiveIntensity:.8,roughness:.35,transparent:true,opacity:.72,depthWrite:false});
 
 function buildChar(type){
@@ -1753,12 +1763,11 @@ function addTree(L,x,y,r,h,fruit){const s=.85+h*.35,cx=x+.5,cz=y+.5,h2=hash(x*3+
       const t1=arm(a0,.42*s,.32*s),t2=fruit||h2>.25?arm(a0+Math.PI,.6*s,.26*s):null;
       L.pebble.push({p:[cx,.02,cz],s:[.3*s,.06,.3*s],c:'#c9a46a'});
       if(fruit){fruit.push([0,Hh+.1*s,0],rel(t1).map((v,i)=>i===1?v+.08:v));if(t2)fruit.push(rel(t2).map((v,i)=>i===1?v+.08:v));fruit.push([.06*s,.78*s,R+.03],[-.07*s,.55*s,R+.03])}}
-    else{ // 부채 선인장: 납작한 잎판 3장
-      const ry=(h2-.5)*.7; // 잎판 면이 카메라 쪽을 보게
-      L.canopy.push({p:[cx,.3*s,cz],s:[.27*s,.3*s,.08*s],ry,c:'#468f44'});
-      L.canopy.push({p:[cx+.2*s,.6*s,cz+.02],s:[.2*s,.22*s,.07*s],ry,rz:-.5,c:C2});
-      L.canopy.push({p:[cx-.18*s,.56*s,cz+.02],s:[.18*s,.2*s,.07*s],ry,rz:.55,c:C2});
-      L.pebble.push({p:[cx+.3*s,.78*s,cz+.04],s:[.05,.05,.05],c:'#ff8ac4'},{p:[cx,.6*s,cz+.06],s:[.045,.045,.045],c:'#ffd27a'},{p:[cx,.02,cz],s:[.3*s,.05,.25*s],c:'#c9a46a'})}}
+    else{ // 부채 선인장: 납작한 타원 잎판 5장이 사슬처럼 이어짐 + 크림색 꽃(생명 열매와 헷갈리지 않게)
+      const ry=(h2-.5)*.7,cr=Math.cos(ry),sr=Math.sin(ry),P2=(ox,oy)=>[cx+ox*cr*s,oy*s,cz-ox*sr*s];
+      [[0,.27,.19,.27,.065,0,'#468f44'],[-.17,.58,.14,.19,.055,.5,C1],[.15,.64,.15,.2,.055,-.42,C1],[.25,.92,.1,.14,.05,-.2,C2],[-.29,.8,.08,.11,.045,.75,C2]]
+        .forEach(([ox,oy,a,b,d,rz,c])=>L.canopy.push({p:P2(ox,oy),s:[a*s,b*s,d*s],ry,rz,c}));
+      L.pebble.push({p:P2(.28,1.07),s:[.045*s,.045*s,.045*s],c:'#f3e6c4'},{p:P2(-.37,.9),s:[.04*s,.04*s,.04*s],c:'#f3e6c4'},{p:[cx,.02,cz],s:[.32*s,.05,.26*s],c:'#c9a46a'})}}
   else if(r===2){ // 침엽수 2~3단 + 단마다 눈 덮개
     L.trunk.push({p:[cx,.18,cz],s:[.08,.36,.08],c:'#5a4030'});
     const tiers=fruit||h<.6?[[.52,.82,.62],[.38,.66,1.05]]:[[.46,.7,.52],[.36,.6,.88],[.25,.5,1.2]];
@@ -1847,8 +1856,8 @@ function buildLevel(){
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.12,metalness:.15}),L.ice,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({map:rockTex,roughness:.9}),L.wall));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.95}),L.cap));
-  add(inst(BOX,new THREE.MeshStandardMaterial({roughness:.08,metalness:.1,transparent:true,opacity:.85}),L.water,false));
-  add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#ff4a0a',emissiveIntensity:1.3,roughness:.6}),L.lava,false));
+  add(inst(BOX,WATER_MAT,L.water,false));
+  add(inst(BOX,LAVA_MAT,L.lava,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#c83a08',emissiveIntensity:.42,roughness:1}),L.lavaD,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({emissive:'#e8400a',emissiveIntensity:.9,roughness:1}),L.crack,false));
   add(inst(BOX,new THREE.MeshStandardMaterial({roughness:1}),L.pit,false));
@@ -1967,6 +1976,7 @@ const fireMat=new THREE.MeshBasicMaterial({color:'#ffb347'}),fireGlow=new THREE.
 const bits=[];const bitGeo=new THREE.BoxGeometry(.08,.08,.08);
 // 레벨업 빛 기둥: 메시 1개를 재사용
 const lvPillar=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,1.5*SZ,14,1,true),new THREE.MeshBasicMaterial({color:'#ffb84d',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));lvPillar.visible=false;scene.add(lvPillar);
+const FOOT_OP=[.2,.12,.14,.24];let footOp=.2;const footGlow=new THREE.Mesh(DISK_GEO,new THREE.MeshBasicMaterial({map:glowTex,color:'#ffb84d',transparent:true,opacity:.2,depthWrite:false,blending:THREE.AdditiveBlending}));footGlow.renderOrder=1;scene.add(footGlow);
 function burst(x,y,col,n){if(OPT.low)n=Math.max(3,Math.round(n*.4));const m=new THREE.MeshBasicMaterial({color:col,transparent:true});for(let i=0;i<n;i++){const b=new THREE.Mesh(bitGeo,m);b.position.set(x,.4,y);b.userData={v:new THREE.Vector3(rnd(-2,2),rnd(1.5,4),rnd(-2,2)),t:rnd(.5,.9)};scene.add(b);bits.push(b)}}
 
 const meshes=new Map();let frameId=0;
@@ -2127,6 +2137,13 @@ function render(dt){
   sun.intensity+=(RG.sun*lightLv-sun.intensity)*k;hemi.intensity+=((.1+RG.hemi*lightLv)-hemi.intensity)*k;sun.color.lerp(tmpC.set(RG.sunC),k);hemi.color.lerp(tmpC.set(RG.sky),k);hemi.groundColor.lerp(tmpC.set(RG.gnd),k);renderer.toneMappingExposure+=(RG.exp-renderer.toneMappingExposure)*k;
   sun.position.set(P.x-5,16,P.y+6);sun.target.position.set(P.x,0,P.y);
   lantern.position.set(P.x+P.face.x*.3,.75*SZ,P.y+P.face.y*.3);lantern.intensity=(dark?7:reg===3?5:3.5)*(1+.08*Math.sin(t*9)+.05*Math.sin(t*23))*(1+.8*G.lvFx/.6); // 레벨업 때 잠깐 밝게(새 점광원 없음)
+  // 발밑 등불 빛 원(장식, 판정 무관): 등불 쪽으로 .3 치우친 곳, 지역·어두움에 따라 밝기
+  {const lk=G.lvFx/.6;footGlow.position.set(lantern.position.x,.012,lantern.position.z);footGlow.scale.setScalar(1.3*(1+.25*lk));
+   footOp+=((dark?.32:FOOT_OP[reg])-footOp)*k;footGlow.material.opacity=footOp*(1+.06*Math.sin(t*9)+.04*Math.sin(t*23))}
+  // 물·용암 흐름(저사양이면 멈춤)
+  if(!OPT.low){waterTex.offset.set((t*.08)%1,.03*Math.sin(t*.5));lavaTex.offset.set((t*.03)%1,(t*.012)%1);LAVA_MAT.emissiveIntensity=1.6+.12*Math.sin(t*1.3)}
+  else LAVA_MAT.emissiveIntensity=1.6;
+  WATER_MAT.emissiveIntensity=.16+.12*lightLv; // 어두운 땅속에선 물결이 튀지 않게 조금 낮춤
   lvPillar.visible=G.lvFx>0;if(G.lvFx>0){const k=G.lvFx/.6;lvPillar.position.set(P.x,.75*SZ*(1.6-k*.6),P.y);lvPillar.material.opacity=.55*k}lantern.distance=ug?7.5:6.5;
   // 가까운 광원 6개에만 실제 조명 배정(등대는 지상에서만)
   const srcs=[...G.lamps.map(l=>({x:l.x,y:l.y,h:l.br?1:1.6*SZ,i:7,d:5.5,c:l.br?'#ff9a4a':'#ffc070'})),...(ug?[]:BEACON).map((b,i)=>G.lit[i]?{x:b.x+.5,y:b.y+.5,h:2.9*SZ,i:16,d:13,c:'#ffd27a'}:null).filter(Boolean)]
@@ -2289,14 +2306,15 @@ function villageOverlay(c){const list=G.npcs.filter(n=>Math.abs(n.x-P.x)<16&&Mat
 
 // =================== 미니맵 ===================
 const mini=$('mini'),mctx=mini.getContext('2d');let miniBase=null;
-const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[200,226,246],d:[58,48,64],F:[138,98,56],D:[107,74,43],G:[90,95,108],p:[224,176,74],H:[255,255,255],L:[255,210,122],B:[122,84,70]};
-const MGR=[[147,163,124],[230,204,142],[238,243,248],[90,74,70]],MTR=[[63,138,58],[79,154,74],[47,95,74],[42,31,42]];
+const MC={'#':[40,44,58],T:null,W:[59,127,214],V:[255,106,26],P:[10,8,12],i:[234,247,255],d:[58,48,64],F:[138,98,56],D:[107,74,43],G:[90,95,108],p:[224,176,74],H:[255,255,255],L:[255,210,122],B:[122,84,70]};
+// 지도 지역 색: 사막·설원 바닥을 한 단계 가라앉혀 열매·주인공 표시가 묻히지 않게. MRK는 지역 바위(경계 벽은 MC['#'] 남색 그대로)
+const MGR=[[127,154,104],[200,160,98],[180,196,216],[106,80,72]],MRK=[[74,90,72],[142,106,68],[111,132,160],[58,42,44]],MREGU=['#7fd68a','#f0b060','#9fd4ff','#ff7a4a'],MTR=[[63,138,58],[79,154,74],[47,95,74],[42,31,42]];
 let MK=1; // 지하 미니맵 배율(던전 한 칸 = MK×MK 픽셀)
 function drawMiniBase(){miniBase=mctx.createImageData(W,H);const d=curD();
   if(d){const n=Math.max(d.map.length,d.map[0].length);MK=Math.floor(W/n);
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=tile(Math.floor(x/MK),Math.floor(y/MK)),c=MC[t]||MC.d;miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}return}
   MK=1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=G.map[y][x],r=regAt(x,y);let c=t==='T'?MTR[r]:MC[t]||MGR[r];
-  if(t==='#'&&!isBorder(x,y)){const vs=vilSolidAt(x,y);c=vs==='house'?[178,98,72]:vs==='well'?[150,140,125]:[110,100,90]}else if(thornAt(x,y))c=[110,78,40];miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}}
+  if(t==='#'&&!isBorder(x,y)){const vs=vilSolidAt(x,y);c=vs==='house'?[178,98,72]:vs==='well'?[150,140,125]:MRK[r]}else if(thornAt(x,y))c=[110,78,40];miniBase.data.set([c[0],c[1],c[2],255],(y*W+x)*4)}}
 const goldShown=g=>G.seen['g_'+g.id]&&!G.gold.includes(g.id); // 본 적 있고 아직 먹지 않은 금빛 열매만 지도에
 function drawMini(){if(!miniBase)return;mctx.putImageData(miniBase,0,0);const blink=Math.floor(G.time*4)%2;
   const d=curD();if(d){ // 지하: 출구 계단(보라), 보상(금색 깜빡임), 플레이어
@@ -2327,7 +2345,8 @@ function drawBig(){if(!miniBase)return;mini64.getContext('2d').putImageData(mini
   c.textAlign='center';c.textBaseline='middle';
   REGC.forEach(([cx,cy],r)=>{c.font='400 20px Jua,sans-serif';c.lineWidth=4;c.strokeStyle='#05060c';const n=G.visited[r]?REG[r].n:'???';
     c.strokeText(n,cx*BS,(cy+(r<2?6:7))*BS);c.fillStyle=G.visited[r]?'#ffffff':'#a8b0cc';c.fillText(n,cx*BS,(cy+(r<2?6:7))*BS);
-    if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+19;
+    if(G.visited[r]){const w=c.measureText(n).width,ly=(cy+(r<2?6:7))*BS+12;c.fillStyle='#05060c';c.fillRect(cx*BS-w/2-1,ly-1,w+2,5);c.fillStyle=MREGU[r];c.fillRect(cx*BS-w/2,ly,w,3)} // 지역 색 밑줄
+    if(G.visited[r]){const gs=GOLD.filter(g=>regAt(g.x,g.y)===r),k=gs.filter(g=>G.gold.includes(g.id)).length,s=`금빛 열매 ${k}/${gs.length}`,y=(cy+(r<2?6:7))*BS+24;
       c.font='400 13px Jua,sans-serif';c.lineWidth=3;c.strokeText(s,cx*BS,y);c.fillStyle='#ffe27a';c.fillText(s,cx*BS,y)}});
   // 마을 이름: 마을마다 v.label에(가로는 양쪽 테두리에서 2칸 안으로 맞춤, 지역 이름·금빛 열매 줄과 떨어지게). 안 가 본 지역 마을은 안개라 그리지 않음
   for(const v of VILLAGES){if(v.reg>0&&!G.visited[v.reg])continue;c.font='400 16px Jua,sans-serif';const hw=c.measureText(v.n).width/2,vx=Math.max(BS*2+hw,Math.min(big.width-BS*2-hw,v.label.x*BS)),vy=v.label.y*BS;
@@ -2455,7 +2474,7 @@ window.__T={walkOf:o=>meshes.get(o)?.walk,G:()=>G,P:()=>P,keys,update,record,pla
     shadow:sun.castShadow,ratio:renderer.getPixelRatio(),ovRatio:dpr,lights:pool.filter(l=>l.visible).length,points:pgeo.drawRange.count,bits:bits.length}),
   fruits:()=>({gold:GOLD.map(g=>({id:g.id,x:g.x,y:g.y,eaten:G.gold.includes(g.id)})),
     trees:G.trees.map(t=>({x:t.x,y:t.y,r:t.r,ripe:G.time>=t.ready})),maxHp:P.maxHp,calc:calcMaxHp()}),
-  calcMaxHp,
+  calcMaxHp,fx:()=>({water:[waterTex.offset.x,waterTex.offset.y],lava:[lavaTex.offset.x,lavaTex.offset.y],lavaI:LAVA_MAT.emissiveIntensity,foot:{x:footGlow.position.x,z:footGlow.position.z,s:footGlow.scale.x,op:footGlow.material.opacity},points:(()=>{let n=0;scene.traverse(o=>{if(o.isPointLight)n++});return n})(),calls:renderer.info.render.calls}),
   // 레벨·경험치
   level:()=>({lv:G.lv,xp:G.xp,need:NEED[G.lv]||0,atk:atkOf(G.lv),mult:multOf(G.lv),maxHp:P.maxHp,calc:calcMaxHp()}),
   gainXp,xpOf,NEED,XPCAP,startXpOf,loadLv,lvInfo,
